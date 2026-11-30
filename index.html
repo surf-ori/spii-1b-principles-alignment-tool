@@ -16,6 +16,10 @@
     --lvl-progress: light-dark(#9a5b00, #f0b05a);
     --lvl-high: light-dark(#1f7a4d, #59b98a);
     --lvl-na: light-dark(#7b847c, #8d978d);
+    /* research landscape (MaLDReTH taxonomy of 2A): stages, the repeating cycle (a lighter tint), SPII additions */
+    --land-m: light-dark(#1f5c43, #59b98a);
+    --land-cycle: light-dark(#2a7a55, #9fdcbc);
+    --land-spii: light-dark(#52247D, #c4a3ea);
     --page-max: 84rem;
     --topbar-h: 3.25rem;
     --toolbar-h: 3.25rem;
@@ -234,6 +238,16 @@
   .info-i:hover, .info-i:focus-visible { background: color-mix(in srgb, var(--spii-green, #1f5c43) 14%, transparent); }
   .info-pop { position: fixed; inset: auto; margin: 0; width: min(24rem, calc(100vw - 16px)); padding: .8rem .95rem; border: 1px solid var(--border, #d9d4c3); border-radius: .6rem; background: var(--card, #fff); color: inherit; box-shadow: 0 8px 28px rgba(0,0,0,.16); font-size: .85rem; line-height: 1.45; }
   .info-pop b { display: block; margin-bottom: .3rem; }
+  /* hover/focus description of a research-landscape concept */
+  .tip { position: fixed; z-index: 60; max-width: min(22rem, calc(100vw - 16px)); padding: .6rem .75rem; border: 1px solid var(--border, #d9d4c3); border-radius: .5rem; background: var(--card, #fff); color: var(--foreground, #161f18); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: .8rem; line-height: 1.4; pointer-events: none; }
+  .tip b { font-size: .875rem; }
+  .tip .tip-code { color: var(--muted-foreground, #4d5850); font-family: var(--font-mono, monospace); font-size: .7rem; margin-left: .3rem; }
+  .tip .tip-meta { margin-top: .35rem; color: var(--muted-foreground, #4d5850); }
+  .land-key { display: inline-flex; align-items: center; gap: .3rem; }
+  .land-key i { width: .7rem; height: .7rem; border-radius: .2rem; display: inline-block; }
+  .circle-svg [data-tip-id] { cursor: help; }
+  .circle-svg [data-tip-id]:focus { outline: none; }
+  .circle-svg [data-tip-id]:focus-visible text { text-decoration: underline; }
   body.embed .info-i { display: none; }
   .embeddable { position: relative; }
   .embed-btn { position: absolute; top: .5rem; right: .5rem; width: 1.9rem; height: 1.9rem; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--border, #d9d4c3); border-radius: .4rem; background: var(--card, #fff); color: var(--muted-foreground, #4d5850); cursor: pointer; opacity: .55; z-index: 2; }
@@ -366,6 +380,8 @@
     <p class="muted small">Everything is saved automatically in this browser, on this device only. Export regularly to keep a copy.</p>
     <p><label><input type="checkbox" id="st-questions" checked> Show the draft question under each principle</label></p>
     <p><label><input type="checkbox" id="st-chosen" checked> Show the chosen level description under each aligned principle</label></p>
+    <p style="margin-bottom:.2rem"><label><input type="checkbox" id="st-previous"> Use the previous research activities (12, before MaLDReTH)</label> <button type="button" class="info-i" data-info="taxonomy" aria-label="About: Research landscape" title="More information">i</button></p>
+    <p class="muted small" id="st-landscape-note" style="margin-top:0">The research landscape follows the <a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/" target="_blank" rel="noopener">MaLDReTH taxonomy of 2A</a> (draft). Your choices are kept for both.</p>
     <div class="row"><button class="btn" id="st-tour">Take the tour</button><button class="btn" id="st-examples">Load the three examples</button><button class="btn" id="st-clear">Remove all infrastructures…</button></div>
     <h3 style="font-size:.95rem;margin:1rem 0 .3rem">Acknowledgements</h3>
     <p class="small" style="margin:.2rem 0">Created by <b>Maurice Vanderfeesten</b> <a href="https://orcid.org/0000-0001-6397-4759" title="ORCID 0000-0001-6397-4759"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>).</p>
@@ -396,6 +412,73 @@
   }
   // The tool stores administrative activities as "Research related activities > X".
   const ACTIVITY_KEY = (a) => (ACTIVITIES[0].items.includes(a) ? "Research life cycle activities > " : "Research related activities > ") + a;
+  // The research landscape since 2026-11-30: the MaLDReTH taxonomy of 2A (SKOS, JSON-LD), read live from its
+  // GitHub Pages site so a change there shows up here. Without it (offline, or the file breaks) the tool uses
+  // the previous twelve activities above. Per infrastructure, `activities` keeps the previous activities and
+  // `landscape` the taxonomy's concept ids; without `landscape`, it is derived from `activities` with the
+  // taxonomy's own mapping, until you change it.
+  const TAXONOMY_URL = "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape.jsonld";
+  const TAXONOMY_PAGE = "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/";
+  let TAX = null;
+  function parseTaxonomy(doc) {
+    const g = doc && doc["@graph"]; if (!Array.isArray(g)) return null;
+    const byId = {}; g.forEach((n) => (byId[n["@id"]] = n));
+    const scheme = g.find((n) => n["@type"] === "skos:ConceptScheme" && /\/research-landscape$/.test(n["@id"]));
+    if (!scheme) return null;
+    const base = scheme["@id"], val = (x) => (x && typeof x === "object" ? x["@value"] : x);
+    const short = (id) => String(id).split("#").pop();
+    const list = (suffix) => { const c = byId[base + "/" + suffix]; return c && c["skos:memberList"] ? c["skos:memberList"]["@list"].map((m) => short(m["@id"])) : []; };
+    const lifecycle = list("maldreth-lifecycle"), beyond = list("beyond-the-data-lifecycle"), cycle = list("repeating-cycle");
+    const c = {};
+    g.filter((n) => n["@type"] === "skos:Concept" && (n["skos:inScheme"] || {})["@id"] === base).forEach((n) => {
+      const id = short(n["@id"]);
+      c[id] = { id, label: val(n["skos:prefLabel"]) || id, def: val(n["skos:definition"]) || "", notation: n["skos:notation"] || "", icon: typeof n["spii:iconSvg"] === "string" ? n["spii:iconSvg"] : "",
+        audience: (n["dct:audience"] || []).map((a) => (byId[a["@id"]] ? val(byId[a["@id"]]["skos:prefLabel"]) : short(a["@id"]))),
+        kind: cycle.includes(id) ? "cycle" : lifecycle.includes(id) ? "maldreth" : "spii" };
+    });
+    const groups = [lifecycle.filter((id) => c[id]), beyond.filter((id) => c[id])];
+    if (!groups[0].length) return null;
+    const legacy = {};
+    g.filter((n) => n["@type"] === "skos:Concept" && /\/spii-landscape-2026$/.test((n["skos:inScheme"] || {})["@id"] || "")).forEach((n) => {
+      const t = ["skos:exactMatch", "skos:broadMatch", "skos:narrowMatch", "skos:closeMatch"].flatMap((k) => (n[k] || []).map((m) => short(m["@id"])));
+      legacy[val(n["skos:prefLabel"])] = t.filter((id) => c[id]);
+    });
+    return { c, groups, legacy, order: groups[0].concat(groups[1]) };
+  }
+  function useTaxonomy() { return !!TAX && db.settings.landscape !== "previous"; }
+  // the concepts of an infrastructure: its own choice, or derived from its previous activities
+  function landscapeOf(inf) {
+    if (Array.isArray(inf.landscape)) return inf.landscape.filter((id) => TAX.c[id]);
+    const set = new Set((inf.activities || []).flatMap((a) => TAX.legacy[a] || []));
+    return TAX.order.filter((id) => set.has(id));
+  }
+  function taxIcon(id, size, colour) {
+    const k = TAX && TAX.c[id]; if (!k || !k.icon) return "";
+    return `<svg viewBox="0 0 20 20" width="${size}" height="${size}" fill="none" stroke="${colour || "currentColor"}" stroke-width="1.6" aria-hidden="true">${k.icon}</svg>`;
+  }
+  // One interface over both: the taxonomy, or the previous activities.
+  function LAND() {
+    if (useTaxonomy()) return {
+      tax: true,
+      groups: [{ id: "g0", label: "MaLDReTH research data lifecycle", centre: ["MaLDReTH", "lifecycle"], items: TAX.groups[0] }, { id: "g1", label: "Beyond the data lifecycle", centre: ["Beyond the", "data lifecycle"], items: TAX.groups[1] }],
+      label: (id) => (TAX.c[id] ? TAX.c[id].label : id),
+      colour: (id) => { const k = TAX.c[id] ? TAX.c[id].kind : "spii"; return k === "cycle" ? "var(--land-cycle)" : k === "maldreth" ? "var(--land-m)" : "var(--land-spii)"; },
+      icon: taxIcon,
+      get: landscapeOf,
+      set: (inf, ids) => { inf.landscape = ids; },
+    };
+    return {
+      tax: false,
+      groups: ACTIVITIES.map((g, i) => ({ id: "g" + i, label: g.group, centre: ["Research", i ? "administration" : "life cycle"], items: g.items })),
+      label: (a) => a,
+      colour: (a) => (ACTIVITIES[0].items.includes(a) ? "var(--spii-green, #1f5c43)" : "var(--spii-1b-ink, #52247D)"),
+      icon: activityIcon,
+      get: (inf) => (inf.activities || []).filter((a) => ALL_ACTIVITIES.includes(a)),
+      set: (inf, v) => { inf.activities = v; },
+    };
+  }
+  // data-tip-id on an element shows the concept's description on hover or focus
+  function tipAttr(id) { return useTaxonomy() && TAX.c[id] ? ` data-tip-id="${esc(id)}"` : ""; }
   const SECTION_PALETTE = ["#52247D", "#E8702A", "#1F86C1", "#1f5c43", "#B04A12", "#145F8C", "#7B3FB0", "#6d8a00"];
   function secColour(i) { return SECTION_PALETTE[i % SECTION_PALETTE.length]; }
   // The frameworks of the current tool, in its catalogue order (approved first in the picker).
@@ -635,7 +718,7 @@
         <div class="card">
           <div class="chart-head"><div><h3 class="h-ic"><img class="hex-ic" src="https://surf-ori.github.io/spii-design-system/assets/hex/2a.svg" alt="" width="18" height="24" title="The landscape of 2A">Research-landscape circle ${iBtn("circle")}</h3><div class="muted small">Each slice is a research activity. An infrastructure appears in every activity it supports. Low alignment sits near the centre, high alignment near the edge. Click a dot to open it.</div></div>
             <select id="circle-measure" aria-label="Distance from the centre">${measureOptions()}</select></div>
-          <div class="seg" role="group" aria-label="Which research activities">${[["both", "Both"], ["life", ACTIVITIES[0].group], ["admin", ACTIVITIES[1].group]].map(([v, l]) => `<button type="button" data-group="${v}" aria-pressed="${(db.settings.circleGroup || "both") === v}">${esc(l)}</button>`).join("")}</div>
+          <div class="seg" role="group" aria-label="Which research activities">${[["both", "Both"]].concat(LAND().groups.map((g) => [g.id, g.label])).map(([v, l]) => `<button type="button" data-group="${v}" aria-pressed="${circleGroup() === v}">${esc(l)}</button>`).join("")}</div>
           <div id="circle"></div>
         </div>
         <div class="card">
@@ -678,45 +761,50 @@
     const a = A(inf)[m.slice(2)]; if (!a || !a.level) return null; const v = levelValue(a.level); return v == null ? null : Math.round(v * 100);
   }
 
+  // the saved group of the circle ("life"/"admin" from before are the first and second group)
+  function circleGroup() { const g = { life: "g0", admin: "g1" }[db.settings.circleGroup] || db.settings.circleGroup; return g === "g0" || g === "g1" ? g : "both"; }
   function drawCircle() {
     const m = db.settings.circleMeasure || "all";
-    const group = db.settings.circleGroup || "both";
-    const acts = group === "life" ? ACTIVITIES[0].items : group === "admin" ? ACTIVITIES[1].items : ALL_ACTIVITIES;
-    const centre = group === "life" ? ["Research", "life cycle"] : group === "admin" ? ["Research", "administration"] : ["Research", "landscape"];
-    const n = acts.length, R0 = 70, R1 = 250;
+    const group = circleGroup(), L = LAND();
+    const grp = L.groups.find((g) => g.id === group);
+    const acts = grp ? grp.items : L.groups.flatMap((g) => g.items);
+    const centre = grp ? grp.centre : ["Research", "landscape"];
+    const n = acts.length, R0 = 70, R1 = 250, fs = n > 14 ? 12.5 : 14;
     let s = `<svg class="circle-svg" viewBox="-345 -345 690 690" role="img" aria-label="Research-landscape circle">`;
     const BANDS = [0.05, 0.11, 0.19, 0.3];   // 0–25%, 25–50%, 50–75%, 75–100%: darker towards the edge
     acts.forEach((a, i) => {
-      const life = ACTIVITIES[0].items.includes(a);
-      const colour = life ? "var(--spii-green, #1f5c43)" : "var(--spii-1b-ink, #52247D)";
+      const colour = L.colour(a), name = L.label(a);
       BANDS.forEach((op, b) => {
         const r0 = R0 + ((R1 - R0) * b) / 4, r1 = R0 + ((R1 - R0) * (b + 1)) / 4;
         s += `<path d="${slicePath(0, 0, r0, r1, i, n)}" fill="${colour}" fill-opacity="${(op * (i % 2 ? 0.82 : 1)).toFixed(3)}"/>`;
       });
       s += `<path data-activity="${esc(a)}" d="${slicePath(0, 0, R0, R1, i, n)}" fill="none" stroke="var(--card, #fff)" stroke-width="2"/>`;
       const [lx, ly] = polar(R1 + 40, (i + 0.5) / n);
-      const words = a.split(" ");
-      const lines = words.length > 2 ? [words.slice(0, 2).join(" "), words.slice(2).join(" ")] : [a];
-      s += `<g transform="translate(${lx - 11} ${ly - 30 - (lines.length - 1) * 7})">${activityIcon(a, 22, colour).replace("<svg ", '<svg x="0" y="0" ')}</g>`;
-      s += `<text x="${lx}" y="${ly + 4 - (lines.length - 1) * 7}" text-anchor="middle" font-size="14" font-weight="600" fill="${colour}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join("")}</text>`;
+      const words = name.split(" ");
+      const lines = words.length > 2 ? [words.slice(0, 2).join(" "), words.slice(2).join(" ")] : [name];
+      const tip = tipAttr(a);
+      s += `<g${tip}${tip ? ` tabindex="0" role="img" aria-label="${esc(name)}"` : ""}>${tip ? `<rect x="${lx - 46}" y="${ly - 32 - (lines.length - 1) * 7}" width="92" height="${44 + (lines.length - 1) * 15}" fill="transparent"/>` : ""}`;
+      s += `<g transform="translate(${lx - 11} ${ly - 30 - (lines.length - 1) * 7})">${L.icon(a, 22, colour).replace("<svg ", '<svg x="0" y="0" ')}</g>`;
+      s += `<text x="${lx}" y="${ly + 4 - (lines.length - 1) * 7}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${colour}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join("")}</text></g>`;
     });
     [25, 50, 75, 100].forEach((p) => { const r = R0 + ((R1 - R0) * p) / 100; s += `<circle r="${r}" fill="none" stroke="var(--border, #d9d4c3)" stroke-dasharray="${p === 100 ? "0" : "3 4"}"/><text x="4" y="${-r + 13}" font-size="11" fill="var(--muted-foreground, #4d5850)">${p}%</text>`; });
     s += `<circle r="${R0}" fill="var(--card, #fff)" stroke="var(--border, #d9d4c3)"/><text text-anchor="middle" y="-4" font-size="13" font-weight="700" fill="currentColor">${centre[0]}</text><text text-anchor="middle" y="13" font-size="13" font-weight="700" fill="currentColor">${centre[1]}</text>`;
     const placed = [];
     db.infras.forEach((inf, k) => {
       const v = measure(inf, m); if (v == null) return;
-      (inf.activities || []).forEach((a) => {
+      L.get(inf).forEach((a) => {
         const i = acts.indexOf(a); if (i < 0) return;
         const r = R0 + ((R1 - R0) * v) / 100;
         // spread infrastructures in one slice a little, so equal scores do not hide each other
         const spread = ((k % 5) - 2) * (n > 7 ? 0.13 : 0.1);
         const [x, y] = polar(r, (i + 0.5 + spread) / n);
-        placed.push(`<circle class="dot" data-id="${inf.id}" cx="${x}" cy="${y}" r="11" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")} · ${esc(a)} · ${v}%</title></circle><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`);
+        placed.push(`<circle class="dot" data-id="${inf.id}" cx="${x}" cy="${y}" r="11" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")} · ${esc(L.label(a))} · ${v}%</title></circle><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`);
       });
     });
     s += placed.join("") + "</svg>";
     s += `<div class="legend" style="margin-top:.25rem"><span>● centre: 0% (low alignment)</span><span>● edge: 100% (high alignment)</span><span class="muted">${esc(label(m))}</span></div>`;
-    const noActs = db.infras.filter((i) => !(i.activities || []).some((a) => acts.includes(a)));
+    if (L.tax) s += `<div class="legend" style="margin-top:.25rem"><span class="land-key"><i style="background:var(--land-m)"></i>MaLDReTH stage</span><span class="land-key"><i style="background:var(--land-cycle)"></i>Repeating cycle (collect, process, analyse, store)</span><span class="land-key"><i style="background:var(--land-spii)"></i>Beyond the data lifecycle</span><a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">Taxonomy (2A)</a></div>`;
+    const noActs = db.infras.filter((i) => !L.get(i).some((a) => acts.includes(a)));
     s += `<div class="legend" style="margin-top:.5rem">${db.infras.map((i) => `<span><i style="background:${infraColour(i)};border-radius:50%"></i>${esc(i.name || "Unnamed")}</span>`).join("")}</div>`;
     if (noActs.length) s += `<p class="hint">Not in this circle (no ${group === "both" ? "research activities" : "activities in this group"} chosen): ${noActs.map((i) => esc(i.name || "Unnamed")).join(", ")}.</p>`;
     $("#circle").innerHTML = s;
@@ -755,7 +843,7 @@
     let h = `<thead><tr>${th("name", "Infrastructure")}<th>Research activities</th>${th("progress", "Progress")}${th("pct", "Alignment")}${FW.sections.map((s, si) => `<th title="${esc(s.section)}">${secCode(si)}</th>`).join("")}${th("stars", "★")}</tr></thead><tbody>`;
     rows.forEach((r) => {
       h += `<tr><td><a href="#${r.inf.id}" data-id="${r.inf.id}" style="font-weight:700;color:inherit"><span class="dot" style="display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:${infraColour(r.inf)};margin-right:.4rem"></span>${esc(r.inf.name || "Unnamed")}</a><div class="muted small">${esc(r.inf.url || "")}${r.inf.date ? " · " + esc(r.inf.date) : ""}</div></td>
-        <td class="small"><span class="act-icons">${(r.inf.activities || []).length ? ALL_ACTIVITIES.filter((a) => r.inf.activities.includes(a)).map((a) => `<span title="${esc(a)}" role="img" aria-label="${esc(a)}" style="color:${ACTIVITIES[0].items.includes(a) ? "var(--spii-green, #1f5c43)" : "var(--spii-1b-ink, #52247D)"}">${activityIcon(a, 18)}</span>`).join("") : '<span class="muted">–</span>'}</span></td>
+        <td class="small"><span class="act-icons">${LAND().get(r.inf).length ? LAND().get(r.inf).map((a) => `<span${tipAttr(a) || ` title="${esc(LAND().label(a))}"`} role="img" aria-label="${esc(LAND().label(a))}" style="color:${LAND().colour(a)}">${LAND().icon(a, 18)}</span>`).join("") : '<span class="muted">–</span>'}</span></td>
         <td><div class="row" style="flex-wrap:nowrap"><div class="bar grow"><span style="width:${r.progress * 100}%"></span></div><span class="small">${r.sc.answered}/${r.sc.total}</span></div></td>
         <td>${pctBadge(r.sc.pct)}</td>${r.secs.map((v) => `<td>${pctBadge(v)}</td>`).join("")}<td>${r.stars || ""}</td></tr>`;
     });
@@ -779,8 +867,8 @@
           <div><label>Framework</label><button type="button" class="btn" id="i-fw" style="width:100%;justify-content:space-between" title="${esc(FW.title)}: choose or edit the framework">${esc(fwShort(FW))} <span class="muted">▾</span></button></div>
         </div>
         <textarea class="desc-input" id="i-desc" rows="1" placeholder="Short description: what the infrastructure does and for whom">${esc(inf.description)}</textarea>
-        <div class="land-head"><img class="hex-ic" src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="20" height="27"><div><b>Map it on the research landscape</b> ${iBtn("landscape")} <span class="muted small">Which research activities does it support?</span></div></div>
-        <div class="landscape">${ACTIVITIES.map((g, gi) => `<div><span class="field-label">${esc(g.group)}</span><div class="chips">${g.items.map((a) => `<button type="button" class="chip" style="--chip:${gi ? "#52247D" : "#1f5c43"}" data-act="${esc(a)}" aria-pressed="${(inf.activities || []).includes(a)}">${activityIcon(a, 15)}${esc(a)}</button>`).join("")}</div></div>`).join("")}</div>
+        <div class="land-head"><img class="hex-ic" src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="20" height="27"><div><b>Map it on the research landscape</b> ${iBtn("landscape")} <span class="muted small">Which research activities does it support?${LAND().tax ? ` Hover a button for its description; from the <a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">MaLDReTH taxonomy of 2A</a>.` : ""}</span></div></div>
+        <div class="landscape">${LAND().groups.map((g) => `<div><span class="field-label">${esc(g.label)}</span><div class="chips">${g.items.map((a) => `<button type="button" class="chip" style="--chip:${LAND().colour(a)}" data-act="${esc(a)}"${tipAttr(a)} aria-pressed="${LAND().get(inf).includes(a)}">${LAND().icon(a, 15)}${esc(LAND().label(a))}</button>`).join("")}</div></div>`).join("")}</div>
       </div>
       <section class="sum-sec" id="i-summary"><div class="chart-head"><div><h3>Alignment summary ${iBtn("summary")}</h3><div class="muted small">Overall, and per section the average of its principles.</div></div></div><div class="results" id="i-results"></div></section>
       <div class="card"><div class="chart-head"><div><h3>Alignment per principle ${iBtn("radar")}</h3><div class="muted small">The further out, the more aligned. Unanswered and not-applicable principles stay at the centre.</div></div></div><div class="radar-wrap"><div id="i-radar"></div><div id="i-suggest"></div></div></div>
@@ -796,9 +884,9 @@
       db.infras = db.infras.filter((x) => x !== inf); save(); go("overview");
     };
     main.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
-      const a = c.dataset.act; inf.activities = inf.activities || [];
-      const on = !inf.activities.includes(a);
-      inf.activities = on ? inf.activities.concat([a]) : inf.activities.filter((x) => x !== a);
+      const a = c.dataset.act, L = LAND(), cur = L.get(inf);
+      const on = !cur.includes(a);
+      L.set(inf, on ? cur.concat([a]) : cur.filter((x) => x !== a));
       c.setAttribute("aria-pressed", String(on)); save();
     }));
     renderPrinciples(inf);
@@ -1196,9 +1284,13 @@
   $("#dlg-framework").addEventListener("cancel", (e) => { if (!confirmDiscard()) e.preventDefault(); });
 
   // ---------- settings ----------
-  $("#btn-settings").onclick = () => { $("#st-questions").checked = db.settings.questions !== false; $("#st-chosen").checked = db.settings.chosen !== false; $("#dlg-settings").showModal(); };
+  $("#btn-settings").onclick = () => { $("#st-questions").checked = db.settings.questions !== false; $("#st-chosen").checked = db.settings.chosen !== false;
+    $("#st-previous").checked = !useTaxonomy(); $("#st-previous").disabled = !TAX;
+    if (!TAX) $("#st-landscape-note").textContent = "The research landscape taxonomy of 2A could not be loaded, so the previous activities are used.";
+    $("#dlg-settings").showModal(); };
   $("#st-questions").onchange = (e) => { db.settings.questions = e.target.checked; save(); render(); };
   $("#st-chosen").onchange = (e) => { db.settings.chosen = e.target.checked; save(); render(); };
+  $("#st-previous").onchange = (e) => { if (e.target.checked) db.settings.landscape = "previous"; else delete db.settings.landscape; save(); render(); };
   $("#st-examples").onclick = () => { $("#dlg-settings").close(); loadExamples(); };
   $("#st-clear").onclick = () => { if (!confirm("Remove all infrastructures and their answers from this browser?")) return; db.infras = []; save(); $("#dlg-settings").close(); go("overview"); };
   document.querySelectorAll("dialog [data-close]").forEach((b) => b.onclick = () => b.closest("dialog").close());
@@ -1247,7 +1339,7 @@
     return list.map((inf) => {
       const sc = score(inf), a = A(inf);
       return `<section class="infra"><h1>${esc(inf.name || "Unnamed infrastructure")}</h1><p>${esc(FW.title)}${inf.date ? " · " + esc(inf.date) : ""}${inf.url ? " · " + esc(inf.url) : ""}${inf.assessors ? " · assessed by " + esc(inf.assessors) : ""}</p>${inf.description ? `<p>${esc(inf.description)}</p>` : ""}
-        ${(inf.activities || []).length ? `<p><b>Research activities:</b> ${esc(inf.activities.join(", "))}</p>` : ""}
+        ${LAND().get(inf).length ? `<p><b>Research activities:</b> ${esc(LAND().get(inf).map(LAND().label).join(", "))}</p>` : ""}
         <p><b>Alignment: ${sc.pct == null ? "–" : sc.pct + "%"}</b> (${sc.answered}/${sc.total} aligned) · ${FW.sections.map((s) => esc(s.section) + " " + (sectionScore(inf, s).pct == null ? "–" : sectionScore(inf, s).pct + "%")).join(" · ")}</p>
         ${FW.sections.map((s, si) => `<h3>${esc(s.section)}</h3><table><tr><th style="width:42%">Principle</th><th style="width:18%">Answer</th><th>Notes</th></tr>${s.principles.map((p) => { const x = a[p.id] || {}; return `<tr><td>${x.star ? "★ " : ""}${secCode(si)}${s.principles.indexOf(p) + 1} ${esc(p.title)}</td><td>${x.level ? esc(levelLabel(x.level)) : "<i>Not answered</i>"}</td><td>${esc(x.note || "")}</td></tr>`; }).join("")}</table>`).join("")}
         <p style="color:#666">SPII Principles Alignment Assessment Tool · ${today()}</p></section>`;
@@ -1291,7 +1383,7 @@
       body += wP(wRun(inf.name || "Unnamed infrastructure"), "Title");
       body += wP(wRun(FW.title + (inf.date ? " · " + inf.date : "") + (inf.url ? " · " + inf.url : ""), { color: "4D5850", sz: 18 }));
       if (inf.description) body += wP(wRun(inf.description));
-      if ((inf.activities || []).length) body += wP([wRun("Research activities: ", { b: true }), wRun(inf.activities.join(", "))]);
+      if (LAND().get(inf).length) body += wP([wRun("Research activities: ", { b: true }), wRun(LAND().get(inf).map(LAND().label).join(", "))]);
       body += wP([wRun("Alignment: " + (sc.pct == null ? "–" : sc.pct + "%"), { b: true }), wRun(" (" + sc.answered + "/" + sc.total + " aligned)")]);
       body += wTable([[wRun("Section", { b: true }), wRun("Alignment", { b: true }), wRun("Aligned", { b: true })]].concat(FW.sections.map((s) => { const v = sectionScore(inf, s); return [wRun(s.section), wRun(v.pct == null ? "–" : v.pct + "%", { b: true }), wRun(v.answered + "/" + v.total)]; })), [5600, 2000, 2000]);
       FW.sections.forEach((s, si) => {
@@ -1369,13 +1461,18 @@
   // ---------- (i) explanations next to each part ----------
   const L2A = '<a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/" target="_blank" rel="noopener">2A Landscape of Open Science infrastructures</a>';
   const L2B = '<a href="https://surf-ori.github.io/spii-2b-infrastructure-mapping/" target="_blank" rel="noopener">2B Mapping</a>';
+  const LTAX = () => `<a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">research landscape taxonomy</a>`;
+  const TAXINFO = () => (useTaxonomy()
+    ? `<br><br>The activities are the ${LTAX()} of ${L2A}: the twelve stages of the MaLDReTH research data lifecycle (RDA, 2024; in green, the repeating cycle collect, process, analyse, store in a lighter green) plus six activities beyond the data lifecycle (purple). Hover an activity for its description. Draft: the SPII working group is still discussing it. Settings can switch back to the previous activities.`
+    : `<br><br>These are the previous research activities. Settings can switch to the ${LTAX()} of ${L2A}, based on the MaLDReTH research data lifecycle${TAX ? "" : " (it could not be loaded right now)"}.`);
   const INFO = {
-    landscape: ["Map it on the research landscape", `Choose the research activities this infrastructure supports. They place it on the research-landscape circle in the overview, so researchers can find the right infrastructure for each step of their research journey.<br><br>The activities come from ${L2A}; placing infrastructures on it is what ${L2B} does.<br><br><i>Work in progress: the research activities are not final. We are looking at an international convention of terms, also adopted by EOSC.</i>`],
+    taxonomy: ["Research landscape", () => `The research activities on which infrastructures are mapped, in the report and on the circle in the overview.${TAXINFO()}<br><br><a href="${TAXONOMY_URL}" target="_blank" rel="noopener">Machine-readable (SKOS, JSON-LD)</a>`],
+    landscape: ["Map it on the research landscape", () => `Choose the research activities this infrastructure supports. They place it on the research-landscape circle in the overview, so researchers can find the right infrastructure for each step of their research journey.<br><br>The activities come from ${L2A}; placing infrastructures on it is what ${L2B} does.<br><br><i>Work in progress: the research activities are not final. We are looking at an international convention of terms, also adopted by EOSC.</i>${TAXINFO()}`],
     summary: ["Alignment summary", "The overall alignment, and per section the average of its principles. Low alignment counts as 0%, making progress as 50% and high alignment as 100%; not applicable is left out.<br><br>Use the &lt;/&gt; button to embed this summary on another page."],
     radar: ["Alignment per principle", "Each spoke is one principle; the coloured ring shows its section. The further out, the more aligned. Principles without an answer, or not applicable, stay at the centre."],
     improve: ["Improve next", "Suggestions for what to work on next: the principles you starred first, then those at the lowest level, each with a first idea to improve from the guidance. Suggestions, not advice."],
     principles: ["The principles", `The principles of the framework, grouped in sections: for POSI v2.0 Governance, Sustainability and Insurance, plus the complementary principles. For each principle, choose a level: low alignment, making progress, high alignment, or not applicable (keys 1, 2, 3 and 0).<br><br>Click a principle to unfold it: what it means, what each level looks like (drawn by the SPII working group from earlier POSI self-assessments), ideas to improve and examples of infrastructures doing it well. Star a principle to highlight it in your report.<br><br><a href="https://openscholarlyinfrastructure.org/" target="_blank" rel="noopener">The Principles of Open Scholarly Infrastructure</a>`],
-    circle: ["Research-landscape circle", `Each slice is a research activity from ${L2A}. An infrastructure appears in every activity it supports; the further out, the more aligned. Choose the measure (overall, a section or one principle) and which group of activities to show. Click a dot to open that infrastructure.`],
+    circle: ["Research-landscape circle", () => `Each slice is a research activity from ${L2A}. An infrastructure appears in every activity it supports; the further out, the more aligned. Choose the measure (overall, a section or one principle) and which group of activities to show. Click a dot to open that infrastructure.${TAXINFO()}`],
     scatter: ["Map on two principles", "Choose a measure for each axis: the overall alignment, a section (the average of its principles) or a single principle. Each dot is an infrastructure."],
     table: ["All infrastructures", "Every infrastructure with its progress, overall alignment and the summary per section. Click a column to sort, a name to open."],
   };
@@ -1383,7 +1480,7 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".info-i"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    const pop = $("#info-pop"), [title, html] = INFO[b.dataset.info];
+    const pop = $("#info-pop"), [title, h0] = INFO[b.dataset.info], html = typeof h0 === "function" ? h0() : h0;
     pop.innerHTML = `<b>${esc(title)}</b><div>${html}</div>`;
     pop.showPopover();
     const r = b.getBoundingClientRect();
@@ -1499,8 +1596,8 @@
     const inf = view.name === "infra" && db.infras.find((x) => x.id === view.id);
     const list = inf ? [inf] : db.infras;
     // a snapshot: names, activities and answers (notes stay out), plus the framework only when it was edited or imported
-    const data = { fw: db.frameworks[FW.id] ? FW : FW.id, settings: { circleGroup: db.settings.circleGroup }, view: inf ? inf.id : null,
-      infras: list.map((i) => { const a = {}; Object.entries(A(i)).forEach(([k, v]) => (a[k] = { level: v.level || null, star: !!v.star })); return { id: i.id, name: i.name, url: i.url, date: i.date, description: i.description || "", activities: i.activities || [], alignments: { [FW.id]: a } }; }) };
+    const data = { fw: db.frameworks[FW.id] ? FW : FW.id, settings: { circleGroup: db.settings.circleGroup, landscape: db.settings.landscape }, view: inf ? inf.id : null,
+      infras: list.map((i) => { const a = {}; Object.entries(A(i)).forEach(([k, v]) => (a[k] = { level: v.level || null, star: !!v.star })); return { id: i.id, name: i.name, url: i.url, date: i.date, description: i.description || "", activities: i.activities || [], landscape: TAX ? landscapeOf(i) : i.landscape, alignments: { [FW.id]: a } }; }) };
     const bytes = new TextEncoder().encode(JSON.stringify(data)); let bin = ""; bytes.forEach((c) => (bin += String.fromCharCode(c)));
     return location.origin + location.pathname + "?embed=" + e.key + ($("#em-info") && $("#em-info").checked ? "&info=1" : "") + "#d=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -1541,6 +1638,26 @@
       row.append(info, a); document.body.insertBefore(row, $("#embed-details")); }
   }
   document.addEventListener("spii:theme", () => render());
+  // the description of a research-landscape concept, on hover or keyboard focus
+  const tipEl = document.createElement("div"); tipEl.className = "tip"; tipEl.id = "land-tip"; tipEl.setAttribute("role", "tooltip"); tipEl.hidden = true; document.body.appendChild(tipEl);
+  let tipFor = null;
+  function showTip(el) {
+    const k = TAX && TAX.c[el.getAttribute("data-tip-id")]; if (!k) return;
+    tipFor = el;
+    tipEl.innerHTML = `<b>${esc(k.label)}</b><span class="tip-code">${esc(k.notation)}</span><div>${esc(k.def)}</div><div class="tip-meta">${esc((k.kind === "spii" ? "Beyond the data lifecycle (SPII)" : k.kind === "cycle" ? "MaLDReTH stage · repeating cycle" : "MaLDReTH stage") + (k.audience.length ? " · " + k.audience.join(", ") : ""))}</div>`;
+    tipEl.hidden = false;
+    const r = el.getBoundingClientRect(), t = tipEl.getBoundingClientRect();
+    let top = r.bottom + 8; if (top + t.height > innerHeight - 8) top = Math.max(8, r.top - t.height - 8);
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - 8);
+    tipEl.style.top = top + "px"; tipEl.style.left = left + "px";
+    el.setAttribute("aria-describedby", "land-tip");
+  }
+  function hideTip() { if (tipFor) tipFor.removeAttribute("aria-describedby"); tipFor = null; tipEl.hidden = true; }
+  document.addEventListener("pointerover", (e) => { const el = e.target.closest && e.target.closest("[data-tip-id]"); if (el) { if (el !== tipFor) showTip(el); } else if (tipFor) hideTip(); });
+  document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip-id]"); if (el) showTip(el); else if (tipFor) hideTip(); });
+  document.addEventListener("focusout", (e) => { if (tipFor && e.target === tipFor) hideTip(); });
+  addEventListener("scroll", () => { if (tipFor) { if (tipFor.isConnected) showTip(tipFor); else hideTip(); } }, { passive: true });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tipFor) hideTip(); });
 
   // ?framework=<url>: load a framework file (relative or absolute URL) and use it.
   // ?report=<url>: load a saved report (this tool's or the previous version's) and open it.
@@ -1585,7 +1702,13 @@
     msgs.forEach((m, i) => setTimeout(() => toast(m), i * 600));
   }
 
-  Promise.all(FRAMEWORK_FILES.map((f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((list) => {
+  const taxonomyLoad = (() => {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const t = setTimeout(() => ctl && ctl.abort(), 5000);
+    return fetch(TAXONOMY_URL, ctl ? { signal: ctl.signal } : {}).then((r) => (r.ok ? r.json() : null)).then((d) => { try { TAX = parseTaxonomy(d); } catch (e) { TAX = null; } }).catch(() => { TAX = null; }).finally(() => clearTimeout(t));
+  })();
+  Promise.all(FRAMEWORK_FILES.map((f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null)).concat([taxonomyLoad])).then((list) => {
+    list = list.slice(0, FRAMEWORK_FILES.length);
     BUILTIN = list.filter(Boolean);
     if (!BUILTIN.length) throw new Error("no frameworks");
     // older saves: answers without a framework, and a POSI scale of their own

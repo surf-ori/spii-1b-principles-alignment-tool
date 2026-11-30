@@ -28,7 +28,16 @@ export default async function ({ check, ROOT }) {
     // tests serve it from a local clone next to this repo (SPII_DS_DIR to override), or leave it out.
     const DS_DIR = process.env.SPII_DS_DIR || path.join(ROOT, "..", "spii-design-system");
     const HAVE_DS = fs.existsSync(path.join(DS_DIR, "spii-nav.js"));
+    // The research landscape taxonomy comes from SPII 2A's GitHub Pages site; tests serve it from a local clone
+    // next to this repo (SPII_2A_DIR to override), or leave it out (the tool then uses the previous activities).
+    const A2_DIR = process.env.SPII_2A_DIR || path.join(ROOT, "..", "spii-2a-landscape-researcher-journey");
+    const HAVE_2A = fs.existsSync(path.join(A2_DIR, "taxonomy", "research-landscape.jsonld"));
     async function routeDS(ctx, withDS = true) {
+        await ctx.route(/surf-ori\.github\.io\/spii-2a-landscape-researcher-journey\//, (r) => {
+            const file = path.join(A2_DIR, new URL(r.request().url()).pathname.replace(/^\/spii-2a-landscape-researcher-journey\//, ""));
+            if (!withDS || !file.startsWith(A2_DIR) || !fs.existsSync(file)) return r.abort();
+            return r.fulfill({ status: 200, contentType: file.endsWith(".jsonld") ? "application/ld+json" : MIME[path.extname(file)] || "application/octet-stream", body: fs.readFileSync(file) });
+        });
         await ctx.route(/surf-ori\.github\.io\/spii-design-system\//, (r) => {
             const file = path.join(DS_DIR, new URL(r.request().url()).pathname.replace(/^\/spii-design-system\//, ""));
             if (!withDS || !file.startsWith(DS_DIR) || !fs.existsSync(file)) return r.abort();
@@ -252,11 +261,23 @@ export default async function ({ check, ROOT }) {
             await page.click("#w-examples");
             await page.waitForSelector("#circle svg");
             check("Tool: three examples, the circle, the scatter plot and the table", (await page.locator(".tab").count()) === 5 && (await page.locator("#circle .dot").count()) > 5 && (await page.locator("#scatter .dot").count()) === 3 && (await page.locator("#o-table tbody tr").count()) === 3);
-            check("Tool: activity icons from the design system on the circle", (await page.locator("#circle g svg").count()) === 12);
+            check("Tool: the circle has the 18 activities of the 2A taxonomy, each with its icon", !HAVE_2A || ((await page.locator("#circle path[data-activity]").count()) === 18 && (await page.locator("#circle [data-tip-id] svg").count()) === 18), await page.locator("#circle path[data-activity]").count() + " slices");
+            if (HAVE_2A) {
+                // the colours: MaLDReTH stages, the repeating cycle in a lighter tint, the SPII additions
+                const fills = await page.evaluate(() => ["conceptualise", "collect", "discover"].map((id) => document.querySelector(`#circle [data-tip-id="${id}"] text`).getAttribute("fill")));
+                check("Tool: circle colours for MaLDReTH, the repeating cycle and the additions", fills.join() === "var(--land-m),var(--land-cycle),var(--land-spii)", fills.join());
+                // hovering a pictogram shows the concept's description from the taxonomy
+                await page.hover('#circle [data-tip-id="preserve"]');
+                const tip = await page.locator("#land-tip").innerText();
+                check("Tool: hovering a circle pictogram shows its description", (await page.locator("#land-tip").isVisible()) && /Preserve/.test(tip) && /data preservation is more than data storage/i.test(tip) && /Enabling/.test(tip), tip.slice(-200) + " visible=" + (await page.locator("#land-tip").isVisible()));
+                // the examples' previous activities are mapped: OpenAIRE had Document & Preserve -> Store + Preserve
+                const oa = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); return d.infras.find((i) => /OpenAIRE/.test(i.name)); });
+                check("Tool: previous activities are kept and mapped, not overwritten", oa.activities.includes("Document & Preserve") && oa.landscape === undefined, JSON.stringify(oa.activities));
+            }
             const allDots = await page.locator("#circle .dot").count();
-            await page.click('.seg [data-group="admin"]');
+            await page.click('.seg [data-group="g1"]');
             const adminSlices = await page.locator("#circle path[data-activity]").count();
-            check("Tool: the circle switches to the research-administration activities only", adminSlices === 5 && (await page.locator("#circle .dot").count()) < allDots, adminSlices + " slices");
+            check("Tool: the circle switches to the second group only", adminSlices === (HAVE_2A ? 6 : 5) && (await page.locator("#circle .dot").count()) < allDots, adminSlices + " slices");
             await page.click('.seg [data-group="both"]');
             await page.locator(".tab", { hasText: "OpenAIRE" }).click();
             check("Tool: readable address for an infrastructure", new URL(page.url()).hash === "#openaire", page.url());
@@ -351,6 +372,41 @@ export default async function ({ check, ROOT }) {
             check("Tool: reset brings back the original POSI", (await page.locator(".p-row").count()) === 23);
             check("no console or page errors (POC)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
+        }
+        if (HAVE_2A) {
+            // The research landscape from the 2A taxonomy: the report's buttons, hover, own choice, and the switch back
+            const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
+            await page.click("#w-examples"); await page.waitForSelector("#circle svg");
+            await page.locator(".tab", { hasText: "OpenAIRE" }).click();
+            await page.waitForSelector(".landscape .chip");
+            const chips = await page.locator(".landscape .chip").count();
+            const on = await page.locator('.landscape .chip[aria-pressed="true"]').evaluateAll((b) => b.map((x) => x.dataset.act));
+            check("Report: 18 activity buttons, OpenAIRE's previous ones mapped (Document & Preserve -> Store, Preserve)", chips === 18 && on.includes("store") && on.includes("preserve") && on.includes("discover"), chips + " " + on.join());
+            await page.hover('.landscape .chip[data-act="transform"]');
+            const tip = await page.locator("#land-tip").innerText();
+            check("Report: hovering a button shows the description from the taxonomy", (await page.locator("#land-tip").isVisible()) && /Transform/.test(tip) && /To create new data from the original/.test(tip), tip.slice(0, 80));
+            check("Report: the landscape links to the 2A taxonomy", (await page.locator('.land-head a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1);
+            await page.click('.landscape .chip[data-act="transform"]');
+            const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.find((i) => /OpenAIRE/.test(i.name)));
+            check("Report: a click stores the own choice, the previous activities stay", saved.landscape.includes("transform") && saved.landscape.includes("store") && saved.activities.includes("Document & Preserve"), JSON.stringify(saved.landscape));
+            // Settings: switch back to the previous activities, with the (i) and the link to 2A
+            await page.click("#btn-settings");
+            check("Settings: link and (i) to the 2A taxonomy", (await page.locator('#dlg-settings a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1 && (await page.locator('#dlg-settings .info-i[data-info="taxonomy"]').count()) === 1);
+            await page.check("#st-previous");
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(200);
+            const prev = await page.locator(".landscape .chip").count();
+            check("Settings: the previous activities come back (12 buttons, no taxonomy hover)", prev === 12 && (await page.locator(".landscape [data-tip-id]").count()) === 0, prev + " buttons");
+            await page.click("#btn-settings"); await page.uncheck("#st-previous"); await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+            check("Settings: and back to the taxonomy, with the own choice kept", (await page.locator(".landscape .chip").count()) === 18 && (await page.locator('.landscape .chip[data-act="transform"][aria-pressed="true"]').count()) === 1);
+            check("no console or page errors (landscape)", errors.length === 0, JSON.stringify(errors));
+            await ctx.close();
+            // without the taxonomy (offline): the previous activities, and Settings says why
+            const off = await open("index.html?report=data/examples/openaire-posi-assessment-report-2026.json#posi", 1280, 900, { ready: "#view > *", ds: false });
+            await off.page.waitForSelector(".landscape .chip");
+            await off.page.click("#btn-settings");
+            check("Offline: the previous activities, and the switch explains it", (await off.page.locator(".landscape .chip").count()) === 12 && (await off.page.locator("#st-previous").isDisabled()) && /could not be loaded/.test(await off.page.locator("#st-landscape-note").innerText()));
+            await off.ctx.close();
         }
         {
             // Links: ?report=<url> and ?framework=<url> load into the new interface (no longer the old one)
