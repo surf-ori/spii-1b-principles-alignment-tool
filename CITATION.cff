@@ -1,13 +1,9 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
-title: Open Science Infrastructure Self-Assessment Tool
+title: SPII 1B Principles Alignment Assessment Tool
 abstract: >-
-  A self-assessment tool for Open Science infrastructures against six
-  community assessment frameworks: the Principles of Open Scholarly
-  Infrastructure (POSI) v2.0, SPII, the Global Open Research Commons (GORC)
-  International Model, the FAIR Guiding Principles, the Barcelona
-  Declaration on Open Research Information (BD), and an adaptation of the
-  open science resilience model (OSR).
+  A browser-based tool to map an Open Science infrastructure and align it with community principles: the Principles of Open Scholarly Infrastructure (POSI) v2.0, the SPII guiding principles and other frameworks such as FAIR, CARE, GORC and the Barcelona Declaration. For each principle you record how well the infrastructure aligns, with evidence and rich guidance, and get an alignment summary, ideas to improve next, and reports to save as JSON, PDF or Word or to track on GitHub. Deliverable 1B of the SPII programme (Strategic Plan for Integrated Open Science Infrastructure), the tool that operationalises the 1A Values and Principles.
+  The code of this tool was written with AI assistance (Claude Code); its content and behaviour were reviewed and tested by the creator and contributors, unless stated otherwise.
 type: software
 authors:
   - given-names: Maurice
@@ -21,5 +17,9 @@ authors:
 #   Kevin Ike, SURF (https://ror.org/009vhk114), https://orcid.org/0000-0003-2544-9341
 #   Ben Stokmans, SURF (https://ror.org/009vhk114), https://orcid.org/0009-0007-7022-7795
 # With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.
+version: 0.9.0
+date-released: "2026-11-30"
+doi: 10.5281/zenodo.24677184
+url: "https://surf-ori.github.io/spii-1b-principles-alignment-tool/"
 repository-code: https://github.com/surf-ori/spii-1b-principles-alignment-tool
 license: EUPL-1.2

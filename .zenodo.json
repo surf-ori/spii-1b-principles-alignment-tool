@@ -1,6 +1,6 @@
 {
-  "title": "Open Science Infrastructure Self-Assessment Tool",
-  "description": "<p>A self-assessment tool for Open Science infrastructures against six community assessment frameworks: the Principles of Open Scholarly Infrastructure (POSI) v2.0, SPII, the Global Open Research Commons (GORC) International Model, the FAIR Guiding Principles, the Barcelona Declaration on Open Research Information (BD), and an adaptation of the open science resilience model (OSR).</p>",
+  "title": "SPII 1B Principles Alignment Assessment Tool",
+  "description": "<p>A browser-based tool to map an Open Science infrastructure and align it with community principles: the Principles of Open Scholarly Infrastructure (POSI) v2.0, the SPII guiding principles and other frameworks such as FAIR, CARE, GORC and the Barcelona Declaration. For each principle you record how well the infrastructure aligns, with evidence and rich guidance, and get an alignment summary, ideas to improve next, and reports to save as JSON, PDF or Word or to track on GitHub. Deliverable 1B of the SPII programme (Strategic Plan for Integrated Open Science Infrastructure), the tool that operationalises the 1A Values and Principles.</p><p>Live tool: <a href=\"https://surf-ori.github.io/spii-1b-principles-alignment-tool/\">surf-ori.github.io/spii-1b-principles-alignment-tool</a>.</p><p>The code of this tool was written with AI assistance (Claude Code); its content and behaviour were reviewed and tested by the creator and contributors, unless stated otherwise.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "eupl-1.2",
@@ -13,13 +13,15 @@
   ],
   "keywords": [
     "open science",
-    "self-assessment",
     "research infrastructure",
+    "principles alignment",
     "POSI",
     "SPII",
-    "GORC",
     "FAIR",
-    "Barcelona Declaration"
+    "CARE",
+    "GORC",
+    "Barcelona Declaration",
+    "open scholarly infrastructure"
   ],
   "custom": {
     "code:codeRepository": "https://github.com/surf-ori/spii-1b-principles-alignment-tool",
@@ -69,5 +71,13 @@
       "type": "ProjectMember"
     }
   ],
-  "notes": "With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback."
+  "notes": "With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.",
+  "related_identifiers": [
+    {
+      "identifier": "https://surf-ori.github.io/spii-1b-principles-alignment-tool/",
+      "relation": "isSupplementedBy",
+      "resource_type": "other",
+      "scheme": "url"
+    }
+  ]
 }
