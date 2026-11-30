@@ -1,10 +1,12 @@
 # Principles Alignment Assessment Tool
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24677184.svg)](https://doi.org/10.5281/zenodo.24677184)
+
 SPII deliverable 1B, Tool for: Principles Alignment Assessment Tool. Part of the [SPII overview](https://surf-ori.github.io/spii-overview/).
 This repository hosts both the tool itself and its feedback/issue tracker.
 
 > **New interface (27 November 2026).** https://surf-ori.github.io/spii-1b-principles-alignment-tool/ now opens the
-> new interface: several infrastructures side by side, a research-landscape circle, radar charts, guided rating, a
+> new interface: several infrastructures side by side, a research-landscape circle, radar charts, guided alignment, a
 > framework catalogue and editor. What it does and why is in [`docs/interface.md`](docs/interface.md).
 > The previous version stays available at [`old/`](https://surf-ori.github.io/spii-1b-principles-alignment-tool/old/)
 > (`old/index.html`), with its own saved answers; links with `?report=` or `?framework=` open there.
@@ -287,14 +289,15 @@ If you use this tool, please cite it using the metadata in
 affiliation's ROR identifier — which GitHub's "Cite this repository"
 button uses automatically.
 
+## How to cite
+
+Cite all versions with the concept DOI [doi.org/10.5281/zenodo.24677184](https://doi.org/10.5281/zenodo.24677184); it always resolves to the latest release. See also [`CITATION.cff`](CITATION.cff).
+
 ## License
 
 Licensed under the [EUPL-1.2](LICENSE).
 
-Copyright (c) 2026:
-- Till Bey ([ORCID](https://orcid.org/0000-0001-7509-9875)) — [SURF](https://ror.org/009vhk114)
-- Maurice Vanderfeesten ([ORCID](https://orcid.org/0000-0001-6397-4759)) — [Vrije Universiteit Amsterdam](https://ror.org/008xxew50) & [SURF](https://ror.org/009vhk114)
-- Sander Bosch ([ORCID](https://orcid.org/0000-0001-6845-0911)) — [Vrije Universiteit Amsterdam](https://ror.org/008xxew50)
+Copyright © 2026 the creator and contributors listed under [Acknowledgements](#acknowledgements).
 
 ## Acknowledgements
 
@@ -308,6 +311,8 @@ Contributors:
 - Ben Stokmans ([ORCID](https://orcid.org/0009-0007-7022-7795)), [SURF](https://ror.org/009vhk114)
 
 With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.
+
+The code of this tool was written with AI assistance (Claude Code); its content and behaviour were reviewed and tested by the creator and contributors, unless stated otherwise.
 
 ## Credits
 
