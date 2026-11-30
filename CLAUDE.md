@@ -17,6 +17,13 @@ Slips such as a wrong short link in a QR code cost the maintainer's trust, so:
   `docs/interface.md`, not in this file. It loads `oat.min.css`, `data/frameworks/*.json` and
   `data/examples/*.json` relative to the root, and stores its data in `localStorage` key `spii-alignment-poc.v1`
   (kept so saved work survives the move). Since 2026-11-30 links with `?report=<url>` and/or `?framework=<url>` load into the new interface (`loadFromUrl()`, then the query is removed so a reload does not load twice; an older `#posi` hash picks the report's framework). Framework titles are descriptive ("FAIR v1.0 – Findable, …"); `fwShort()` gives the part before " – " for tight spots. The catalogue groups: Approved, Experimental (built-in drafts, CRIS Tender included), Other frameworks, Your frameworks.
+  **Research landscape (2026-11-30):**
+  - **Source.** `TAXONOMY_URL` is the SKOS JSON-LD of SPII 2A, fetched at boot (5 s timeout) and parsed by `parseTaxonomy()` into `TAX`. It uses the collections `maldreth-lifecycle`, `beyond-the-data-lifecycle` and `repeating-cycle`, and the mapping scheme `spii-landscape-2026`.
+  - **Storage per infrastructure.** `activities` keeps the previous activities; `landscape` holds concept ids, set only once the user changes them. Until then `landscapeOf()` derives them from `activities`.
+  - **Code.** `LAND()` gives one interface over both vocabularies: groups, label, colour, icon, get and set. `db.settings.landscape === "previous"` switches back.
+  - **Hover.** `data-tip-id` shows the concept's description in `#land-tip`.
+  - **Colours.** `--land-m`, `--land-cycle` and `--land-spii`.
+  - **Tests.** They serve the taxonomy from a sibling clone (`SPII_2A_DIR`).
 - `old/index.html` is the **previous version**. Everything below that says `index.html` describes it: read it as
   `old/index.html`. Its paths to `oat.min.css`, `fonts/` and `data/` are prefixed with `../`, and
   `?report=`/`?framework=` paths without a scheme are resolved against the site root.
