@@ -13,4 +13,4 @@ Slide 4 has a button **Show it live in the tool**. It opens the tool with the to
 (`?tour=1&present=1&return=…#slide-5`): a larger card, a presenter clicker or the arrow keys step through it, and the
 last step, *Back to the presentation*, returns to slide 5 and removes the examples the tour loaded. Press **F** again
 for full screen. If the live demo is not possible, the tour is also in the backup slides at the end, and as a video
-(`tour.webm`, 1:41).
+(`tour.webm`, 1:42; recorded again on 30 November 2026 with the MaLDReTH research landscape and the Governance steps).
