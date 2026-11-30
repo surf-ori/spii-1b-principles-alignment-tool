@@ -380,8 +380,7 @@
 <script>
 (function () {
   "use strict";
-  // Links made for the previous version (?report=… or ?framework=…) still open there.
-  if (/[?&](report|framework)=/.test(location.search)) { location.replace("old/" + location.search + location.hash); return; }
+  // Links with ?framework=<url> and ?report=<url> load into this interface (see loadFromUrl below).
 
   // ---------- data ----------
   const KEY = "spii-alignment-poc.v1";
@@ -399,7 +398,7 @@
   const SECTION_PALETTE = ["#52247D", "#E8702A", "#1F86C1", "#1f5c43", "#B04A12", "#145F8C", "#7B3FB0", "#6d8a00"];
   function secColour(i) { return SECTION_PALETTE[i % SECTION_PALETTE.length]; }
   // The frameworks of the current tool, in its catalogue order (approved first in the picker).
-  const FRAMEWORK_FILES = ["posi-v2.0", "gorc-v1.1", "fair-v1.0", "bd-v1.0", "osr-v0.1", "7gpri-v1.0", "care-v1.0", "forest-v2.0"].map((f) => "data/frameworks/" + f + ".json");
+  const FRAMEWORK_FILES = ["posi-v2.0", "gorc-v1.1", "fair-v1.0", "bd-v1.0", "osr-v0.1", "7gpri-v1.0", "care-v1.0", "forest-v2.0", "cris-tender-v0.1"].map((f) => "data/frameworks/" + f + ".json");
   // Frameworks without their own scale use the tool's original one (worst first here).
   const LEGACY_LEVELS = [
     { id: "non-compliant", label: "Not compliant", icon: "cross", color: "--destructive" },
@@ -482,6 +481,8 @@
     const list = BUILTIN.map((b) => own.find((f) => f.id === b.id) || b).concat(own.filter((f) => !BUILTIN.some((b) => b.id === f.id)));
     return list;
   }
+  // The part of a title before " – ", e.g. "FAIR v1.0", for places with little room.
+  function fwShort(f) { return String((f && f.title) || "").split(" – ")[0]; }
   function fwById(id) { return catalogue().find((f) => f.id === id) || null; }
   function fwLevels(fw) { return Array.isArray(fw.levels) && fw.levels.length ? fw.levels : LEGACY_LEVELS; }
   function levels() { return fwLevels(FW); }
@@ -621,7 +622,7 @@
     const totalCells = db.infras.length * principles().length;
     const stack = levels().concat([NA]).map((l) => `<span style="width:${(counts[l.id] / totalCells) * 100}%;background:${levelColour(l.id)}" title="${esc(l.label)}: ${counts[l.id]}"></span>`).join("");
     main.innerHTML = `
-      <div class="page-head"><div class="grow"><h1>Alignment overview</h1><div class="muted small">${db.infras.length} infrastructure${db.infras.length === 1 ? "" : "s"} · ${complete} fully aligned · ${esc(FW.title)}</div></div>
+      <div class="page-head"><div class="grow"><h1>Alignment overview</h1><div class="muted small">${db.infras.length} infrastructure${db.infras.length === 1 ? "" : "s"} · ${complete} fully aligned · <span title="${esc(FW.title)}">${esc(fwShort(FW))}</span></div></div>
         <button class="btn" id="o-import">Import</button><button class="btn primary" id="o-add">+ Add infrastructure</button></div>
       <div class="kpis">
         <div class="card kpi"><div class="label">Fully aligned</div><div class="value">${complete}<small> / ${db.infras.length}</small></div><div class="bar" style="margin-top:.5rem"><span style="width:${(complete / db.infras.length) * 100}%"></span></div></div>
@@ -774,7 +775,7 @@
           <div><label for="i-url">Landing page</label><input id="i-url" type="url" placeholder="https://…" value="${esc(inf.url)}"></div>
           <div><label for="i-date">Date</label><input id="i-date" type="date" value="${esc(inf.date)}"></div>
           <div><label for="i-who">Assessed by</label><input id="i-who" placeholder="Names…" value="${esc(inf.assessors)}"></div>
-          <div><label>Framework</label><button type="button" class="btn" id="i-fw" style="width:100%;justify-content:space-between" title="Choose or edit the framework">${esc(FW.title)} <span class="muted">▾</span></button></div>
+          <div><label>Framework</label><button type="button" class="btn" id="i-fw" style="width:100%;justify-content:space-between" title="${esc(FW.title)}: choose or edit the framework">${esc(fwShort(FW))} <span class="muted">▾</span></button></div>
         </div>
         <textarea class="desc-input" id="i-desc" rows="1" placeholder="Short description: what the infrastructure does and for whom">${esc(inf.description)}</textarea>
         <div class="land-head"><img class="hex-ic" src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="20" height="27"><div><b>Map it on the research landscape</b> ${iBtn("landscape")} <span class="muted small">Which research activities does it support?</span></div></div>
@@ -999,10 +1000,11 @@
   // The catalogue: each framework with its title and description, so people can read what it is about before they pick it.
   function catalogueList() {
     const all = catalogue();
-    const groups = [["Approved", all.filter((f) => f.approved)], ["Other frameworks", all.filter((f) => !f.approved && BUILTIN.some((b) => b.id === f.id))], ["Your frameworks", all.filter((f) => !f.approved && !BUILTIN.some((b) => b.id === f.id))]];
+    const isBuiltin = (f) => BUILTIN.some((b) => b.id === f.id);
+    const groups = [["Approved", all.filter((f) => f.approved)], ["Experimental", all.filter((f) => !f.approved && f.draft && isBuiltin(f))], ["Other frameworks", all.filter((f) => !f.approved && !f.draft && isBuiltin(f))], ["Your frameworks", all.filter((f) => !f.approved && !BUILTIN.some((b) => b.id === f.id))]];
     return groups.filter(([, l]) => l.length).map(([g, l]) => `<div class="fw-group">${g}</div>${l.map((f) => {
       const n = f.sections.reduce((k, s) => k + s.principles.length, 0);
-      return `<button type="button" class="fw-opt" role="option" data-id="${esc(f.id)}" aria-selected="${f.id === draftSource}"><b>${f.approved ? "✓ " : ""}${esc(f.title)}${db.frameworks[f.id] ? ' <span class="badge own">edited</span>' : ""}${f.draft ? ' <span class="badge exp">experimental</span>' : ""}</b><span class="muted small">${esc(f.description || "")}</span><span class="muted small">${n} principles · ${fwLevels(f).length}-level scale</span></button>`;
+      return `<button type="button" class="fw-opt" role="option" data-id="${esc(f.id)}" aria-selected="${f.id === draftSource}"><b>${f.approved ? "✓ " : ""}${esc(f.title)}${db.frameworks[f.id] ? ' <span class="badge own">edited</span>' : ""}${f.draft && !isBuiltin(f) ? ' <span class="badge exp">experimental</span>' : ""}</b><span class="muted small">${esc(f.description || "")}</span><span class="muted small">${n} principles · ${fwLevels(f).length}-level scale</span></button>`;
     }).join("")}`).join("");
   }
   function renderEditor() {
@@ -1539,6 +1541,49 @@
   }
   document.addEventListener("spii:theme", () => render());
 
+  // ?framework=<url>: load a framework file (relative or absolute URL) and use it.
+  // ?report=<url>: load a saved report (this tool's or the previous version's) and open it.
+  // Old links end in #<framework id>, e.g. #posi; that framework is used for the report.
+  // The query is removed afterwards, so reloading the page does not load the report twice.
+  async function loadFromUrl() {
+    const q = new URLSearchParams(location.search);
+    const get = async (u) => { const r = await fetch(new URL(u, location.href)); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+    const msgs = [];
+    const fu = q.get("framework"), ru = q.get("report");
+    let hashFw = decodeURIComponent(location.hash.slice(1));
+    if (fu) {
+      try {
+        const f = await get(fu); delete f._readme;
+        const err = validateFramework(f); if (err) throw new Error(err);
+        const known = fwById(f.id), same = known && JSON.stringify(known) === JSON.stringify(f);
+        if (!same && !(db.frameworks[f.id] && !confirm("Replace your own version of “" + db.frameworks[f.id].title + "” with the one from the link?"))) {
+          if (!(BUILTIN.find((b) => b.id === f.id) && JSON.stringify(BUILTIN.find((b) => b.id === f.id)) === JSON.stringify(f))) db.frameworks[f.id] = f;
+        }
+        db.activeFw = f.id; FW = fwById(f.id) || f; hashFw = f.id;
+        msgs.push("Framework loaded: " + fwShort(f));
+      } catch (e) { msgs.push("Could not load the framework from the link (" + e.message + ")"); }
+    }
+    if (ru) {
+      try {
+        const o = await get(ru); delete o._readme;
+        const dup = !Array.isArray(o.infras) && db.infras.find((i) => i.name && i.name === o.name && (!o.assessedOn || i.date === o.assessedOn));
+        let inf = dup;
+        if (!dup) { const n = importObject(o); if (!n) throw new Error("not a report"); inf = db.infras[db.infras.length - n]; }
+        if (inf) {
+          view = { name: "infra", id: inf.id };
+          const fids = Object.keys(inf.alignments || {});
+          const fid = (hashFw && fwById(hashFw) && (fids.includes(hashFw) || !fids.length)) ? hashFw : fids.find((x) => fwById(x));
+          if (fid) { db.activeFw = fid; FW = fwById(fid); }
+        }
+        msgs.push(dup ? "This report was already here: " + (inf.name || "Unnamed") : "Report loaded: " + (inf && inf.name || "Unnamed"));
+      } catch (e) { msgs.push("Could not load the report from the link (" + e.message + ")"); }
+    }
+    save();
+    history.replaceState(null, "", location.pathname);
+    render(); setHash();
+    msgs.forEach((m, i) => setTimeout(() => toast(m), i * 600));
+  }
+
   Promise.all(FRAMEWORK_FILES.map((f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null))).then((list) => {
     BUILTIN = list.filter(Boolean);
     if (!BUILTIN.length) throw new Error("no frameworks");
@@ -1548,6 +1593,7 @@
     if (db.levels) { const posi = BUILTIN.find((b) => b.id === "posi"); if (posi) db.frameworks.posi = Object.assign(clone(posi), { levels: db.levels }); delete db.levels; }
     FW = fwById(db.activeFw || "posi") || BUILTIN[0];
     save();
+    if (!EMBED && !TOUR_AUTO && /[?&](framework|report)=/.test(location.search)) { loadFromUrl(); return; }
     if (EMBED) { if (EMBED_DATA.view) view = { name: "infra", id: EMBED_DATA.view }; render(); return; }
     if (TOUR_AUTO) { render(); startTour(); return; }
     const fromHash = infraFromHash(location.hash.slice(1));

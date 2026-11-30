@@ -1711,13 +1711,15 @@
             }
 
             // e.g. 2026-11-09-posi-v2-0-openaire.json: assessment date, framework, infrastructure.
+            // The part of a title before " – " (e.g. "FAIR v1.0"): framework titles carry a description after it.
+            function framework_short_title(framework) { return String((framework && framework.title) || "").split(" – ")[0]; }
             function report_filename(state, framework) {
-                return (state.assessedOn || today_iso_date()) + "-" + slugify(framework.title) + "-" + slugify(state.name, "unnamed-infrastructure") + ".json";
+                return (state.assessedOn || today_iso_date()) + "-" + slugify(framework_short_title(framework)) + "-" + slugify(state.name, "unnamed-infrastructure") + ".json";
             }
 
             // e.g. 2026-11-09-posi-v2-0-framework.json: download date and framework.
             function framework_filename(framework, date) {
-                return date + "-" + slugify(framework.title) + "-framework.json";
+                return date + "-" + slugify(framework_short_title(framework)) + "-framework.json";
             }
 
             function report_readme(state, framework) {
@@ -2264,7 +2266,7 @@
             function framework_option_label(framework) {
                 const summary = compute_summary(state, framework.id, framework);
                 const suffix = framework.draft && !/\((draft|experimental)\)/i.test(framework.title) ? " (experimental)" : "";
-                return framework.title + suffix + " (" + summary.scoredCount + "/" + summary.totalCount + " scored)";
+                return framework_short_title(framework) + suffix + " (" + summary.scoredCount + "/" + summary.totalCount + " scored)";
             }
 
             // The framework chooser at the top of the sidebar: the approved framework(s) first, then everything else.
