@@ -1493,7 +1493,7 @@
     { view: "overview", sel: () => $("#o-add"), title: "Start here", text: "On the overview you add an infrastructure with + Add infrastructure, and then align it with the principles. For this tour we open one that is already filled in: the OpenAIRE example. Nine steps, ending back in the overview." },
     { view: "infra", also: () => $('.tab[aria-current="page"]'), sel: () => $("#i-name") && $("#i-name").closest(".card"), title: "Describe the infrastructure and map it", text: "We are now in the report of one infrastructure: see its tab in the bar. Here it is already filled in. Give its name, landing page and a short description, and choose the research activities it supports. That places it on the research landscape, so researchers can find it." },
     { view: "infra", sel: () => $("#i-fw") && $("#i-fw").closest("div"), title: "Choose the framework", text: "POSI v2.0 plus the complementary principles is the default. Here, or with the layers button in the bar, you choose another framework from the catalogue, or customise one: its scale (icons, colours, titles, descriptions) and its principles." },
-    { view: "infra", top: true, sel: () => $("#sec-1"), after: true, title: "The alignment itself", text: "The principles come in sections (for POSI: Governance, Sustainability, Insurance, plus complementary principles). For each principle, choose low alignment, making progress, high alignment, or not applicable; the keys 1, 2, 3 and 0 work too." },
+    { view: "infra", top: true, sel: () => $("#sec-0"), after: true, title: "The alignment itself", text: "The principles come in sections (for POSI: Governance, Sustainability, Insurance, plus complementary principles); here the first, Governance. For each principle, choose low alignment, making progress, high alignment, or not applicable; the keys 1, 2, 3 and 0 work too." },
     { view: "infra", top: true, sel: () => tourRow(), before: () => { const r = tourRow(); if (r && !r.querySelector(".p-more")) { r.querySelector(".p-title").click(); tourOpened = r.id.replace(/^p-/, ""); } }, title: "Unfold for rich guidance", text: "Click a principle to read what it means, what each level looks like (drawn by the SPII working group from earlier POSI self-assessments), ideas to improve, and examples of infrastructures doing it well. Use the star to highlight a principle in your report." },
     { view: "infra", sel: () => $("#i-summary"), title: "The result: the alignment summary", text: "What you chose adds up here: the overall alignment, and per section the average of its principles. Low alignment counts as 0%, making progress as 50%, high alignment as 100%." },
     { view: "infra", sel: () => $("#i-radar") && $("#i-radar").closest(".card"), title: "Alignment per principle, and what to improve next", text: "The radar shows every principle: the further out, the more aligned. Next to it, suggestions for what to work on next." },
@@ -1502,7 +1502,8 @@
   ];
   let tourAt = -1;
   // step 5 unfolds the first complementary principle (the last section), else the first principle
-  function tourRow() { const s = FW.sections[FW.sections.length - 1]; return (s && $("#p-" + s.principles[0].id)) || $(".p-row"); }
+  // the first principle of the first section (POSI: G1, Coverage, with level descriptions, ideas to improve and examples)
+  function tourRow() { const s = FW.sections[0]; return (s && $("#p-" + s.principles[0].id)) || $(".p-row"); }
   const tourInfra = () => (db.infras.find((i) => /openaire/i.test(i.name || "")) || db.infras[0]).id;
   let tourAdded = [], tourOpened = null;
   // Live from a presentation: ?tour=1 starts the tour, &present=1 makes it readable on a projector and lets a

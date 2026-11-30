@@ -293,6 +293,14 @@ export default async function ({ check, ROOT }) {
             // guided tour and (i) explanations
             await page.click("#btn-tour"); await page.waitForSelector("#tour-card:not([hidden])");
             check("Tool: the tour starts at step 1 of 9", /Step 1 of 9/.test(await page.locator("#tour-step").innerText()));
+            // steps 4 and 5 both use Governance: the section, then its first principle (G1) unfolded with its guidance
+            for (let i = 0; i < 3; i++) await page.click("#tour-next");
+            check("Tool: tour step 4 frames the Governance section", /Step 4 of 9/.test(await page.locator("#tour-step").innerText()) && /Governance/.test(await page.locator("#sec-0").innerText()) && /here the first, Governance/.test(await page.locator("#tour-text").innerText()));
+            await page.click("#tour-next"); await page.waitForTimeout(300);
+            const g1 = await page.evaluate(() => { const r = document.querySelector(".p-row"); return { id: r.id, open: !!r.querySelector(".p-more"), tips: !!r.querySelector(".p-more .tips") }; });
+            check("Tool: tour step 5 unfolds G1 with ideas to improve and examples", g1.open && g1.tips && /Unfold for rich guidance/.test(await page.locator("#tour-title").innerText()), JSON.stringify(g1));
+            for (let i = 0; i < 4; i++) await page.click("#tour-prev");
+            check("Tool: back at tour step 1", /Step 1 of 9/.test(await page.locator("#tour-step").innerText()));
             for (let i = 0; i < 9; i++) await page.click("#tour-next");
             check("Tool: the tour ends after 9 steps", await page.locator("#tour-card").isHidden());
             check("Tool: the tour ends in the overview", (await page.locator("#circle").count()) === 1);
