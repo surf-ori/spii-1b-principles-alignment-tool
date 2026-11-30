@@ -352,6 +352,29 @@ export default async function ({ check, ROOT }) {
             await ctx.close();
         }
         {
+            // Links: ?report=<url> and ?framework=<url> load into the new interface (no longer the old one)
+            const r = await open("index.html?report=data/examples/openaire-posi-assessment-report-2026.json#posi", 1280, 900, { ready: "#view > *" });
+            await r.page.waitForSelector(".tab.active, .tab[aria-selected=true]", { timeout: 5000 }).catch(() => {});
+            await r.page.waitForTimeout(500);
+            const u = new URL(r.page.url());
+            check("Link ?report=: stays in the new interface, query removed", !u.pathname.includes("/old/") && u.search === "" && u.hash === "#openaire", r.page.url());
+            check("Link ?report=: the report is open with POSI", /OpenAIRE/.test(await r.page.locator(".tab.active, .tab[aria-current], .tab[aria-selected=true]").first().innerText().catch(() => "") + await r.page.title() + await r.page.locator("#view").innerHTML()) && (await r.page.locator("#i-fw").innerText()).includes("POSI v2.0"), await r.page.locator("#i-fw").innerText().catch(() => "no #i-fw"));
+            await r.page.goto(r.page.url().split("#")[0] + "?report=data/examples/openaire-posi-assessment-report-2026.json#posi");
+            await r.page.waitForSelector("#view > *"); await r.page.waitForTimeout(500);
+            check("Link ?report=: loading it again adds no copy", (await r.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.length)) === 1);
+            check("no console or page errors (report link)", r.errors.length === 0, JSON.stringify(r.errors));
+            await r.ctx.close();
+            const f = await open("index.html?framework=data/frameworks/cris-tender-v0.1.json", 1280, 900, { ready: "#view > *" });
+            await f.page.waitForTimeout(500);
+            check("Link ?framework=: the framework becomes the active one", (await f.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).activeFw)) === "cris-tender" && new URL(f.page.url()).search === "");
+            const bad = await open("index.html?report=data/examples/missing.json", 1280, 900, { ready: "#view > *" });
+            await bad.page.waitForSelector(".toast", { timeout: 3000 }).catch(() => {});
+            check("Link ?report=: a missing file gives a message, not an error", /Could not load the report/.test(await bad.page.locator("body").innerText()) && bad.errors.filter((e) => !/Failed to load resource.*404/.test(e)).length === 0, JSON.stringify(bad.errors));
+            await bad.ctx.close();
+            check("no console or page errors (framework link)", f.errors.length === 0, JSON.stringify(f.errors));
+            await f.ctx.close();
+        }
+        {
             // Customize scales
             const { page, errors, ctx } = await open("old/index.html");
             const rows = () => page.locator("#scales-dialog .scale-row");

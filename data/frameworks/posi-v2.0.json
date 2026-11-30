@@ -1,6 +1,6 @@
 {
   "id": "posi",
-  "title": "POSI v2.0",
+  "title": "POSI v2.0 – Principles of Open Scholarly Infrastructure",
   "shortName": "POSI",
   "description": "A community-maintained framework covering governance, sustainability, and insurance against lock-in for scholarly infrastructure.",
   "aboutHtml": "<p>The Principles of Open Scholarly Infrastructure (POSI) is a community-maintained framework (v2.0, released October 2025) covering three areas: <strong>Governance</strong> (who’s accountable and how), <strong>Sustainability</strong> (financial and operational resilience), and <strong>Insurance</strong> (protection against lock-in or failure — open source, open data, patent non-assertion). Read the full principles at <a href=\"https://openscholarlyinfrastructure.org/\">openscholarlyinfrastructure.org</a>.</p><p>Cite as: POSI Adopters (2025), <em>The Principles of Open Scholarly Infrastructure</em>, <a href=\"https://doi.org/10.14454/G8WV-VM65\">https://doi.org/10.14454/G8WV-VM65</a>.</p>",
