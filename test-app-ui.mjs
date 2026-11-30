@@ -243,6 +243,7 @@ export default async function ({ check, ROOT }) {
             const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
             page.on("dialog", (d) => d.accept());
             check("Tool: welcome screen when nothing is saved", (await page.locator(".welcome h1").count()) === 1);
+            check("Tool: Settings links to the presentation (edu.nl/axnnx)", (await page.locator('#dlg-settings a[href="https://edu.nl/axnnx"]').count()) === 1);
             // the tour on an empty tool loads the examples and, after Done, removes them again
             await page.click("#w-tour"); await page.waitForSelector("#tour-card:not([hidden])");
             for (let i = 0; i < 9; i++) await page.click("#tour-next");
