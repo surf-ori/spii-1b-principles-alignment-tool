@@ -296,6 +296,19 @@ Copyright (c) 2026:
 - Maurice Vanderfeesten ([ORCID](https://orcid.org/0000-0001-6397-4759)) — [Vrije Universiteit Amsterdam](https://ror.org/008xxew50) & [SURF](https://ror.org/009vhk114)
 - Sander Bosch ([ORCID](https://orcid.org/0000-0001-6845-0911)) — [Vrije Universiteit Amsterdam](https://ror.org/008xxew50)
 
+## Acknowledgements
+
+Created by Maurice Vanderfeesten ([ORCID](https://orcid.org/0000-0001-6397-4759)), [SURF](https://ror.org/009vhk114).
+
+Contributors:
+- Sander Bosch ([ORCID](https://orcid.org/0000-0001-6845-0911)), [Vrije Universiteit Amsterdam](https://ror.org/008xxew50)
+- Till Bey ([ORCID](https://orcid.org/0000-0001-7509-9875)), [SURF](https://ror.org/009vhk114)
+- Nida, [Delft University of Technology](https://ror.org/02e2c7k09)
+- Kevin Ike ([ORCID](https://orcid.org/0000-0003-2544-9341)), [SURF](https://ror.org/009vhk114)
+- Ben Stockmans, [SURF](https://ror.org/009vhk114)
+
+With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.
+
 ## Credits
 
 Styling is provided by [Oat](https://oat.ink), layered with color and font

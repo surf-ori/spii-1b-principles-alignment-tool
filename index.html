@@ -229,6 +229,7 @@
   #tour-card { position: fixed; z-index: 61; left: 50%; bottom: 1.25rem; transform: translateX(-50%); width: min(30rem, calc(100vw - 1.5rem)); padding: 1rem 1.1rem; border-radius: .8rem; background: var(--card, #fff); color: inherit; box-shadow: 0 10px 36px rgba(0,0,0,.25); }
   #tour-card h3 { margin: .15rem 0 .35rem; font-size: 1.1rem; }
   #tour-card p { margin: 0 0 .8rem; font-size: .9rem; line-height: 1.45; }
+  .orcid-id { display: inline-grid; place-items: center; width: .95rem; height: .95rem; border-radius: 50%; background: #a6ce39; color: #fff; font: 700 .55rem/1 system-ui, sans-serif; vertical-align: .05em; }
   .info-i { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; padding: 0; margin-left: .2rem; vertical-align: .1em; border-radius: 50%; border: 1.4px solid currentColor; background: transparent; color: var(--spii-green, #1f5c43); font: italic 700 .72rem Georgia, serif; cursor: pointer; line-height: 1; }
   .info-i:hover, .info-i:focus-visible { background: color-mix(in srgb, var(--spii-green, #1f5c43) 14%, transparent); }
   .info-pop { position: fixed; inset: auto; margin: 0; width: min(24rem, calc(100vw - 16px)); padding: .8rem .95rem; border: 1px solid var(--border, #d9d4c3); border-radius: .6rem; background: var(--card, #fff); color: inherit; box-shadow: 0 8px 28px rgba(0,0,0,.16); font-size: .85rem; line-height: 1.45; }
@@ -366,6 +367,10 @@
     <p><label><input type="checkbox" id="st-questions" checked> Show the draft question under each principle</label></p>
     <p><label><input type="checkbox" id="st-chosen" checked> Show the chosen level description under each aligned principle</label></p>
     <div class="row"><button class="btn" id="st-tour">Take the tour</button><button class="btn" id="st-examples">Load the three examples</button><button class="btn" id="st-clear">Remove all infrastructures…</button></div>
+    <h3 style="font-size:.95rem;margin:1rem 0 .3rem">Acknowledgements</h3>
+    <p class="small" style="margin:.2rem 0">Created by <b>Maurice Vanderfeesten</b> <a href="https://orcid.org/0000-0001-6397-4759" title="ORCID 0000-0001-6397-4759"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>).</p>
+    <p class="small" style="margin:.2rem 0">Contributors: Sander Bosch <a href="https://orcid.org/0000-0001-6845-0911" title="ORCID 0000-0001-6845-0911"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/008xxew50">Vrije Universiteit Amsterdam</a>), Till Bey <a href="https://orcid.org/0000-0001-7509-9875" title="ORCID 0000-0001-7509-9875"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>), Nida (<a href="https://ror.org/02e2c7k09">TU Delft</a>), Kevin Ike <a href="https://orcid.org/0000-0003-2544-9341" title="ORCID 0000-0003-2544-9341"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>) and Ben Stockmans (<a href="https://ror.org/009vhk114">SURF</a>).</p>
+    <p class="small" style="margin:.2rem 0 .8rem">With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.</p>
     <p class="muted small">New interface, 27 November 2026. The <a href="old/">previous version</a> stays available, with its own saved answers. Inspired by the user experience of the <a href="https://utrechtuniversity.github.io/digital-autonomy-assessment-tool/">Digital Autonomy Assessment Tool</a> (Utrecht University); none of its code is used. The research-landscape circle follows the idea of the <a href="https://101innovations.wordpress.com/outcomes/">101 Innovations wheel</a> by Bosman and Kramer.</p>
   </div>
 </dialog>
