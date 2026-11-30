@@ -5,9 +5,11 @@
   "access_right": "open",
   "license": "eupl-1.2",
   "creators": [
-    {"name": "Bey, Till", "affiliation": "SURF"},
-    {"name": "Vanderfeesten, Maurice"},
-    {"name": "Bosch, Sander"}
+    {
+      "name": "Vanderfeesten, Maurice",
+      "affiliation": "SURF",
+      "orcid": "0000-0001-6397-4759"
+    }
   ],
   "keywords": [
     "open science",
@@ -21,7 +23,50 @@
   ],
   "custom": {
     "code:codeRepository": "https://github.com/surf-ori/spii-1b-principles-alignment-tool",
-    "code:programmingLanguage": [{"id": "javascript", "title": {"en": "JavaScript"}}],
-    "code:developmentStatus": {"id": "active", "title": {"en": "Active"}}
-  }
+    "code:programmingLanguage": [
+      {
+        "id": "javascript",
+        "title": {
+          "en": "JavaScript"
+        }
+      }
+    ],
+    "code:developmentStatus": {
+      "id": "active",
+      "title": {
+        "en": "Active"
+      }
+    }
+  },
+  "contributors": [
+    {
+      "name": "Bosch, Sander",
+      "affiliation": "Vrije Universiteit Amsterdam",
+      "orcid": "0000-0001-6845-0911",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Bey, Till",
+      "affiliation": "SURF",
+      "orcid": "0000-0001-7509-9875",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Nida",
+      "affiliation": "Delft University of Technology",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Ike, Kevin",
+      "affiliation": "SURF",
+      "orcid": "0000-0003-2544-9341",
+      "type": "ProjectMember"
+    },
+    {
+      "name": "Stockmans, Ben",
+      "affiliation": "SURF",
+      "type": "ProjectMember"
+    }
+  ],
+  "notes": "With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback."
 }
