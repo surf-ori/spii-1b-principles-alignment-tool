@@ -393,6 +393,7 @@ export default async function ({ check, ROOT }) {
             await page.hover('.landscape .chip[data-act="transform"]');
             const tip = await page.locator("#land-tip").innerText();
             check("Report: hovering a button shows the description from the taxonomy", (await page.locator("#land-tip").isVisible()) && /Transform/.test(tip) && /To create new data from the original/.test(tip), tip.slice(0, 80));
+            check("Report: a stage's description lists its PRISM tool categories", /Tool categories \(PRISM\): Electronic laboratory notebooks \(ELNs\) · Programming languages · Extract, Transform, Load \(ETL\) tools/.test(tip), tip);
             check("Report: the landscape links to the 2A taxonomy", (await page.locator('.land-head a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1);
             await page.click('.landscape .chip[data-act="transform"]');
             const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.find((i) => /OpenAIRE/.test(i.name)));

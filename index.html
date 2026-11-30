@@ -434,7 +434,8 @@
       const id = short(n["@id"]);
       c[id] = { id, label: val(n["skos:prefLabel"]) || id, def: val(n["skos:definition"]) || "", notation: n["skos:notation"] || "", icon: typeof n["spii:iconSvg"] === "string" ? n["spii:iconSvg"] : "",
         audience: (n["dct:audience"] || []).map((a) => (byId[a["@id"]] ? val(byId[a["@id"]]["skos:prefLabel"]) : short(a["@id"]))),
-        kind: cycle.includes(id) ? "cycle" : lifecycle.includes(id) ? "maldreth" : "spii" };
+        kind: cycle.includes(id) ? "cycle" : lifecycle.includes(id) ? "maldreth" : "spii",
+        cats: (n["skos:narrower"] || []).map((m) => byId[m["@id"]]).filter(Boolean).map((k) => val(k["skos:prefLabel"])) };
     });
     const groups = [lifecycle.filter((id) => c[id]), beyond.filter((id) => c[id])];
     if (!groups[0].length) return null;
@@ -1645,7 +1646,7 @@
   function showTip(el) {
     const k = TAX && TAX.c[el.getAttribute("data-tip-id")]; if (!k) return;
     tipFor = el;
-    tipEl.innerHTML = `<b>${esc(k.label)}</b><span class="tip-code">${esc(k.notation)}</span><div>${esc(k.def)}</div><div class="tip-meta">${esc((k.kind === "spii" ? "Beyond the data lifecycle (SPII)" : k.kind === "cycle" ? "MaLDReTH stage · repeating cycle" : "MaLDReTH stage") + (k.audience.length ? " · " + k.audience.join(", ") : ""))}</div>`;
+    tipEl.innerHTML = `<b>${esc(k.label)}</b><span class="tip-code">${esc(k.notation)}</span><div>${esc(k.def)}</div>${k.cats && k.cats.length ? `<div class="tip-meta">Tool categories (PRISM): ${esc(k.cats.join(" · "))}</div>` : ""}<div class="tip-meta">${esc((k.kind === "spii" ? "Beyond the data lifecycle (SPII)" : k.kind === "cycle" ? "MaLDReTH stage · repeating cycle" : "MaLDReTH stage") + (k.audience.length ? " · " + k.audience.join(", ") : ""))}</div>`;
     tipEl.hidden = false;
     const r = el.getBoundingClientRect(), t = tipEl.getBoundingClientRect();
     let top = r.bottom + 8; if (top + t.height > innerHeight - 8) top = Math.max(8, r.top - t.height - 8);
