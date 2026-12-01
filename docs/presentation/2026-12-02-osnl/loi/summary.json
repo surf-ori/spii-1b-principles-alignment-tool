@@ -1,0 +1,28 @@
+{
+ "findings": [
+  "<b>Analyse</b> is the busiest activity (42 of 115 letters), followed by <b>share</b> (32) and <b>transform</b> (26): most proposals build on data that already exists, to make it reusable and analysable.",
+  "<b>61 letters</b> (53%) touch the repeating cycle collect\u2013process\u2013analyse\u2013store, and <b>53</b> (46%) one of the six activities beyond the data lifecycle that SPII added, such as discover and review/curate.",
+  "Nobody proposes infrastructure for <b>conceptualise or fund</b>; plan, report and manage/organise are thin too (5, 5 and 5).",
+  "Collaboration interests follow the landscape: letters interested in <b>Open Scholarly Communication</b> sit in publish (26%) and review/curate (23%), <b>Citizen Science</b> in collect (34%) and <b>FAIR Data</b> in share (34%) and transform (29%)."
+ ],
+ "counts": {
+  "conceptualise": 0,
+  "plan": 5,
+  "fund": 0,
+  "collect": 17,
+  "process": 12,
+  "analyse": 42,
+  "store": 6,
+  "publish": 13,
+  "preserve": 7,
+  "share": 32,
+  "access": 22,
+  "transform": 26,
+  "discover": 19,
+  "report": 5,
+  "communicate": 12,
+  "manage-organise": 5,
+  "review-curate": 17,
+  "evaluate-monitor": 10
+ }
+}

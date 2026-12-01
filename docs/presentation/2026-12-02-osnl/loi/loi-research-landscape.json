@@ -1,0 +1,1910 @@
+{
+ "about": {
+  "source": "Letters of Intent – Open Science NL call Open Science Infrastructure 2026",
+  "source_doi": "https://doi.org/10.5281/zenodo.24527662",
+  "taxonomy": "https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape.jsonld",
+  "method": "AI-assisted mapping (Claude) from each letter's title, keywords and the start of its summary, checked by SPII. Themes are keyword matches on title and keywords. Indicative, not an assessment of the proposals.",
+  "letters": 115
+ },
+ "letters": [
+  {
+   "loi": 1,
+   "project": "500.040.2602",
+   "title": "REFLECT: A Reproducibility Framework for the Evaluation of Image-Analysis Techniques",
+   "activities": [
+    "analyse",
+    "share",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 2,
+   "project": "500.040.2603",
+   "title": "Connecting existing community-based environmental monitoring infrastructure in the Netherlands",
+   "activities": [
+    "collect",
+    "process",
+    "share",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 3,
+   "project": "500.040.2604",
+   "title": "Open lay summaries of science",
+   "activities": [
+    "communicate"
+   ],
+   "collaboration": [
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 4,
+   "project": "500.040.2605",
+   "title": "Opening Positionality - Towards Interoperable Document and Person Recognition for Digitized Colonial and Dutch Archives",
+   "activities": [
+    "process",
+    "review-curate",
+    "discover"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 5,
+   "project": "500.040.2606",
+   "title": "CityLearn-Grid: interoperable open infrastructure for reproducible building–grid control research",
+   "activities": [
+    "analyse",
+    "share"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 6,
+   "project": "500.040.2607",
+   "title": "Figlinq NL: open AI-assisted infrastructure for FAIR ﬁgures and data in Dutch research and citizen science",
+   "activities": [
+    "analyse",
+    "report",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 7,
+   "project": "500.040.2608",
+   "title": "SSH-LINK: Connecting Social Science and Humanities Data through Interoperable Metadata",
+   "activities": [
+    "review-curate",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Humanities & heritage",
+    "Social & behavioural",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 8,
+   "project": "500.040.2609",
+   "title": "Sustaining a community-owned open research software infrastructure for acoustics simulation",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 9,
+   "project": "500.040.2610",
+   "title": "OpenCoupledSim: an open multi-person traﬃc simulator for research on interaction between road users and automated vehicles",
+   "activities": [
+    "collect",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 10,
+   "project": "500.040.2611",
+   "title": "Open Math NL",
+   "activities": [
+    "analyse",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 11,
+   "project": "500.040.2613",
+   "title": "Population Neuroimaging Platform",
+   "activities": [
+    "access",
+    "analyse",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Health & medical",
+    "Environment & earth",
+    "Social & behavioural",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 12,
+   "project": "500.040.2614",
+   "title": "Clinical Mosaic: Open infrastructure for linking and standardizing clinical data for research",
+   "activities": [
+    "process",
+    "transform",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 13,
+   "project": "500.040.2615",
+   "title": "Sharing research software without sharing conﬁdential information",
+   "activities": [
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 14,
+   "project": "500.040.2616",
+   "title": "Strengthening national research software management and stewardship capacity",
+   "activities": [
+    "plan",
+    "preserve",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 15,
+   "project": "500.040.2617",
+   "title": "Plant Genetic Resources Gateway",
+   "activities": [
+    "discover",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 16,
+   "project": "500.040.2618",
+   "title": "Supporting informed decisions about the inclusivity of Open Science infrastructures",
+   "activities": [
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 17,
+   "project": "500.040.2619",
+   "title": "Developing a Sustainable Platform for Delivering Research and Heritage Collections",
+   "activities": [
+    "preserve",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 18,
+   "project": "500.040.2620",
+   "title": "AI toolbox for repositories: open AI tools for deposit, curation and AI-ready repositories",
+   "activities": [
+    "publish",
+    "review-curate"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "AI & machine learning",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 19,
+   "project": "500.040.2621",
+   "title": "MELODI: Modular Ecosystem for Linked Open Data Infrastructure",
+   "activities": [
+    "publish",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 20,
+   "project": "500.040.2622",
+   "title": "Open Up Dutch Biobanks for Research",
+   "activities": [
+    "discover",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 21,
+   "project": "500.040.2623",
+   "title": "An integrated open-source infrastructure for Bayesian Structural Equation Modeling in R",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 22,
+   "project": "500.040.2624",
+   "title": "Connecting open research and education infrastructures: Making educational reuse of open research visible, traceable and shareable",
+   "activities": [
+    "share",
+    "discover",
+    "communicate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 23,
+   "project": "500.040.2625",
+   "title": "MIRRI-NL AI: AI-Powered Enhancement of Microbial Research Infrastructures in the Netherlands",
+   "activities": [
+    "discover",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Life sciences",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 24,
+   "project": "500.040.2626",
+   "title": "Scans Are All You Need:Free, open, conﬁgurable, complete, inclusive processing pipeline for historical documents from scan to web application.",
+   "activities": [
+    "process",
+    "transform"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Humanities & heritage",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 25,
+   "project": "500.040.2627",
+   "title": "EHDS-ready cohort networks: preparing existing cohort infrastructures for the European Health Data Space",
+   "activities": [
+    "share",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 26,
+   "project": "500.040.2628",
+   "title": "SciPost roadmap implementation",
+   "activities": [
+    "publish",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 27,
+   "project": "500.040.2629",
+   "title": "COMPASS: An Open Infrastructure for Cohort Discovery, Study Feasibility and Data Reuse",
+   "activities": [
+    "discover",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 28,
+   "project": "500.040.2630",
+   "title": "Resource use Eﬃciency and Agricultural Production Atlas",
+   "activities": [
+    "collect",
+    "analyse",
+    "share"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 29,
+   "project": "500.040.2631",
+   "title": "National citizen science Infrastructure for the living environment",
+   "activities": [
+    "collect",
+    "process",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 30,
+   "project": "500.040.2632",
+   "title": "Waag Futurelab & Open Citizen Science",
+   "activities": [
+    "collect",
+    "communicate",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 31,
+   "project": "500.040.2633",
+   "title": "Open Publishing Infrastructures for Citizen Scientists",
+   "activities": [
+    "publish",
+    "preserve",
+    "access"
+   ],
+   "collaboration": [
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 32,
+   "project": "500.040.2634",
+   "title": "PRIME: Persistent Resolvable Identiﬁers for Material Entities and Digital Derivatives",
+   "activities": [
+    "manage-organise",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 33,
+   "project": "500.040.2635",
+   "title": "INTEGR8: A FEDERATED DATASPACE TO INTEGRATE OPEN INTERDISCIPLINARY DIGITAL INFRASTRUCTURES FOR SUSTAINABILITY",
+   "activities": [
+    "transform",
+    "share",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 34,
+   "project": "500.040.2636",
+   "title": "Long-term research data Custodianship (LoCus)",
+   "activities": [
+    "preserve",
+    "store",
+    "review-curate"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 35,
+   "project": "500.040.2637",
+   "title": "FAIR-BRAIN: An Open Science Infrastructure for Multimodal Human Brain Bank Data",
+   "activities": [
+    "process",
+    "transform",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 36,
+   "project": "500.040.2638",
+   "title": "Open Research Cockpit: an open RDM workﬂow system",
+   "activities": [
+    "plan",
+    "manage-organise"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 37,
+   "project": "500.040.2639",
+   "title": "Strengthening interoperable research data infrastructure among WO and HBO",
+   "activities": [
+    "store",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 38,
+   "project": "500.040.2640",
+   "title": "PAN-European: Connecting Digital Archaeological Communities in the 21st century",
+   "activities": [
+    "share",
+    "transform",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth",
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 39,
+   "project": "500.040.2641",
+   "title": "Open infrastructure for reproducible app and platform studies",
+   "activities": [
+    "collect",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 40,
+   "project": "500.040.2642",
+   "title": "Towards an Integrated and Sustainable Open Science Ecosystem in Higher Education and Research",
+   "activities": [
+    "manage-organise"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 41,
+   "project": "500.040.2643",
+   "title": "Open Public Engagement Graph",
+   "activities": [
+    "communicate",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 42,
+   "project": "500.040.2644",
+   "title": "An open platform to ﬁnd, trust, analyse and reuse crowdsourced weather observations",
+   "activities": [
+    "collect",
+    "process",
+    "analyse",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 43,
+   "project": "500.040.2645",
+   "title": "Loom & Lens: Diamond OA infrastructure for evidence-linked submission and review",
+   "activities": [
+    "publish",
+    "review-curate",
+    "report"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 44,
+   "project": "500.040.2646",
+   "title": "OMAP: Open Mapping Infrastructure for OMOP",
+   "activities": [
+    "transform",
+    "process"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Health & medical",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 45,
+   "project": "500.040.2647",
+   "title": "Open and Low-cost Pollen and Environmental Sensing",
+   "activities": [
+    "collect",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 46,
+   "project": "500.040.2648",
+   "title": "MercuryNextGen - Powering MercuryDPM towards interoperable and sustainable research software",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 47,
+   "project": "500.040.2649",
+   "title": "Open source bioinformatic analysis to assess the safety of gene therapy",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 48,
+   "project": "500.040.2650",
+   "title": "DUWEARMaking wearable data usable and reusable in Dutch cohort research",
+   "activities": [
+    "process",
+    "transform",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 49,
+   "project": "500.040.2651",
+   "title": "Open science in the era of agentic AI",
+   "activities": [
+    "access",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 50,
+   "project": "500.040.2652",
+   "title": "From FAIR Data to Scientiﬁc Insight: An Open Virtual Research Environment for IsoArcH",
+   "activities": [
+    "discover",
+    "analyse",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "Environment & earth",
+    "Humanities & heritage",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 51,
+   "project": "500.040.2653",
+   "title": "OpenWISE: Tracing Astronomical Results Back to Their Pixels Through an Open Framework",
+   "activities": [
+    "process",
+    "store",
+    "preserve"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 52,
+   "project": "500.040.2654",
+   "title": "Making diamonds even more resilient: Open-source typesetting and copy-editing using sovereign intelligent systems",
+   "activities": [
+    "publish",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": [
+    "AI & machine learning",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 53,
+   "project": "500.040.2655",
+   "title": "FAIR Metadata Exchange (FAME): Interoperability in Life Science Research Infrastructures",
+   "activities": [
+    "share",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 54,
+   "project": "500.040.2656",
+   "title": "AI-PELAGOArtiﬁcial Intelligence and Participatory Environmental Learning, Analysis and Governance through Open infrastructure",
+   "activities": [
+    "collect",
+    "analyse",
+    "communicate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Environment & earth",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 55,
+   "project": "500.040.2657",
+   "title": "Ricgraph: an open science infrastructure for research information",
+   "activities": [
+    "discover",
+    "evaluate-monitor",
+    "manage-organise"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 56,
+   "project": "500.040.2658",
+   "title": "Open Workﬂows for Secure Environments",
+   "activities": [
+    "plan",
+    "analyse",
+    "access"
+   ],
+   "collaboration": [
+    "Reproducibility"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 57,
+   "project": "500.040.2659",
+   "title": "Zygon - Robust and sustainable open software for radio astronomy",
+   "activities": [
+    "process"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 58,
+   "project": "500.040.2660",
+   "title": "GIGAPsych: An Open Science Platform for Secure Raw Data Sharing, Merging, Harmonizing, Evaluation, and Synthesis",
+   "activities": [
+    "share",
+    "transform",
+    "access",
+    "review-curate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 59,
+   "project": "500.040.2661",
+   "title": "OSAI-Watch: An Open Science AI Observatory for Data Provenance Tracking and Cyber-Safe Openness across Dutch Research Infrastructures",
+   "activities": [
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 60,
+   "project": "500.040.2662",
+   "title": "Time for a Change:Towards Open and Accessible Analysis of Intensive Longitudinal Data",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 61,
+   "project": "500.040.2663",
+   "title": "FAIR interdisciplinary data and model infrastructure for integrative chemical risk and sustainability assessments",
+   "activities": [
+    "transform",
+    "analyse"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 62,
+   "project": "500.040.2664",
+   "title": "DUHDEN: Scaling Open Infrastructure for FAIR and Federated Health Research",
+   "activities": [
+    "analyse",
+    "access",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 63,
+   "project": "500.040.2665",
+   "title": "MOSAIC: Beyond repositories to reproducible cross-study discovery in single-cell and spatial omics",
+   "activities": [
+    "discover",
+    "transform",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 64,
+   "project": "500.040.2666",
+   "title": "COBALT: Community-driven Open Biochemical Annotation and Linked Tools",
+   "activities": [
+    "review-curate",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Life sciences",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 65,
+   "project": "500.040.2667",
+   "title": "LITTERLINK: Open Research Infrastructure for Litter Prevention, Collection and Material Recovery",
+   "activities": [
+    "collect",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 66,
+   "project": "500.040.2668",
+   "title": "CPF 3.0 – Lives in Comparison: Open Harmonisation for Comparative Life-Course Research in the Social and Behavioural Sciences",
+   "activities": [
+    "transform",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 67,
+   "project": "500.040.2669",
+   "title": "UNIFED-NL: Creating an united national federated analysis service for health data",
+   "activities": [
+    "analyse",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 68,
+   "project": "500.040.2670",
+   "title": "Fueling the Bonﬁre: extending the Open Science capacities of the ActivityPub-based Bonﬁre framework",
+   "activities": [
+    "communicate"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 69,
+   "project": "500.040.2671",
+   "title": "OpenMarineNL: Connecting Marine Environmental and Biodiversity Data through a Federated Open Science Infrastructure",
+   "activities": [
+    "store",
+    "transform",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Life sciences",
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 70,
+   "project": "500.040.2672",
+   "title": "OPAL - Open Platform for Adapting and expLaining genomic foundation models - proposed by a national consortium of six Dutch research organisations, with SURF and EMBL-EBI (RNAcentral) as partners",
+   "activities": [
+    "analyse",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 71,
+   "project": "500.040.2673",
+   "title": "Open Data for All: Bridging FAIR Research Data and AI-Ready Science",
+   "activities": [
+    "access",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 72,
+   "project": "500.040.2674",
+   "title": "From Observation to Participation: Strengthening Citizen Science through the Crane Radar",
+   "activities": [
+    "collect",
+    "analyse",
+    "communicate"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 73,
+   "project": "500.040.2675",
+   "title": "A coordinated approach to OA Book digital infrastructure in the Netherlands",
+   "activities": [
+    "publish",
+    "discover"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 74,
+   "project": "500.040.2676",
+   "title": "EnvisionBOX Multisphere Mitosis: Open exchange infrastructure for audiovisual behavior analysis",
+   "activities": [
+    "share",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 75,
+   "project": "500.040.2677",
+   "title": "National Framework for Non-Traditional Research Outputs (NTRO-NL)",
+   "activities": [
+    "report",
+    "discover",
+    "preserve",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 76,
+   "project": "500.040.2678",
+   "title": "A national portal for Earth observation data and tools supporting climate change mitigation and resilience",
+   "activities": [
+    "access",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 77,
+   "project": "500.040.2679",
+   "title": "Modernizing Dutch neuroscience-consortia infrastructure for the era of data sovereignty",
+   "activities": [
+    "review-curate",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 78,
+   "project": "500.040.2680",
+   "title": "CEINMS-RT: a plug-and-play, sustainable open-source core for neuromechanical control of wearable robots",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences",
+    "Social & behavioural",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 79,
+   "project": "500.040.2681",
+   "title": "The Dutch Scholarly Communication Hub",
+   "activities": [
+    "publish",
+    "review-curate",
+    "communicate"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 80,
+   "project": "500.040.2682",
+   "title": "A human-centric digital infrastructure for scientiﬁc communities",
+   "activities": [
+    "communicate"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Social & behavioural",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 81,
+   "project": "500.040.2683",
+   "title": "Grand Challenge as an open, EHDS-ready Secure Processing Environment for medical AI research at scale",
+   "activities": [
+    "analyse",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Environment & earth",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 82,
+   "project": "500.040.2684",
+   "title": "OpenFoodLab – A collaborative open science infrastructure for food research",
+   "activities": [
+    "share",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Environment & earth",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 83,
+   "project": "500.040.2685",
+   "title": "Open hardware support for open science infrastructures",
+   "activities": [
+    "collect"
+   ],
+   "collaboration": [
+    "Reproducibility"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 84,
+   "project": "500.040.2686",
+   "title": "From Archive to Analysis and Reuse: Building a Federated Infrastructure for Medical Imaging Research",
+   "activities": [
+    "store",
+    "access",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Health & medical",
+    "Environment & earth",
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 85,
+   "project": "500.040.2687",
+   "title": "SOFARR Survey-based Open, FAIR And Reproducible Research",
+   "activities": [
+    "collect",
+    "process"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 86,
+   "project": "500.040.2688",
+   "title": "Open, veriﬁable insights into journals and other research outputs",
+   "activities": [
+    "evaluate-monitor",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 87,
+   "project": "500.040.2689",
+   "title": "Open and agentic platform for immunotherapy target discovery",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 88,
+   "project": "500.040.2690",
+   "title": "GeoConnect: Linking samples, data, software, and society",
+   "activities": [
+    "collect",
+    "share",
+    "communicate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 89,
+   "project": "500.040.2691",
+   "title": "CoastSnap Netherlands: Open, Shared Infrastructure for Citizen-Led Observation of Coastal and Delta Dynamics",
+   "activities": [
+    "collect",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 90,
+   "project": "500.040.2692",
+   "title": "FRESCO-PAN: open, federated infrastructure for reproducible science with streaming citizen data on physical activity and nutrition",
+   "activities": [
+    "collect",
+    "share"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 91,
+   "project": "500.040.2693",
+   "title": "Common Ground: an open, parcel-based hub for historical geodata in the Netherlands (building on HisGIS)",
+   "activities": [
+    "transform",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth",
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 92,
+   "project": "500.040.2694",
+   "title": "Open Publication Router",
+   "activities": [
+    "publish",
+    "report",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 93,
+   "project": "500.040.2695",
+   "title": "Sustaining RSiena as an Open Science Infrastructure for Reproducible Network Research",
+   "activities": [
+    "analyse",
+    "plan"
+   ],
+   "collaboration": [
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 94,
+   "project": "500.040.2696",
+   "title": "JASPgmpy: A Sustainable Infrastructure for Reproducible Graphical Modeling",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "Open Research Software"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 95,
+   "project": "500.040.2697",
+   "title": "OPen Ethics iNfrastructures: “OPEN”",
+   "activities": [
+    "plan",
+    "review-curate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 96,
+   "project": "500.040.2698",
+   "title": "A plugin for OJS",
+   "activities": [
+    "publish",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 97,
+   "project": "500.040.2699",
+   "title": "Unlocking Health Data for Research: A Blueprint for Secure External Access to EHRs",
+   "activities": [
+    "access",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 98,
+   "project": "500.040.2700",
+   "title": "Towards a DANS Data Station Archaeology 2.0",
+   "activities": [
+    "store",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 99,
+   "project": "500.040.2701",
+   "title": "HPI: The Next Generation of Historical Population Infrastructure",
+   "activities": [
+    "transform",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Humanities & heritage",
+    "Social & behavioural"
+   ]
+  },
+  {
+   "loi": 100,
+   "project": "500.040.2702",
+   "title": "Foundational FAIR components for Open Science infrastructures: the FAIR Data Point and the FAIR Data Train",
+   "activities": [
+    "share",
+    "access"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 101,
+   "project": "500.040.2703",
+   "title": "RepliFind: Identifying replications at scale",
+   "activities": [
+    "discover",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 102,
+   "project": "500.040.2704",
+   "title": "Modular Open Research Information System (MORIS)",
+   "activities": [
+    "manage-organise",
+    "report"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 103,
+   "project": "500.040.2705",
+   "title": "Bypass: from pilot to sustainable, shared access infrastructure for born-digital heritage collections",
+   "activities": [
+    "access",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Humanities & heritage",
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 104,
+   "project": "500.040.2706",
+   "title": "Risk Perception Gap: Fear of Vaccines versus Fear of Long COVID in People with Metabolic Dysfunction",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 105,
+   "project": "500.040.2707",
+   "title": "Open Science Infrastructure for Rare Diseases (OSI4RD)",
+   "activities": [
+    "share",
+    "access",
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Health & medical"
+   ]
+  },
+  {
+   "loi": 106,
+   "project": "500.040.2708",
+   "title": "FLYWAY VIRTUAL LAB: consolidating citizen science, avian tracking and ecological data infrastructure for open ﬂyway science",
+   "activities": [
+    "collect",
+    "analyse"
+   ],
+   "collaboration": [
+    "Citizen Science"
+   ],
+   "themes": [
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 107,
+   "project": "500.040.2709",
+   "title": "Productive Interactions Dashboard: Open and interoperable simulation and gaming analytics",
+   "activities": [
+    "analyse",
+    "evaluate-monitor"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth"
+   ]
+  },
+  {
+   "loi": 108,
+   "project": "500.040.2710",
+   "title": "Allmaps for Open Science",
+   "activities": [
+    "transform",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility",
+    "Citizen Science"
+   ],
+   "themes": [
+    "Environment & earth",
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 109,
+   "project": "500.040.2711",
+   "title": "Repository publishing integrity tool",
+   "activities": [
+    "publish",
+    "review-curate"
+   ],
+   "collaboration": [
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 110,
+   "project": "500.040.2712",
+   "title": "Towards a Relational Archive of Architectural Theory",
+   "activities": [
+    "preserve",
+    "discover"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Humanities & heritage"
+   ]
+  },
+  {
+   "loi": 111,
+   "project": "500.040.2713",
+   "title": "Weaving Tapestries into the Dutch open science landscape",
+   "activities": [
+    "publish",
+    "communicate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": [
+    "Publishing & research information"
+   ]
+  },
+  {
+   "loi": 112,
+   "project": "500.040.2715",
+   "title": "Open Inference NL: Shared Infrastructure and Governance for Local LLM Serving",
+   "activities": [
+    "analyse"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "AI & machine learning"
+   ]
+  },
+  {
+   "loi": 113,
+   "project": "500.040.2716",
+   "title": "Open Research Infrastructure for Biomarker Management Across the Health Sciences",
+   "activities": [
+    "share",
+    "transform"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Reproducibility"
+   ],
+   "themes": [
+    "Health & medical",
+    "Life sciences"
+   ]
+  },
+  {
+   "loi": 114,
+   "project": "500.040.2717",
+   "title": "Open Science Network: digital self-sovereignty for scientiﬁc communities through federated, scholar-governed infrastructure",
+   "activities": [
+    "communicate",
+    "review-curate"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software",
+    "Citizen Science",
+    "Open Scholarly Communication"
+   ],
+   "themes": []
+  },
+  {
+   "loi": 115,
+   "project": "500.040.2718",
+   "title": "Common Cause: Open Infrastructure for Causal Knowledge",
+   "activities": [
+    "publish",
+    "share"
+   ],
+   "collaboration": [
+    "FAIR Data",
+    "Open Research Software"
+   ],
+   "themes": [
+    "Life sciences"
+   ]
+  }
+ ]
+}
