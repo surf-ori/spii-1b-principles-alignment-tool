@@ -112,7 +112,7 @@ body.list #hud { display: none; }
 section.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 section.slide:not(.current) { display: none; }
 aside.notes { display: none; }
-body.show-notes aside.notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 128px; background: rgba(16,20,15,.92); color: #eae7db; font-size: 26px; line-height: 1.45; }
+body.show-notes aside.notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 128px; background: rgba(16,20,15,.92); color: #eae7db; font-size: 26px; line-height: 1.45; white-space: pre-line; }
 #hud { position: fixed; right: 16px; bottom: 12px; color: #9fad9f; font: 14px system-ui, sans-serif; opacity: .7; }
 @media print {
   @page { size: 1920px 1080px; margin: 0; }
@@ -274,7 +274,11 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 <div class="qr-row"><svg class="qr" aria-label="QR code linking to edu.nl/axnnx" viewBox="-3 -3 31 31" width="200" height="200"><rect x="-3" y="-3" width="31" height="31" rx="1.5" fill="#fbfaf5"/><path fill="none" stroke="#10140f" stroke-width="1" d="M0 0.5h7m1 0h1m1 0h2m2 0h1m3 0h7m-25 1h1m5 0h1m1 0h1m1 0h1m1 0h1m5 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m2 0h1m1 0h4m3 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-16 1h2m2 0h2m-15 1h1m2 0h8m3 0h4m2 0h1m1 0h3m-25 1h1m1 0h1m1 0h1m4 0h5m1 0h1m3 0h5m-24 1h2m1 0h10m1 0h3m1 0h4m2 0h1m-25 1h1m1 0h4m1 0h3m2 0h1m2 0h1m1 0h3m1 0h4m-25 1h3m1 0h3m3 0h1m2 0h2m1 0h1m1 0h2m4 0h1m-25 1h4m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m-24 1h2m1 0h8m3 0h5m1 0h5m-25 1h1m1 0h1m7 0h1m1 0h3m2 0h3m1 0h2m1 0h1m-25 1h1m2 0h1m1 0h2m2 0h1m1 0h2m3 0h5m1 0h2m-16 1h1m1 0h2m4 0h1m3 0h1m1 0h2m-24 1h7m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h6m2 0h2m-25 1h1m1 0h3m1 0h1m1 0h1m3 0h2m4 0h1m4 0h2m-25 1h1m1 0h3m1 0h1m3 0h2m1 0h1m2 0h2m2 0h5m-25 1h1m5 0h1m4 0h3m5 0h2m1 0h3m-25 1h7m1 0h1m2 0h3m2 0h2m3 0h1m2 0h1"/></svg><p class="qr-cap">Scan for the slides<br>and the tool<br><b>edu.nl/axnnx</b></p></div>
 </div>
 </div>
-<aside class="notes">About 30 seconds. Good afternoon. I will show you the Principles Alignment Assessment Tool: a free, open tool to self-assess how your Open Science infrastructure puts shared values and principles into practice. It is deliverable 1B of SPII, the Strategic Plan for Integrated Infrastructure. The six hexagons are the six SPII deliverables; this tool is the purple one at the bottom left. If you want to follow along or try it while I talk, scan the QR code: it opens these slides, with a link to the tool.</aside>
+<aside class="notes">About 30 seconds. Good afternoon. I will show you the Principles Alignment Assessment Tool: a free, fully customisable, open tool to self-assess how your Open Science infrastructure puts shared values and principles of the Dutch Open Science community in to practice. 
+
+It one of the six deliverables of SPII, the Strategic Plan for Integrated Infrastructure. The six hexagons are the six SPII deliverables; this tool is the purple one at the bottom left. 
+
+If you want to follow along or try it while I talk, scan the QR code: it opens these slides, with a link to the tool.</aside>
 </section>
 <section id="why" class="slide">
 <div class="why-row">
@@ -318,7 +322,7 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 </div>
 </div>
 <p class="closing">Self-assess your infrastructure, and align it to these principles.</p>
-<aside class="notes">About 45 seconds. The tool is based on POSI, the Principles of Open Scholarly Infrastructure, version 2.0: governance, sustainability and insurance. Through community consultations, SPII identified three more principles, based on autonomy and researcher-centricity: autonomy, a seamless user experience, and recognition and rewards. With the tool you self-assess your infrastructure against these principles, and see where to align it.</aside>
+<aside class="notes">About 45 seconds. The tool is based on POSI, the Principles of Open Scholarly Infrastructure, version 2.0: governance, sustainability and insurance. Through community consultations, SPII identified three more principles, based on autonomy and researcher-centricity: a seamless user experience, and recognition and rewards. With the tool you self-assess your infrastructure against these principles, and see where to align it.</aside>
 </section>
 <section id="t1" class="slide tour full-shot">
 <div class="shot-row">
@@ -334,7 +338,13 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 <p class="live" style="transform:translate(180px, 0)"><a class="live-btn" href="../../../?tour=1&amp;present=1&amp;return=docs%2Fpresentation%2F2026-12-02-osnl%2F%23slide-11">▶ Show it live in the tool</a></p>
 </div>
 </div>
-<aside class="notes">About 30 seconds. This is what a filled-in POSI report looks like in the tool, here the OpenAIRE example. One page per infrastructure. I will walk you through its six parts, from top to bottom. Let me show it live: click Show it live in the tool. Step through it with the clicker; the last step brings you back to slide 11, the extras, past the screenshots. If the live demo is not possible, simply go on: the next slides show the same tour as screenshots. You can take exactly the same tour in the tool yourself, with the question-mark button.</aside>
+<aside class="notes">About 30 seconds. This is what a filled-in POSI report looks like in the tool, here the OpenAIRE example. One page per infrastructure. I will walk you through its six parts, from top to bottom.
+
+ Let me show it live: click Show it live in the tool.
+
+ Step through it with the clicker; the last step brings you back to slide 11, the extras, past the screenshots. If the live demo is not possible, simply go on: the next slides show the same tour as screenshots. 
+
+You can take exactly the same tour in the tool yourself, with the question-mark button.</aside>
 </section>
 <section id="backup" class="slide dark">
 <div class="try-box">
@@ -357,7 +367,7 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 </ul>
 </div>
 </div>
-<aside class="notes">About 30 seconds. First you describe the infrastructure: its name, landing page, date and a short description. Then you choose the research activities it supports. That maps it on the research landscape, so researchers can find the right infrastructure for each step of their journey. The activities now follow MaLDReTH, the research data lifecycle of the Research Data Alliance, which connects to the GORC model, plus the SPII activities beyond the data lifecycle. Hover a button and you see its description. It is a draft that the SPII working group on the landscape, 2A, is discussing.</aside>
+<aside class="notes">About 30 seconds. First you describe the infrastructure: its name, landing page, date and a short description. Then you choose the research activities it supports. That maps it on the research landscape, so researchers can find the right infrastructure for each step of their journey. The activities now follow MaLDReTH, the research data lifecycle of the Research Data Alliance, which connects to the GORC model, and is adopted by European Open Science Cloud. Plus the SPII activities beyond the data lifecycle, that relate to Scholarly Communication and Research Administrative activities. Hover a button and you see its description. It is a draft that the SPII working group on the landscape, 2A, is still discussing.</aside>
 </section>
 <section id="t5" class="slide tour">
 <div class="shot-row">
@@ -372,7 +382,7 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 </ul>
 </div>
 </div>
-<aside class="notes">About 60 seconds. Let me stop here for a moment, because this is the core. The principles come in sections: for POSI, Governance, Sustainability and Insurance, plus the complementary principles. For each principle you choose a level: low alignment, making progress, high alignment, or not applicable. One click, or the keys 1, 2, 3 and 0. Under each principle a short question helps you.</aside>
+<aside class="notes">About 60 seconds. Let me stop here for a moment, because this is the core. The principles come in sections: for POSI, Governance, Sustainability and Insurance, plus the complementary principles. For each principle you choose a level: low alignment, making progress, high alignment, or not applicable. One click, or the keys 1, 2, 3 and 0. Under each principle a short question helps you assess the alignment.</aside>
 </section>
 <section id="t6" class="slide tour">
 <div class="shot-row">
@@ -388,7 +398,8 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 </ul>
 </div>
 </div>
-<aside class="notes">About 60 seconds. Click a principle and it unfolds. You read what the principle means, and what each level looks like. The SPII working group drew these descriptions from the POSI self-assessments published so far: which scales were used, and what the levels mean in practice. Plus ideas to improve, and examples of infrastructures that have this principle in order. And with the star you highlight a principle in your report.</aside>
+<aside class="notes">About 60 seconds. Click a principle and it unfolds. You will see an extended explanation of the principles, and what each alignment level means for each principle in practice.
+The SPII working group drew these descriptions from the POSI self-assessments published so far: which scales were used, and what the levels mean in practice. Plus ideas to improve, and examples of infrastructures that have this principle in order. And with the star you highlight a principle in your report.</aside>
 </section>
 <section id="t3" class="slide tour">
 <div class="shot-row">
@@ -408,7 +419,7 @@ p { font-size: 32px; line-height: 1.4; margin: 0; color: var(--muted); }
 </ul>
 </div>
 </div>
-<aside class="notes">About 20 seconds. The summary shows the overall alignment, and per section the average of its principles. It fills in as you go. Below it, the radar shows every principle at a glance: the further out, the more aligned. Next to the radar, suggestions for what to work on next: the principles you starred first, then those at the lowest level. And you can embed these charts and cards in your messages and posts.</aside>
+<aside class="notes">About 20 seconds. While filling in the alignment, the summary cards and radar plot will fill in as you go, and as a nice extra these can be embedded for you to use in blogposts and reports. The radar shows every principle at a glance: the further out, the more aligned. Next to the radar, you will find suggestions for what to work on next: the principles you starred first, then those at the lowest level. And did It mention you can embed these charts and cards in your messages and posts?</aside>
 </section>
 <section id="t7" class="slide tour">
 <div class="shot-row">
