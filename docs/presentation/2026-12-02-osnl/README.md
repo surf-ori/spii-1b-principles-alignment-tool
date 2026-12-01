@@ -1,6 +1,6 @@
 # Presentation: Open Science NL, 2 December 2026
 
-Thirteen slides (about 9 minutes) introducing the Principles Alignment Tool, based on Nida’s talking notes. Updated 27 November 2026 for the new interface, with a QR code (edu.nl/axnnx, to these slides) on the first and last slide a six-slide walk through a POSI report (the same steps as the tour in the tool, ending with saving it to Word for an NWO proposal), and one slide with two extras.
+Fourteen slides (about 10 minutes) introducing the Principles Alignment Tool, based on Nida’s talking notes. Updated 27 November 2026 for the new interface, with a QR code (edu.nl/axnnx, to these slides) on the first and last slide a six-slide walk through a POSI report (the same steps as the tour in the tool, ending with saving it to Word for an NWO proposal), one slide with two extras, and one with the call's letters of intent on the research landscape.
 
 - Open `index.html` in a browser, or online: https://surf-ori.github.io/spii-1b-principles-alignment-tool/docs/presentation/2026-12-02-osnl/
 - Keys: ← → (or click) to browse, N shows the speaker notes, F full screen, P print (one slide per page, also to PDF).
@@ -15,3 +15,13 @@ Slide 4 has a button **Show it live in the tool**. It opens the tool with the to
 last step, *Back to the presentation*, returns to slide 11 (the extras, past the screenshots) and removes the examples the tour loaded. Press **F** again
 for full screen. If the live demo is not possible, the tour is also in slides 5 to 10, right after slide 4, and as a video
 (`tour.webm`, 1:42; recorded again on 30 November 2026 with the MaLDReTH research landscape and the Governance steps).
+
+## Letters of intent on the research landscape (1 December 2026)
+
+Slide 12 maps the 115 letters of intent of the Open Science NL call *Open Science Infrastructure 2026*
+([doi.org/10.5281/zenodo.24527662](https://doi.org/10.5281/zenodo.24527662), CC BY-NC-ND 4.0) onto the 18 research
+activities of the [SPII research landscape](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/research-landscape.jsonld).
+The full analysis is in [`loi/`](loi/): the circle, research activity × collaboration interest, research activity × theme,
+and every letter with its activities; the data as `loi-research-landscape.json` and `.csv`. Only titles and project numbers
+are quoted from the source. The mapping is AI-assisted (Claude, from each letter's title, keywords and the start of its
+summary) and indicative: it is not an assessment of the proposals. Themes are keyword matches on title and keywords.

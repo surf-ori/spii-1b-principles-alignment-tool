@@ -1,0 +1,116 @@
+loi,project,title,activities,collaboration,themes
+1,500.040.2602,REFLECT: A Reproducibility Framework for the Evaluation of Image-Analysis Techniques,analyse; share; review-curate,Open Research Software; Reproducibility,
+2,500.040.2603,Connecting existing community-based environmental monitoring infrastructure in the Netherlands,collect; process; share; access,FAIR Data; Citizen Science; Open Scholarly Communication,Environment & earth
+3,500.040.2604,Open lay summaries of science,communicate,Citizen Science; Open Scholarly Communication,
+4,500.040.2605,Opening Positionality - Towards Interoperable Document and Person Recognition for Digitized Colonial and Dutch Archives,process; review-curate; discover,Open Research Software; Reproducibility; Citizen Science,Humanities & heritage
+5,500.040.2606,CityLearn-Grid: interoperable open infrastructure for reproducible building–grid control research,analyse; share,Open Research Software; Reproducibility,Publishing & research information
+6,500.040.2607,Figlinq NL: open AI-assisted infrastructure for FAIR ﬁgures and data in Dutch research and citizen science,analyse; report; share,FAIR Data; Open Research Software; Reproducibility; Citizen Science; Open Scholarly Communication,AI & machine learning
+7,500.040.2608,SSH-LINK: Connecting Social Science and Humanities Data through Interoperable Metadata,review-curate; discover,FAIR Data,Humanities & heritage; Social & behavioural; AI & machine learning
+8,500.040.2609,Sustaining a community-owned open research software infrastructure for acoustics simulation,analyse,Open Research Software; Reproducibility,
+9,500.040.2610,OpenCoupledSim: an open multi-person traﬃc simulator for research on interaction between road users and automated vehicles,collect; analyse,FAIR Data; Open Research Software; Reproducibility,
+10,500.040.2611,Open Math NL,analyse; discover,FAIR Data; Open Research Software,AI & machine learning
+11,500.040.2613,Population Neuroimaging Platform,access; analyse; transform,FAIR Data; Open Research Software,Health & medical; Environment & earth; Social & behavioural; Publishing & research information
+12,500.040.2614,Clinical Mosaic: Open infrastructure for linking and standardizing clinical data for research,process; transform; access,FAIR Data; Open Research Software,Health & medical
+13,500.040.2615,Sharing research software without sharing conﬁdential information,share,FAIR Data; Open Research Software; Open Scholarly Communication,Publishing & research information
+14,500.040.2616,Strengthening national research software management and stewardship capacity,plan; preserve; review-curate,Open Research Software,
+15,500.040.2617,Plant Genetic Resources Gateway,discover; access,FAIR Data; Open Research Software,Life sciences
+16,500.040.2618,Supporting informed decisions about the inclusivity of Open Science infrastructures,evaluate-monitor,FAIR Data; Open Research Software,
+17,500.040.2619,Developing a Sustainable Platform for Delivering Research and Heritage Collections,preserve; access,FAIR Data; Citizen Science; Open Scholarly Communication,Humanities & heritage
+18,500.040.2620,"AI toolbox for repositories: open AI tools for deposit, curation and AI-ready repositories",publish; review-curate,FAIR Data,AI & machine learning; Publishing & research information
+19,500.040.2621,MELODI: Modular Ecosystem for Linked Open Data Infrastructure,publish; transform,FAIR Data,Publishing & research information
+20,500.040.2622,Open Up Dutch Biobanks for Research,discover; access,FAIR Data; Open Research Software; Citizen Science,Health & medical
+21,500.040.2623,An integrated open-source infrastructure for Bayesian Structural Equation Modeling in R,analyse,Open Research Software,
+22,500.040.2624,"Connecting open research and education infrastructures: Making educational reuse of open research visible, traceable and shareable",share; discover; communicate,FAIR Data; Open Research Software; Reproducibility; Open Scholarly Communication,
+23,500.040.2625,MIRRI-NL AI: AI-Powered Enhancement of Microbial Research Infrastructures in the Netherlands,discover; transform,FAIR Data,Life sciences; AI & machine learning
+24,500.040.2626,"Scans Are All You Need:Free, open, conﬁgurable, complete, inclusive processing pipeline for historical documents from scan to web application.",process; transform,Open Research Software; Open Scholarly Communication,Humanities & heritage; AI & machine learning
+25,500.040.2627,EHDS-ready cohort networks: preparing existing cohort infrastructures for the European Health Data Space,share; access,FAIR Data,Health & medical
+26,500.040.2628,SciPost roadmap implementation,publish; review-curate,Open Scholarly Communication,Publishing & research information
+27,500.040.2629,"COMPASS: An Open Infrastructure for Cohort Discovery, Study Feasibility and Data Reuse",discover; access,FAIR Data; Open Research Software; Reproducibility,Health & medical
+28,500.040.2630,Resource use Eﬃciency and Agricultural Production Atlas,collect; analyse; share,Open Research Software; Reproducibility; Citizen Science,Environment & earth
+29,500.040.2631,National citizen science Infrastructure for the living environment,collect; process; share,FAIR Data; Citizen Science,Environment & earth
+30,500.040.2632,Waag Futurelab & Open Citizen Science,collect; communicate; share,FAIR Data; Open Research Software; Reproducibility; Open Scholarly Communication,
+31,500.040.2633,Open Publishing Infrastructures for Citizen Scientists,publish; preserve; access,Citizen Science; Open Scholarly Communication,Publishing & research information
+32,500.040.2634,PRIME: Persistent Resolvable Identiﬁers for Material Entities and Digital Derivatives,manage-organise; transform,FAIR Data; Reproducibility,
+33,500.040.2635,INTEGR8: A FEDERATED DATASPACE TO INTEGRATE OPEN INTERDISCIPLINARY DIGITAL INFRASTRUCTURES FOR SUSTAINABILITY,transform; share; access,FAIR Data; Open Research Software; Reproducibility,
+34,500.040.2636,Long-term research data Custodianship (LoCus),preserve; store; review-curate,FAIR Data,Publishing & research information
+35,500.040.2637,FAIR-BRAIN: An Open Science Infrastructure for Multimodal Human Brain Bank Data,process; transform; share,FAIR Data; Open Research Software; Reproducibility,Health & medical; AI & machine learning
+36,500.040.2638,Open Research Cockpit: an open RDM workﬂow system,plan; manage-organise,FAIR Data; Open Research Software; Reproducibility,
+37,500.040.2639,Strengthening interoperable research data infrastructure among WO and HBO,store; share,FAIR Data; Open Research Software; Reproducibility,
+38,500.040.2640,PAN-European: Connecting Digital Archaeological Communities in the 21st century,share; transform; discover,FAIR Data; Open Research Software; Citizen Science,Environment & earth; Humanities & heritage
+39,500.040.2641,Open infrastructure for reproducible app and platform studies,collect; analyse,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Social & behavioural
+40,500.040.2642,Towards an Integrated and Sustainable Open Science Ecosystem in Higher Education and Research,manage-organise,FAIR Data; Open Research Software; Reproducibility; Citizen Science; Open Scholarly Communication,
+41,500.040.2643,Open Public Engagement Graph,communicate; evaluate-monitor,FAIR Data; Citizen Science,
+42,500.040.2644,"An open platform to ﬁnd, trust, analyse and reuse crowdsourced weather observations",collect; process; analyse; share,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Environment & earth
+43,500.040.2645,Loom & Lens: Diamond OA infrastructure for evidence-linked submission and review,publish; review-curate; report,Open Scholarly Communication,Publishing & research information
+44,500.040.2646,OMAP: Open Mapping Infrastructure for OMOP,transform; process,FAIR Data; Open Research Software,Health & medical; AI & machine learning
+45,500.040.2647,Open and Low-cost Pollen and Environmental Sensing,collect; analyse,FAIR Data; Open Research Software; Citizen Science,Environment & earth; AI & machine learning
+46,500.040.2648,MercuryNextGen - Powering MercuryDPM towards interoperable and sustainable research software,analyse,FAIR Data; Open Research Software; Reproducibility,AI & machine learning
+47,500.040.2649,Open source bioinformatic analysis to assess the safety of gene therapy,analyse,FAIR Data; Open Research Software; Citizen Science; Open Scholarly Communication,Health & medical; Life sciences
+48,500.040.2650,DUWEARMaking wearable data usable and reusable in Dutch cohort research,process; transform; analyse,FAIR Data; Open Research Software; Reproducibility,Health & medical; Social & behavioural
+49,500.040.2651,Open science in the era of agentic AI,access; share,FAIR Data; Open Research Software,AI & machine learning
+50,500.040.2652,From FAIR Data to Scientiﬁc Insight: An Open Virtual Research Environment for IsoArcH,discover; analyse; share,FAIR Data,Environment & earth; Humanities & heritage; Publishing & research information
+51,500.040.2653,OpenWISE: Tracing Astronomical Results Back to Their Pixels Through an Open Framework,process; store; preserve,FAIR Data; Open Research Software; Reproducibility; Citizen Science,
+52,500.040.2654,Making diamonds even more resilient: Open-source typesetting and copy-editing using sovereign intelligent systems,publish; review-curate,Open Research Software,AI & machine learning; Publishing & research information
+53,500.040.2655,FAIR Metadata Exchange (FAME): Interoperability in Life Science Research Infrastructures,share; transform,FAIR Data; Open Research Software,Life sciences
+54,500.040.2656,"AI-PELAGOArtiﬁcial Intelligence and Participatory Environmental Learning, Analysis and Governance through Open infrastructure",collect; analyse; communicate,FAIR Data; Open Research Software; Citizen Science; Open Scholarly Communication,Environment & earth; AI & machine learning
+55,500.040.2657,Ricgraph: an open science infrastructure for research information,discover; evaluate-monitor; manage-organise,FAIR Data; Open Research Software; Citizen Science,Publishing & research information
+56,500.040.2658,Open Workﬂows for Secure Environments,plan; analyse; access,Reproducibility,Environment & earth
+57,500.040.2659,Zygon - Robust and sustainable open software for radio astronomy,process,Open Research Software,
+58,500.040.2660,"GIGAPsych: An Open Science Platform for Secure Raw Data Sharing, Merging, Harmonizing, Evaluation, and Synthesis",share; transform; access; review-curate,FAIR Data; Open Scholarly Communication,Social & behavioural
+59,500.040.2661,OSAI-Watch: An Open Science AI Observatory for Data Provenance Tracking and Cyber-Safe Openness across Dutch Research Infrastructures,evaluate-monitor,FAIR Data; Reproducibility,AI & machine learning
+60,500.040.2662,Time for a Change:Towards Open and Accessible Analysis of Intensive Longitudinal Data,analyse,Open Research Software,Social & behavioural
+61,500.040.2663,FAIR interdisciplinary data and model infrastructure for integrative chemical risk and sustainability assessments,transform; analyse,Open Research Software,Environment & earth
+62,500.040.2664,DUHDEN: Scaling Open Infrastructure for FAIR and Federated Health Research,analyse; access; transform,FAIR Data; Reproducibility,Health & medical
+63,500.040.2665,MOSAIC: Beyond repositories to reproducible cross-study discovery in single-cell and spatial omics,discover; transform; analyse,FAIR Data; Open Research Software; Reproducibility,Health & medical; Life sciences; Publishing & research information
+64,500.040.2666,COBALT: Community-driven Open Biochemical Annotation and Linked Tools,review-curate; transform,FAIR Data; Open Research Software,Life sciences; AI & machine learning
+65,500.040.2667,"LITTERLINK: Open Research Infrastructure for Litter Prevention, Collection and Material Recovery",collect; share,FAIR Data; Open Research Software; Citizen Science,Environment & earth
+66,500.040.2668,CPF 3.0 – Lives in Comparison: Open Harmonisation for Comparative Life-Course Research in the Social and Behavioural Sciences,transform; analyse,FAIR Data; Open Research Software; Open Scholarly Communication,Social & behavioural
+67,500.040.2669,UNIFED-NL: Creating an united national federated analysis service for health data,analyse; access,FAIR Data; Open Research Software,Health & medical
+68,500.040.2670,Fueling the Bonﬁre: extending the Open Science capacities of the ActivityPub-based Bonﬁre framework,communicate,Open Research Software; Citizen Science; Open Scholarly Communication,Social & behavioural
+69,500.040.2671,OpenMarineNL: Connecting Marine Environmental and Biodiversity Data through a Federated Open Science Infrastructure,store; transform; share,FAIR Data; Open Research Software; Reproducibility,Life sciences; Environment & earth
+70,500.040.2672,"OPAL - Open Platform for Adapting and expLaining genomic foundation models - proposed by a national consortium of six Dutch research organisations, with SURF and EMBL-EBI (RNAcentral) as partners",analyse; transform,FAIR Data; Open Research Software; Reproducibility,Health & medical; Life sciences; AI & machine learning
+71,500.040.2673,Open Data for All: Bridging FAIR Research Data and AI-Ready Science,access; transform,FAIR Data,AI & machine learning
+72,500.040.2674,From Observation to Participation: Strengthening Citizen Science through the Crane Radar,collect; analyse; communicate,Open Research Software; Citizen Science,
+73,500.040.2675,A coordinated approach to OA Book digital infrastructure in the Netherlands,publish; discover,Open Scholarly Communication,
+74,500.040.2676,EnvisionBOX Multisphere Mitosis: Open exchange infrastructure for audiovisual behavior analysis,share; analyse,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Social & behavioural
+75,500.040.2677,National Framework for Non-Traditional Research Outputs (NTRO-NL),report; discover; preserve; evaluate-monitor,Open Scholarly Communication,Publishing & research information
+76,500.040.2678,A national portal for Earth observation data and tools supporting climate change mitigation and resilience,access; analyse,FAIR Data; Open Research Software,Environment & earth
+77,500.040.2679,Modernizing Dutch neuroscience-consortia infrastructure for the era of data sovereignty,review-curate; share,FAIR Data; Open Research Software; Reproducibility,Health & medical
+78,500.040.2680,"CEINMS-RT: a plug-and-play, sustainable open-source core for neuromechanical control of wearable robots",analyse,FAIR Data; Open Research Software; Reproducibility,Health & medical; Life sciences; Social & behavioural; Publishing & research information
+79,500.040.2681,The Dutch Scholarly Communication Hub,publish; review-curate; communicate,Open Scholarly Communication,Publishing & research information
+80,500.040.2682,A human-centric digital infrastructure for scientiﬁc communities,communicate,Open Research Software; Open Scholarly Communication,Social & behavioural; AI & machine learning
+81,500.040.2683,"Grand Challenge as an open, EHDS-ready Secure Processing Environment for medical AI research at scale",analyse; evaluate-monitor,Reproducibility,Health & medical; Environment & earth; AI & machine learning
+82,500.040.2684,OpenFoodLab – A collaborative open science infrastructure for food research,share; transform,FAIR Data; Open Research Software,Environment & earth; AI & machine learning
+83,500.040.2685,Open hardware support for open science infrastructures,collect,Reproducibility,
+84,500.040.2686,From Archive to Analysis and Reuse: Building a Federated Infrastructure for Medical Imaging Research,store; access; analyse,FAIR Data; Open Research Software,Health & medical; Environment & earth; Humanities & heritage
+85,500.040.2687,"SOFARR Survey-based Open, FAIR And Reproducible Research",collect; process,FAIR Data; Reproducibility; Open Scholarly Communication,Social & behavioural
+86,500.040.2688,"Open, veriﬁable insights into journals and other research outputs",evaluate-monitor; discover,FAIR Data; Open Research Software; Reproducibility; Open Scholarly Communication,Publishing & research information
+87,500.040.2689,Open and agentic platform for immunotherapy target discovery,analyse,FAIR Data; Open Research Software; Reproducibility,Health & medical; AI & machine learning
+88,500.040.2690,"GeoConnect: Linking samples, data, software, and society",collect; share; communicate,FAIR Data; Open Research Software; Citizen Science,Environment & earth
+89,500.040.2691,"CoastSnap Netherlands: Open, Shared Infrastructure for Citizen-Led Observation of Coastal and Delta Dynamics",collect; analyse,FAIR Data; Open Research Software; Citizen Science,Environment & earth
+90,500.040.2692,"FRESCO-PAN: open, federated infrastructure for reproducible science with streaming citizen data on physical activity and nutrition",collect; share,Open Research Software; Reproducibility; Citizen Science,Publishing & research information
+91,500.040.2693,"Common Ground: an open, parcel-based hub for historical geodata in the Netherlands (building on HisGIS)",transform; discover,FAIR Data; Open Research Software; Citizen Science,Environment & earth; Humanities & heritage
+92,500.040.2694,Open Publication Router,publish; report; review-curate,Reproducibility; Open Scholarly Communication,
+93,500.040.2695,Sustaining RSiena as an Open Science Infrastructure for Reproducible Network Research,analyse; plan,Open Research Software; Reproducibility,Social & behavioural
+94,500.040.2696,JASPgmpy: A Sustainable Infrastructure for Reproducible Graphical Modeling,analyse,Open Research Software,
+95,500.040.2697,OPen Ethics iNfrastructures: “OPEN”,plan; review-curate,FAIR Data; Reproducibility; Open Scholarly Communication,
+96,500.040.2698,A plugin for OJS,publish; evaluate-monitor,Open Scholarly Communication,Publishing & research information
+97,500.040.2699,Unlocking Health Data for Research: A Blueprint for Secure External Access to EHRs,access; share,FAIR Data; Open Scholarly Communication,Health & medical
+98,500.040.2700,Towards a DANS Data Station Archaeology 2.0,store; discover,FAIR Data; Open Research Software; Citizen Science,Humanities & heritage
+99,500.040.2701,HPI: The Next Generation of Historical Population Infrastructure,transform; analyse,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Humanities & heritage; Social & behavioural
+100,500.040.2702,Foundational FAIR components for Open Science infrastructures: the FAIR Data Point and the FAIR Data Train,share; access,FAIR Data; Citizen Science,
+101,500.040.2703,RepliFind: Identifying replications at scale,discover; evaluate-monitor,FAIR Data; Open Research Software; Reproducibility; Open Scholarly Communication,Publishing & research information
+102,500.040.2704,Modular Open Research Information System (MORIS),manage-organise; report,Open Scholarly Communication,Publishing & research information
+103,500.040.2705,"Bypass: from pilot to sustainable, shared access infrastructure for born-digital heritage collections",access; analyse,FAIR Data; Reproducibility; Citizen Science,Humanities & heritage; Publishing & research information
+104,500.040.2706,Risk Perception Gap: Fear of Vaccines versus Fear of Long COVID in People with Metabolic Dysfunction,analyse,FAIR Data; Citizen Science; Open Scholarly Communication,Health & medical; Life sciences
+105,500.040.2707,Open Science Infrastructure for Rare Diseases (OSI4RD),share; access; analyse,FAIR Data; Open Research Software; Reproducibility; Citizen Science; Open Scholarly Communication,Health & medical
+106,500.040.2708,"FLYWAY VIRTUAL LAB: consolidating citizen science, avian tracking and ecological data infrastructure for open ﬂyway science",collect; analyse,Citizen Science,Life sciences
+107,500.040.2709,Productive Interactions Dashboard: Open and interoperable simulation and gaming analytics,analyse; evaluate-monitor,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Environment & earth
+108,500.040.2710,Allmaps for Open Science,transform; share,FAIR Data; Open Research Software; Reproducibility; Citizen Science,Environment & earth; Humanities & heritage
+109,500.040.2711,Repository publishing integrity tool,publish; review-curate,Open Scholarly Communication,Publishing & research information
+110,500.040.2712,Towards a Relational Archive of Architectural Theory,preserve; discover,FAIR Data; Open Research Software; Open Scholarly Communication,Humanities & heritage
+111,500.040.2713,Weaving Tapestries into the Dutch open science landscape,publish; communicate,FAIR Data; Citizen Science; Open Scholarly Communication,Publishing & research information
+112,500.040.2715,Open Inference NL: Shared Infrastructure and Governance for Local LLM Serving,analyse,FAIR Data; Open Research Software; Reproducibility,AI & machine learning
+113,500.040.2716,Open Research Infrastructure for Biomarker Management Across the Health Sciences,share; transform,FAIR Data; Open Research Software; Reproducibility,Health & medical; Life sciences
+114,500.040.2717,"Open Science Network: digital self-sovereignty for scientiﬁc communities through federated, scholar-governed infrastructure",communicate; review-curate,FAIR Data; Open Research Software; Citizen Science; Open Scholarly Communication,
+115,500.040.2718,Common Cause: Open Infrastructure for Causal Knowledge,publish; share,FAIR Data; Open Research Software,Life sciences
