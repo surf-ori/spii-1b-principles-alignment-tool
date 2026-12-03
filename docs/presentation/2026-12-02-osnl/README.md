@@ -6,6 +6,7 @@ Fourteen slides (about 10 minutes) introducing the Principles Alignment Tool, ba
 - Keys: ← → (or click) to browse, N shows the speaker notes, F full screen, P print (one slide per page, also to PDF).
 - `#slide-3` in the address opens slide 3.
 - PowerPoint with speaker notes: [`spii-1b-principles-alignment-tool-osnl-2026-12-02.pptx`](spii-1b-principles-alignment-tool-osnl-2026-12-02.pptx). The text is real PowerPoint text in Arial (Outfit is not on most devices; per text block the size is fitted so it wraps as on the web slide), so it stays sharp when zoomed in, also in phone viewers that shrink pictures. The screenshots and diagrams are pictures at their own resolution, the rest of each slide (colours, cards, lines) is a background picture, links are still clickable and the notes are the speaker notes. Made on 2 December 2026; rebuild it after changing the slides.
+- PDF: [`spii-1b-principles-alignment-tool-osnl-2026-12-02.pdf`](spii-1b-principles-alignment-tool-osnl-2026-12-02.pdf), printed from the web slides on 3 December 2026 (14 pages, text and diagrams as vectors, screenshots at their own resolution, links clickable, no speaker notes). Rebuild it after changing the slides.
 - One self-contained file (slides are 1920×1080, scaled to the window); the screenshots are the PNG files next to it (t1–t6.png, t7-word-report.png, word.png, framework.png, overview.png), the Outfit font comes from `../../../fonts/`, and the favicon from the SPII design system.
 
 ## Live demo (28 November 2026)
