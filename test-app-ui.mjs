@@ -265,6 +265,7 @@ export default async function ({ check, ROOT }) {
             if (HAVE_2A) {
                 // the colours: MaLDReTH stages, the repeating cycle in a lighter tint, the SPII additions
                 const fills = await page.evaluate(() => ["conceptualise", "collect", "assessment"].map((id) => document.querySelector(`#circle [data-tip-id="${id}"] text`).getAttribute("fill")));
+                check("Tool: the circle shows the GORC perspective icons (15: 13 stages, two with both)", (await page.locator("#circle .persp-icon").count()) === 15, await page.locator("#circle .persp-icon").count() + " icons");
                 check("Tool: circle colours for MaLDReTH, the repeating cycle and the additions", fills.join() === "var(--land-m),var(--land-cycle),var(--land-spii)", fills.join());
                 // hovering a pictogram shows the concept's description from the taxonomy
                 await page.hover('#circle [data-tip-id="preserve"]');
