@@ -427,29 +427,38 @@
     if (!scheme) return null;
     const base = scheme["@id"], val = (x) => (x && typeof x === "object" ? x["@value"] : x);
     const short = (id) => String(id).split("#").pop();
+    const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
     const list = (suffix) => { const c = byId[base + "/" + suffix]; return c && c["skos:memberList"] ? c["skos:memberList"]["@list"].map((m) => short(m["@id"])) : []; };
+    const colLabel = (suffix, dflt) => { const c = byId[base + "/" + suffix]; return (c && val(c["skos:prefLabel"])) || dflt; };
     const lifecycle = list("maldreth-lifecycle"), beyond = list("beyond-the-data-lifecycle"), cycle = list("repeating-cycle");
     const c = {};
     g.filter((n) => n["@type"] === "skos:Concept" && (n["skos:inScheme"] || {})["@id"] === base).forEach((n) => {
       const id = short(n["@id"]);
+      const narrower = arr(n["skos:narrower"]).map((m) => byId[m["@id"]]).filter(Boolean);
       c[id] = { id, label: val(n["skos:prefLabel"]) || id, def: val(n["skos:definition"]) || "", notation: n["skos:notation"] || "", icon: typeof n["spii:iconSvg"] === "string" ? n["spii:iconSvg"] : "",
-        audience: (n["dct:audience"] || []).map((a) => (byId[a["@id"]] ? val(byId[a["@id"]]["skos:prefLabel"]) : short(a["@id"]))),
+        audience: arr(n["dct:audience"]).map((a) => (byId[a["@id"]] ? val(byId[a["@id"]]["skos:prefLabel"]) : short(a["@id"]))),
         kind: cycle.includes(id) ? "cycle" : lifecycle.includes(id) ? "maldreth" : "spii",
-        cats: (n["skos:narrower"] || []).map((m) => byId[m["@id"]]).filter(Boolean).map((k) => val(k["skos:prefLabel"])) };
+        // tool categories (PRISM) and the SPII activities that fall under this one
+        cats: narrower.filter((k) => k["spii:role"] !== "sub-activity").map((k) => val(k["skos:prefLabel"])),
+        subs: narrower.filter((k) => k["spii:role"] === "sub-activity").map((k) => val(k["skos:prefLabel"])),
+        broader: arr(n["skos:broader"]).map((m) => short(m["@id"])), replacedBy: arr(n["dct:isReplacedBy"]).map((m) => short(m["@id"])) };
     });
     const groups = [lifecycle.filter((id) => c[id]), beyond.filter((id) => c[id])];
     if (!groups[0].length) return null;
+    const order = groups[0].concat(groups[1]);
+    // a concept that is not a slice (a narrower activity, or one replaced in a later version) counts for the slice(s) above it
+    const up = (id, depth = 0) => (order.includes(id) ? [id] : !c[id] || depth > 4 ? [] : (c[id].replacedBy.length ? c[id].replacedBy : c[id].broader).flatMap((x) => up(x, depth + 1)));
     const legacy = {};
     g.filter((n) => n["@type"] === "skos:Concept" && /\/spii-landscape-2026$/.test((n["skos:inScheme"] || {})["@id"] || "")).forEach((n) => {
-      const t = ["skos:exactMatch", "skos:broadMatch", "skos:narrowMatch", "skos:closeMatch"].flatMap((k) => (n[k] || []).map((m) => short(m["@id"])));
-      legacy[val(n["skos:prefLabel"])] = t.filter((id) => c[id]);
+      const t = ["skos:exactMatch", "skos:broadMatch", "skos:narrowMatch", "skos:closeMatch"].flatMap((k) => arr(n[k]).map((m) => short(m["@id"])));
+      legacy[val(n["skos:prefLabel"])] = [...new Set(t.flatMap((id) => up(id)))];
     });
-    return { c, groups, legacy, order: groups[0].concat(groups[1]) };
+    return { c, groups, legacy, order, up, labels: [colLabel("maldreth-lifecycle", "MaLDReTH lifecycle"), colLabel("beyond-the-data-lifecycle", "Beyond MaLDReTH")] };
   }
   function useTaxonomy() { return !!TAX && db.settings.landscape !== "previous"; }
   // the concepts of an infrastructure: its own choice, or derived from its previous activities
   function landscapeOf(inf) {
-    if (Array.isArray(inf.landscape)) return inf.landscape.filter((id) => TAX.c[id]);
+    if (Array.isArray(inf.landscape)) { const set = new Set(inf.landscape.flatMap((id) => TAX.up(id))); return TAX.order.filter((id) => set.has(id)); }
     const set = new Set((inf.activities || []).flatMap((a) => TAX.legacy[a] || []));
     return TAX.order.filter((id) => set.has(id));
   }
@@ -461,7 +470,7 @@
   function LAND() {
     if (useTaxonomy()) return {
       tax: true,
-      groups: [{ id: "g0", label: "MaLDReTH research data lifecycle", centre: ["MaLDReTH", "lifecycle"], items: TAX.groups[0] }, { id: "g1", label: "Beyond the data lifecycle", centre: ["Beyond the", "data lifecycle"], items: TAX.groups[1] }],
+      groups: [{ id: "g0", label: TAX.labels[0], centre: ["MaLDReTH", "lifecycle"], items: TAX.groups[0] }, { id: "g1", label: TAX.labels[1], centre: ["Beyond", "MaLDReTH"], items: TAX.groups[1] }],
       label: (id) => (TAX.c[id] ? TAX.c[id].label : id),
       colour: (id) => { const k = TAX.c[id] ? TAX.c[id].kind : "spii"; return k === "cycle" ? "var(--land-cycle)" : k === "maldreth" ? "var(--land-m)" : "var(--land-spii)"; },
       icon: taxIcon,
@@ -804,7 +813,7 @@
     });
     s += placed.join("") + "</svg>";
     s += `<div class="legend" style="margin-top:.25rem"><span>● centre: 0% (low alignment)</span><span>● edge: 100% (high alignment)</span><span class="muted">${esc(label(m))}</span></div>`;
-    if (L.tax) s += `<div class="legend" style="margin-top:.25rem"><span class="land-key"><i style="background:var(--land-m)"></i>MaLDReTH stage</span><span class="land-key"><i style="background:var(--land-cycle)"></i>Repeating cycle (collect, process, analyse, store)</span><span class="land-key"><i style="background:var(--land-spii)"></i>Beyond the data lifecycle</span><a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">Taxonomy (2A)</a></div>`;
+    if (L.tax) s += `<div class="legend" style="margin-top:.25rem"><span class="land-key"><i style="background:var(--land-m)"></i>MaLDReTH stage</span><span class="land-key"><i style="background:var(--land-cycle)"></i>Repeating cycle (collect, process, analyse, store)</span><span class="land-key"><i style="background:var(--land-spii)"></i>Beyond MaLDReTH</span><a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">Taxonomy (2A)</a></div>`;
     const noActs = db.infras.filter((i) => !L.get(i).some((a) => acts.includes(a)));
     s += `<div class="legend" style="margin-top:.5rem">${db.infras.map((i) => `<span><i style="background:${infraColour(i)};border-radius:50%"></i>${esc(i.name || "Unnamed")}</span>`).join("")}</div>`;
     if (noActs.length) s += `<p class="hint">Not in this circle (no ${group === "both" ? "research activities" : "activities in this group"} chosen): ${noActs.map((i) => esc(i.name || "Unnamed")).join(", ")}.</p>`;
@@ -1464,8 +1473,8 @@
   const L2B = '<a href="https://surf-ori.github.io/spii-2b-infrastructure-mapping/" target="_blank" rel="noopener">2B Mapping</a>';
   const LTAX = () => `<a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">research landscape taxonomy</a>`;
   const TAXINFO = () => (useTaxonomy()
-    ? `<br><br>The activities are the ${LTAX()} of ${L2A}: the twelve stages of the MaLDReTH research data lifecycle (RDA, 2024; in green, the repeating cycle collect, process, analyse, store in a lighter green) plus six activities beyond the data lifecycle (purple). Hover an activity for its description. Draft: the SPII working group is still discussing it. Settings can switch back to the previous activities.`
-    : `<br><br>These are the previous research activities. Settings can switch to the ${LTAX()} of ${L2A}, based on the MaLDReTH research data lifecycle${TAX ? "" : " (it could not be loaded right now)"}.`);
+    ? `<br><br>The activities are the ${LTAX()} of ${L2A}: the twelve stages of the MaLDReTH lifecycle (RDA, 2024), read for all research objects (in green, the repeating cycle collect, process, analyse, store in a lighter green), plus ${TAX ? TAX.groups[1].length : "the"} activities beyond it (purple). Hover an activity for its description. Draft: the SPII working group is still discussing it. Settings can switch back to the previous activities.`
+    : `<br><br>These are the previous research activities. Settings can switch to the ${LTAX()} of ${L2A}, based on the MaLDReTH lifecycle${TAX ? "" : " (it could not be loaded right now)"}.`);
   const INFO = {
     taxonomy: ["Research landscape", () => `The research activities on which infrastructures are mapped, in the report and on the circle in the overview.${TAXINFO()}<br><br><a href="${TAXONOMY_URL}" target="_blank" rel="noopener">Machine-readable (SKOS, JSON-LD)</a>`],
     landscape: ["Map it on the research landscape", () => `Choose the research activities this infrastructure supports. They place it on the research-landscape circle in the overview, so researchers can find the right infrastructure for each step of their research journey.<br><br>The activities come from ${L2A}; placing infrastructures on it is what ${L2B} does.<br><br><i>Work in progress: the research activities are not final. We are looking at an international convention of terms, also adopted by EOSC.</i>${TAXINFO()}`],
@@ -1646,7 +1655,7 @@
   function showTip(el) {
     const k = TAX && TAX.c[el.getAttribute("data-tip-id")]; if (!k) return;
     tipFor = el;
-    tipEl.innerHTML = `<b>${esc(k.label)}</b><span class="tip-code">${esc(k.notation)}</span><div>${esc(k.def)}</div>${k.cats && k.cats.length ? `<div class="tip-meta">Tool categories (PRISM): ${esc(k.cats.join(" · "))}</div>` : ""}<div class="tip-meta">${esc((k.kind === "spii" ? "Beyond the data lifecycle (SPII)" : k.kind === "cycle" ? "MaLDReTH stage · repeating cycle" : "MaLDReTH stage") + (k.audience.length ? " · " + k.audience.join(", ") : ""))}</div>`;
+    tipEl.innerHTML = `<b>${esc(k.label)}</b><span class="tip-code">${esc(k.notation)}</span><div>${esc(k.def)}</div>${k.subs && k.subs.length ? `<div class="tip-meta">Includes: ${esc(k.subs.join(" · "))}</div>` : ""}${k.cats && k.cats.length ? `<div class="tip-meta">Tool categories (PRISM): ${esc(k.cats.join(" · "))}</div>` : ""}<div class="tip-meta">${esc((k.kind === "spii" ? "Beyond MaLDReTH (SPII)" : k.kind === "cycle" ? "MaLDReTH stage · repeating cycle" : "MaLDReTH stage") + (k.audience.length ? " · " + k.audience.join(", ") : ""))}</div>`;
     tipEl.hidden = false;
     const r = el.getBoundingClientRect(), t = tipEl.getBoundingClientRect();
     let top = r.bottom + 8; if (top + t.height > innerHeight - 8) top = Math.max(8, r.top - t.height - 8);
