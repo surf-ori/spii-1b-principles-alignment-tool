@@ -20,7 +20,7 @@ The page carries the shared SPII top bar from the [SPII design system](https://s
 - **One tab per infrastructure.** Describe the infrastructure (name, landing page, date, who assessed it, a short description) and **map it on the research landscape** by choosing the research activities it supports, each with its icon. Hover or focus an activity to see its description.
 - **Research landscape.** Since 30 November 2026 the activities come from the [research landscape taxonomy of SPII 2A](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/) (draft, SKOS JSON-LD):
   - the 12 stages of the MaLDReTH lifecycle (RDA, 2024), read since version 0.2 of the taxonomy (8 December 2026) for all research objects, not only research data, in green, with Collect, Process, Analyse and Store, the repeating cycle, in a lighter green;
-  - Assessment, a thirteenth stage from Kramer & Bosman (since version 0.3, 9 December 2026), in purple.
+  - Assessment, a thirteenth stage from the Scholarly Communication Lifecycle (Bosman&Kramer) (since version 0.3, 9 December 2026), in purple.
 
   Hovering a stage shows its tool classes: PRISM tool categories, the earlier SPII activities (Discover, Report, Communicate, Manage & Organise, Review, Curate, Evaluate & Monitor, Maintain) and the EOSC service classes. A saved choice of one of those earlier activities shows on the stage it now falls under.
 
