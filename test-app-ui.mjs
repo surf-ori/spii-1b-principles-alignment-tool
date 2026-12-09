@@ -401,7 +401,7 @@ export default async function ({ check, ROOT }) {
             check("Report: a click stores the own choice, the previous activities stay", saved.landscape.includes("transform") && saved.landscape.includes("store") && saved.activities.includes("Document & Preserve"), JSON.stringify(saved.landscape));
             // Settings: switch back to the previous activities, with the (i) and the link to 2A
             await page.click("#btn-settings");
-            check("Settings: link and (i) to the 2A taxonomy", (await page.locator('#dlg-settings a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1 && (await page.locator('#dlg-settings .info-i[data-info="taxonomy"]').count()) === 1);
+            check("Settings: link and (i) to the 2A taxonomy", (await page.locator('#st-landscape-note a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1 && (await page.locator('#dlg-settings .info-i[data-info="taxonomy"]').count()) === 1);
             await page.check("#st-previous");
             await page.keyboard.press("Escape");
             await page.waitForTimeout(200);

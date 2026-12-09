@@ -135,6 +135,8 @@ Contributors:
 
 With thanks to everyone in the koppelvlakken (interfaces) consultation and the SPII working group who gave feedback.
 
+The research landscape circle uses the [SPII 2A taxonomy](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/), with thanks to Maurits van der Graaf (SPII landscape model), Rory Macneil ([ORCID](https://orcid.org/0000-0002-8429-096X); MaLDReTH, PRISM and GORC), Louise Bezuidenhout (who pointed us to the open science practices of Bosman, Kramer and colleagues), and Jeroen Bosman ([ORCID](https://orcid.org/0000-0001-5796-2727)) and Bianca Kramer ([ORCID](https://orcid.org/0000-0002-5965-6560)), whose openly licensed work on research workflows is used in it.
+
 The code of this tool was written with AI assistance (Claude Code); its content and behaviour were reviewed and tested by the creator and contributors, unless stated otherwise.
 
 ## Credits
