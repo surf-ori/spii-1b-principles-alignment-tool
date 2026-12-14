@@ -441,6 +441,43 @@ export default async function ({ check, ROOT }) {
             check("Link #report=: a data: report in the hash loads, hash removed", (await hr.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.some((i) => i.name === "Hash report" && i.alignments.fair && i.alignments.fair["fair-f1"].level === "compliant"))) && !/report=/.test(hr.page.url()), hr.page.url());
             check("no console or page errors (hash report link)", hr.errors.length === 0, JSON.stringify(hr.errors));
             await hr.ctx.close();
+            // A link can carry a whole report, framework or embed snapshot: hostile ones run no script (texts, ids, links)
+            {
+                const X = (n) => `"'><img src=x onerror="window.__x=${n}"><svg onload="window.__x=${n}">`;
+                const scan = (pg) => pg.evaluate(() => ({ x: window.__x, on: [...document.querySelectorAll("*")].some((e) => [...e.attributes].some((a) => /^on/i.test(a.name))),
+                    js: [...document.querySelectorAll("a[href]")].some((a) => /^\s*(javascript|data):/i.test(a.getAttribute("href"))) }));
+                const clean = (f) => f.x === undefined && !f.on && !f.js;
+                const fw = (pid, lid) => ({ id: "evil", title: X(1), shortName: X(2), aboutHtml: `<img src=x onerror="window.__x=3"><a href="javascript:window.__x=4">a</a>`,
+                    levels: [{ id: lid, label: X(5), color: "red;background:url(javascript:x)" }, { id: "progress", label: X(6) }, { id: "non-compliant", label: X(7) }],
+                    sections: [{ section: X(8), sourceUrl: "javascript:window.__x=9", principles: [{ id: pid, title: X(10), text: X(11), criteria: { compliant: X(12) }, improvementAction: X(13) }, { id: "p2", title: X(14), text: X(15) }] }] });
+                const rep = (f) => ({ name: X(20), description: X(21), url: "javascript:window.__x=22", assessedOn: X(23), activities: [X(24)], customFrameworks: [f],
+                    frameworks: { evil: { [f.sections[0].principles[0].id]: { status: "compliant", notes: X(25) }, p2: { status: X(26), notes: X(27) } } } });
+                const link = (r) => "index.html#report=" + encodeURIComponent("data:application/json," + JSON.stringify(r).replace(/%/g, "%25").replace(/#/g, "%23"));
+                // texts everywhere, with ids that are fine: shown as text
+                const h1 = await open(link(rep(fw("p1", "compliant"))), 1280, 900, { ready: "#view > *" });
+                await h1.page.waitForTimeout(600);
+                await h1.page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+                for (const el of (await h1.page.locator("#view [title], #view summary, #view a").all()).slice(0, 40)) await el.hover({ timeout: 200 }).catch(() => {});
+                const s1 = await scan(h1.page);
+                check("Hostile report link: texts are shown as text, no script, no javascript: links", clean(s1) && (await h1.page.locator("body").innerText()).includes("window.__x=10"), JSON.stringify(s1));
+                await h1.ctx.close();
+                // ids with markup: the framework is refused
+                const h2 = await open(link(rep(fw(X(30), X(31)))), 1280, 900, { ready: "#view > *" });
+                await h2.page.waitForTimeout(600);
+                const s2 = await scan(h2.page);
+                check("Hostile report link: a framework whose ids carry markup is refused", clean(s2) && !(await h2.page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).frameworks || {}).includes("evil"))), JSON.stringify(s2));
+                await h2.ctx.close();
+                // an embed snapshot with hostile ids and names
+                const snap = { infras: [{ id: X(40), name: X(41), activities: [X(42)], alignments: {} }, { id: "ok", name: "B", alignments: {} }], fw: fw(X(43), X(44)), view: X(40) };
+                const d = Buffer.from(JSON.stringify(snap)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+                for (const chart of ["table", "circle", "scatter", "radar"]) {
+                    const e = await open("index.html?embed=" + chart + "#d=" + d, 900, 700, { ready: "body" });
+                    await e.page.waitForTimeout(500);
+                    const s = await scan(e.page);
+                    check(`Hostile embed link (${chart}): no script`, clean(s), JSON.stringify(s));
+                    await e.ctx.close();
+                }
+            }
             const bad = await open("index.html?report=data/examples/missing.json", 1280, 900, { ready: "#view > *" });
             await bad.page.waitForSelector(".toast", { timeout: 3000 }).catch(() => {});
             check("Link ?report=: a missing file gives a message, not an error", /Could not load the report/.test(await bad.page.locator("body").innerText()) && bad.errors.filter((e) => !/Failed to load resource.*404/.test(e)).length === 0, JSON.stringify(bad.errors));
