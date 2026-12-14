@@ -434,6 +434,13 @@ export default async function ({ check, ROOT }) {
             const f = await open("index.html?framework=data/frameworks/cris-tender-v0.1.json", 1280, 900, { ready: "#view > *" });
             await f.page.waitForTimeout(500);
             check("Link ?framework=: the framework becomes the active one", (await f.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).activeFw)) === "cris-tender" && new URL(f.page.url()).search === "");
+            // A report in the hash, as a data: URL (as the SPII 3B tool sends a check run in the browser), with its framework by URL
+            const rep = { name: "Hash report", url: "https://example.org/", assessedOn: "2026-12-14", activities: [], frameworks: { fair: { "fair-f1": { status: "compliant", notes: "via #" } } } };
+            const hr = await open("index.html#framework=" + encodeURIComponent("data/frameworks/fair-v1.0.json") + "&report=" + encodeURIComponent("data:application/json," + JSON.stringify(rep).replace(/%/g, "%25").replace(/#/g, "%23")), 1280, 900, { ready: "#view > *" });
+            await hr.page.waitForTimeout(700);
+            check("Link #report=: a data: report in the hash loads, hash removed", (await hr.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.some((i) => i.name === "Hash report" && i.alignments.fair && i.alignments.fair["fair-f1"].level === "compliant"))) && !/report=/.test(hr.page.url()), hr.page.url());
+            check("no console or page errors (hash report link)", hr.errors.length === 0, JSON.stringify(hr.errors));
+            await hr.ctx.close();
             const bad = await open("index.html?report=data/examples/missing.json", 1280, 900, { ready: "#view > *" });
             await bad.page.waitForSelector(".toast", { timeout: 3000 }).catch(() => {});
             check("Link ?report=: a missing file gives a message, not an error", /Could not load the report/.test(await bad.page.locator("body").innerText()) && bad.errors.filter((e) => !/Failed to load resource.*404/.test(e)).length === 0, JSON.stringify(bad.errors));
