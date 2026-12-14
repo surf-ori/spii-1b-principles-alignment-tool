@@ -1274,6 +1274,10 @@
     if (!Array.isArray(f.sections) || !f.sections.length || f.sections.some((s) => !Array.isArray(s.principles) || !s.principles.length)) return "Every section needs at least one principle.";
     const ids = f.sections.flatMap((s) => s.principles.map((p) => p.id));
     if (ids.some((x) => !x) || new Set(ids).size !== ids.length) return "Every principle needs its own id.";
+    // ids end up in links, data attributes and option values: only a safe set of characters (a file or a link can carry anything)
+    const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._:+-]*$/;
+    if (ids.some((x) => typeof x !== "string" || !SAFE_ID.test(x))) return "Principle ids need letters, digits, dots, colons, dashes or underscores.";
+    if (f.levels && (!Array.isArray(f.levels) || f.levels.some((l) => !l || typeof l.id !== "string" || !SAFE_ID.test(l.id)))) return "Level ids need letters, digits, dots, colons, dashes or underscores.";
     if (f.levels && (f.levels.length < 2 || f.levels.length > 9 || f.levels.filter((l) => !l.excludeFromScore).length < 2)) return "The scale needs 2 to 9 levels, at least 2 of which count.";
     return null;
   }
@@ -1467,7 +1471,12 @@
     }
     return 0;
   }
-  function migrateInfra(i) { if (i.answers && !i.alignments) { i.alignments = { posi: i.answers }; delete i.answers; } i.alignments = i.alignments || {}; return i; }
+  function migrateInfra(i) {
+    if (i.answers && !i.alignments) { i.alignments = { posi: i.answers }; delete i.answers; }
+    i.alignments = i.alignments && typeof i.alignments === "object" ? i.alignments : {};
+    if (typeof i.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(i.id)) i.id = uid(); // the id goes into links and attributes; an embed link carries its own
+    return i;
+  }
   async function loadExamples() {
     let n = 0;
     for (const ex of EXAMPLES) { try { const o = await (await fetch(ex.file)).json(); if (!db.infras.some((i) => i.name === o.name)) n += importObject(o, ex.activities); } catch (e) {} }
@@ -1742,6 +1751,8 @@
     if (!BUILTIN.length) throw new Error("no frameworks");
     // older saves: answers without a framework, and a POSI scale of their own
     db.frameworks = db.frameworks || {};
+    // frameworks from this browser's storage or an embed link (?embed=…#d=…) pass the same check as an import
+    Object.keys(db.frameworks).forEach((k) => { if (validateFramework(db.frameworks[k]) || db.frameworks[k].id !== k) delete db.frameworks[k]; });
     db.infras.forEach(migrateInfra);
     if (db.levels) { const posi = BUILTIN.find((b) => b.id === "posi"); if (posi) db.frameworks.posi = Object.assign(clone(posi), { levels: db.levels }); delete db.levels; }
     FW = fwById(db.activeFw || "posi") || BUILTIN[0];
