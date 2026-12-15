@@ -505,6 +505,11 @@
   // The frameworks of the current tool, in its catalogue order (approved first in the picker).
   const FRAMEWORK_FILES = ["posi-v2.0", "gorc-v1.1", "fair-v1.0", "bd-v1.0", "osr-v0.1", "7gpri-v1.0", "care-v1.0", "forest-v2.0", "cris-tender-v0.1"].map((f) => "data/frameworks/" + f + ".json");
   // Frameworks without their own scale use the tool's original one (worst first here).
+  // The interoperability guidelines are assessed in 3B, not here: 1B never offers them as a framework.
+  // Answers given here earlier stay in the saved data and go to 3B with the joint summary.
+  // The default is POSI+SPII: POSI v2.0 with the three complementary SPII principles (posi-v2.0.json).
+  const DEFAULT_FW = "posi", TOOL3B = "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/";
+  function isInterop(id) { return /^spii-interop/.test(String(id || "")); }
   const LEGACY_LEVELS = [
     { id: "non-compliant", label: "Not compliant", icon: "cross", color: "--destructive" },
     { id: "progress", label: "Making progress", icon: "clock", color: "--warning" },
@@ -565,8 +570,8 @@
   const $ = (s, el = document) => el.querySelector(s);
 
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.infras)) return Object.assign({ settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" }, d); } catch (e) {}
-    return { infras: [], settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" };
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.infras)) return Object.assign({ settings: { questions: true, chosen: true }, frameworks: {}, activeFw: DEFAULT_FW }, d); } catch (e) {}
+    return { infras: [], settings: { questions: true, chosen: true }, frameworks: {}, activeFw: DEFAULT_FW };
   }
   function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} journeyMark(); dossierParts(); }
   // ---------- the joint summary (spii-export.js): 1B's part, per infrastructure of a service, for any SPII tool to export ----------
@@ -576,6 +581,11 @@
     try {
       Object.keys(inf.alignments || {}).forEach((fid) => {
         const f = fwById(fid), a = inf.alignments[fid] || {};
+        if (isInterop(fid)) { // not a principles framework: only the answers, for 3B (the joint summary merges them there)
+          const r = {}; Object.entries(a).forEach(([pid, x]) => { if (x && (x.level || x.note)) r[pid] = { status: x.level || undefined, notes: x.note || undefined }; });
+          if (Object.keys(r).length) report.frameworks[fid] = r;
+          return;
+        }
         if (!f || !Object.values(a).some((x) => x && (x.level || x.note))) return;
         FW = f;
         const sc = score(inf);
@@ -621,7 +631,7 @@
   function catalogue() {
     const own = Object.values(db.frameworks || {});
     const list = BUILTIN.map((b) => own.find((f) => f.id === b.id) || b).concat(own.filter((f) => !BUILTIN.some((b) => b.id === f.id)));
-    return list;
+    return list.filter((f) => !isInterop(f.id));
   }
   // The part of a title before " – ", e.g. "FAIR v1.0", for places with little room.
   function fwShort(f) { return String((f && f.title) || "").split(" – ")[0]; }
@@ -1738,6 +1748,7 @@
       try {
         const f = await get(fu); delete f._readme;
         const err = validateFramework(f); if (err) throw new Error(err);
+        if (isInterop(f.id)) throw new Error("the interoperability guidelines are assessed in the 3B tool, " + TOOL3B + "; this tool assesses the principles");
         const known = fwById(f.id), same = known && JSON.stringify(known) === JSON.stringify(f);
         if (!same && !(db.frameworks[f.id] && !confirm("Replace your own version of “" + db.frameworks[f.id].title + "” with the one from the link?"))) {
           if (!(BUILTIN.find((b) => b.id === f.id) && JSON.stringify(BUILTIN.find((b) => b.id === f.id)) === JSON.stringify(f))) db.frameworks[f.id] = f;
@@ -1758,7 +1769,8 @@
           view = { name: "infra", id: inf.id };
           const fids = Object.keys(inf.alignments || {});
           const fid = (hashFw && fwById(hashFw) && (fids.includes(hashFw) || !fids.length)) ? hashFw : fids.find((x) => fwById(x));
-          if (fid) { db.activeFw = fid; FW = fwById(fid); }
+          const use = fid || DEFAULT_FW; // a report without principles answers yet (the journey's Align step) opens on POSI+SPII (POSI v2.0 with the complementary SPII principles)
+          if (fwById(use)) { db.activeFw = use; FW = fwById(use); }
         }
         msgs.push(same ? (inf.name || "Unnamed") + ": " + (merged ? merged + " answer" + (merged === 1 ? "" : "s") + " added from the link; your own answers stay as they were" : "already here, with your answers") : dup ? "This report was already here: " + (inf.name || "Unnamed") : "Report loaded: " + (inf && inf.name || "Unnamed"));
       } catch (e) { msgs.push("Could not load the report from the link (" + e.message + ")"); }
@@ -1784,7 +1796,8 @@
     Object.keys(db.frameworks).forEach((k) => { if (validateFramework(db.frameworks[k]) || db.frameworks[k].id !== k) delete db.frameworks[k]; });
     db.infras.forEach(migrateInfra);
     if (db.levels) { const posi = BUILTIN.find((b) => b.id === "posi"); if (posi) db.frameworks.posi = Object.assign(clone(posi), { levels: db.levels }); delete db.levels; }
-    FW = fwById(db.activeFw || "posi") || BUILTIN[0];
+    FW = fwById(db.activeFw || DEFAULT_FW) || fwById(DEFAULT_FW) || BUILTIN[0];
+    db.activeFw = FW.id;
     save();
     if (!EMBED && window.SPIIExport) SPIIExport.dossier.applier("principles", (part, sid) => {
       const o = Object.assign({}, part.report || {}, { serviceId: sid });

@@ -355,7 +355,7 @@ export default async function ({ check, ROOT }) {
             await page.locator(".tab", { hasText: "OpenAIRE" }).first().click();
             await page.click("#btn-framework");
             const opts = await page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
-            check("Tool: catalogue lists the frameworks, approved first, POSI selected", opts.length >= 8 && opts[0] === "posi" && (await page.$eval("#fw-select .fw-opt[aria-selected=true]", (s) => s.dataset.id)) === "posi" && /scholarly infrastructure/i.test(await page.locator('#fw-select .fw-opt[data-id="posi"]').innerText()), opts.join());
+            check("Tool: catalogue lists the frameworks, approved first, POSI selected", opts.length >= 8 && opts[0] === "posi" && !opts.some((id) => /^spii-interop/.test(id)) && (await page.$eval("#fw-select .fw-opt[aria-selected=true]", (s) => s.dataset.id)) === "posi" && /scholarly infrastructure/i.test(await page.locator('#fw-select .fw-opt[data-id="posi"]').innerText()), opts.join());
             check("Tool: id, title, short name and approved are editable", (await page.locator('#fw-body [data-top="id"]').count()) === 1 && (await page.locator('#fw-body [data-top="shortName"]').count()) === 1 && (await page.locator('#fw-body [data-top="approved"]').isChecked()));
             check("Tool: scale and sections are closed accordions, with a warning", !(await page.$eval("#acc-scale", (d) => d.open)) && !(await page.$eval("#acc-sections", (d) => d.open)) && (await page.locator("#acc-scale .warn").count()) === 1);
             await page.click("#acc-scale summary");
@@ -486,6 +486,7 @@ export default async function ({ check, ROOT }) {
                 await j.page.waitForTimeout(600);
                 const first = await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
                 check("Journey link: the infrastructure gets the service id and the landscape from 2B (only valid ids)", first.length === 1 && first[0].serviceId === sid && JSON.stringify(first[0].landscape) === '["store","share"]', JSON.stringify(first));
+                check("Journey link: a service without principles answers opens on POSI+SPII (POSI v2.0 with the complementary principles)", (await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).activeFw)) === "posi" && /^POSI v2\.0/.test((await j.page.locator("#i-fw").innerText()).trim()));
                 // the person answers a principle, then a second link (as from 3B) brings answers for the same service, with a date
                 await j.page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); d.infras[0].alignments.posi = { coverage: { level: "progress", note: "mine", star: false } }; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d)); });
                 const base1b = j.page.url().split(/[?#]/)[0];
@@ -498,6 +499,26 @@ export default async function ({ check, ROOT }) {
                 check("Journey link: the person's answer stays, empty ones are filled", a0.alignments.posi.coverage.level === "progress" && a0.alignments.posi.coverage.note === "mine" && a0.alignments.posi["stakeholder-governed"].level === "compliant" && a0.alignments.fair["fair-f1"].level === "compliant", JSON.stringify(a0.alignments));
                 check("no console or page errors (journey links)", j.errors.length === 0, JSON.stringify(j.errors));
                 await j.ctx.close();
+            }
+            // The interoperability guidelines are assessed in 3B: 1B does not take them as a framework, but keeps answers for 3B
+            {
+                const dataUrl = (o) => encodeURIComponent("data:application/json," + JSON.stringify(o).replace(/%/g, "%25").replace(/#/g, "%23"));
+                const fw = { id: "spii-interop", title: "SPII Interoperability v0.3", sections: [{ section: "G1", principles: [{ id: "spii-g1-1", title: "G1.1", text: "An API catalogue" }] }] };
+                const sid = "surf-node:servicebundle:interop-test";
+                const rep = { serviceId: sid, name: "Interop test", frameworks: { "spii-interop": { "spii-g1-1": { status: "compliant", notes: "seen by a person" } } } };
+                const k = await open("index.html#framework=" + dataUrl(fw) + "&report=" + dataUrl(rep), 1280, 900, { ready: "#view > *" });
+                await k.page.waitForSelector(".toast", { timeout: 4000 }).catch(() => {});
+                const toasts = await k.page.locator(".toast").allInnerTexts();
+                await k.page.waitForTimeout(800);
+                const st = await k.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
+                check("Interop link: 1B says the guidelines are assessed in 3B and stays on POSI+SPII", toasts.some((t) => /3B/.test(t)) && st.activeFw === "posi" && !st.frameworks["spii-interop"], toasts.join(" | ") + " " + st.activeFw);
+                await k.page.click("#btn-framework");
+                check("Interop link: the framework list has no interoperability framework", !(await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id))).some((id) => /^spii-interop/.test(id)));
+                const inf = st.infras.find((i) => i.serviceId === sid);
+                const parts = await k.page.evaluate(() => localStorage.getItem("spii-dossier.parts.v1") || "");
+                check("Interop link: the answers are kept and go to 3B with the joint summary", inf && inf.alignments["spii-interop"]["spii-g1-1"].level === "compliant" && /seen by a person/.test(parts) && /spii-g1-1/.test(parts), parts.slice(0, 300));
+                check("no console or page errors (interop link)", k.errors.length === 0, JSON.stringify(k.errors));
+                await k.ctx.close();
             }
             const bad = await open("index.html?report=data/examples/missing.json", 1280, 900, { ready: "#view > *" });
             await bad.page.waitForSelector(".toast", { timeout: 3000 }).catch(() => {});
