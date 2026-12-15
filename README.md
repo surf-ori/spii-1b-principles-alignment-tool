@@ -89,7 +89,7 @@ Slides for Open Science NL (2 December 2026), with speaker notes:
 
 GitHub Pages serves the tool from this repo's `main` branch; there is no build or deploy step. To run it locally, serve the folder with any static file server (for example `python3 -m http.server`) and open it over http. Opening `index.html` as a `file://` page does not work: the frameworks are loaded with `fetch()`, which browsers block there, and the page says so.
 
-Tests: `node test-app.mjs` (add `--ui` for the browser tests, which need Playwright).
+Tests: `node test-app.mjs` (add `--ui` for the browser tests, which need Playwright). The [tests workflow](.github/workflows/test.yml) runs both on every push and pull request, with the design system and SPII 2A checked out next to this repository.
 
 ## Feedback
 
