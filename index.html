@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="oat.min.css">
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-journey.js"></script>
 <style>
   /* Tokens come from the SPII design system (spii.css); fallbacks keep the page usable without it. */
   :root {
@@ -313,6 +314,7 @@
 </head>
 <body>
 <div id="spii-topbar"></div>
+<div id="journey" hidden></div>
 
 <div class="toolbar">
   <div class="toolbar-inner">
@@ -565,7 +567,21 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.infras)) return Object.assign({ settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" }, d); } catch (e) {}
     return { infras: [], settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" };
   }
-  function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+  function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} journeyMark(); }
+  // ---------- the SPII journey (spii-journey.js): one infrastructure through 2B, 1B and 3B ----------
+  // Principles is done here; the Word report is one click away in the bar, at any moment (not only at the end).
+  const JOURNEY = !EMBED && window.SPIIJourney ? window.SPIIJourney : null;
+  function journeyInfra() { const s = JOURNEY && JOURNEY.get(); return s ? db.infras.find((i) => i.serviceId === s.service.id) : null; }
+  function journeyMark() {
+    const inf = journeyInfra(); if (!inf) return;
+    const answered = (fid) => Object.values((inf.alignments || {})[fid] || {}).some((a) => a && a.level);
+    if (Object.keys(inf.alignments || {}).some((fid) => !/^spii-interop/.test(fid) && answered(fid))) JOURNEY.mark("align");
+  }
+  if (JOURNEY) JOURNEY.bar(document.getElementById("journey"), { step: "align", actions: [{ label: "Download the report (Word)", primary: true, run: () => {
+    const inf = journeyInfra();
+    if (!inf || !FW) return toast("Open the Principles step first: it brings this infrastructure into the tool. Then the Word report is here.");
+    download(today() + "-alignment-report-" + scopeName([inf]) + ".docx", new Blob([buildDocx([inf])], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  } }] });
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function today() { return new Date().toISOString().slice(0, 10); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
@@ -1466,15 +1482,41 @@
       });
       (o.customFrameworks || []).forEach((f) => { if (!validateFramework(f) && !fwById(f.id)) db.frameworks[f.id] = f; });
       const acts = activities || (o.activities || []).map((x) => String(x).split(" > ").pop()).filter((x) => ALL_ACTIVITIES.includes(x));
-      db.infras.push({ id: uid(), name: o.name || "", description: o.description || "", url: o.url || "", date: o.assessedOn || today(), assessors: "", activities: acts, alignments });
+      const inf = { id: uid(), name: o.name || "", description: o.description || "", url: o.url || "", date: o.assessedOn || today(), assessors: "", activities: acts, alignments };
+      if (serviceIdOf(o)) inf.serviceId = serviceIdOf(o);
+      if (landscapeIds(o.landscape).length) inf.landscape = landscapeIds(o.landscape);
+      db.infras.push(inf);
       return 1;
     }
     return 0;
+  }
+  // The SPII journey (spii-journey.js) and SPII 3B send reports with the service's catalogue id: the same infrastructure is found again by it
+  function serviceIdOf(o) { return o && typeof o.serviceId === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,120}$/.test(o.serviceId) ? o.serviceId : ""; }
+  function landscapeIds(x) { return (Array.isArray(x) ? x : []).filter((s) => typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s)).slice(0, 40); }
+  // a report into an infrastructure that is already here: only what is still empty is filled in, never an answer of the person
+  function mergeReport(inf, o) {
+    (o.customFrameworks || []).forEach((f) => { if (!validateFramework(f) && !fwById(f.id)) db.frameworks[f.id] = f; });
+    let n = 0;
+    Object.entries(o.frameworks && typeof o.frameworks === "object" ? o.frameworks : {}).forEach(([fid, entries]) => {
+      Object.entries(entries || {}).forEach(([pid, e]) => {
+        if (!e || !(e.status || e.notes)) return;
+        const have = (inf.alignments[fid] || {})[pid];
+        if (have && (have.level || have.note)) return;
+        inf.alignments[fid] = inf.alignments[fid] || {};
+        inf.alignments[fid][pid] = { level: e.status || null, note: e.notes || "", star: !!(have && have.star) };
+        n++;
+      });
+    });
+    if (!inf.description && o.description) inf.description = String(o.description);
+    if (!inf.url && o.url) inf.url = String(o.url);
+    if (!(Array.isArray(inf.landscape) && inf.landscape.length) && landscapeIds(o.landscape).length) inf.landscape = landscapeIds(o.landscape);
+    return n;
   }
   function migrateInfra(i) {
     if (i.answers && !i.alignments) { i.alignments = { posi: i.answers }; delete i.answers; }
     i.alignments = i.alignments && typeof i.alignments === "object" ? i.alignments : {};
     if (typeof i.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(i.id)) i.id = uid(); // the id goes into links and attributes; an embed link carries its own
+    if (i.serviceId !== undefined && !serviceIdOf(i)) delete i.serviceId;
     return i;
   }
   async function loadExamples() {
@@ -1722,8 +1764,10 @@
     if (ru) {
       try {
         const o = await get(ru); delete o._readme;
-        const dup = !Array.isArray(o.infras) && db.infras.find((i) => i.name && i.name === o.name && (!o.assessedOn || i.date === o.assessedOn));
-        let inf = dup;
+        const same = !Array.isArray(o.infras) && serviceIdOf(o) && db.infras.find((i) => i.serviceId === serviceIdOf(o));
+        const dup = same || (!Array.isArray(o.infras) && db.infras.find((i) => i.name && i.name === o.name && (!o.assessedOn || i.date === o.assessedOn)));
+        let inf = dup, merged = 0;
+        if (same) merged = mergeReport(same, o);
         if (!dup) { const n = importObject(o); if (!n) throw new Error("not a report"); inf = db.infras[db.infras.length - n]; }
         if (inf) {
           view = { name: "infra", id: inf.id };
@@ -1731,7 +1775,7 @@
           const fid = (hashFw && fwById(hashFw) && (fids.includes(hashFw) || !fids.length)) ? hashFw : fids.find((x) => fwById(x));
           if (fid) { db.activeFw = fid; FW = fwById(fid); }
         }
-        msgs.push(dup ? "This report was already here: " + (inf.name || "Unnamed") : "Report loaded: " + (inf && inf.name || "Unnamed"));
+        msgs.push(same ? (inf.name || "Unnamed") + ": " + (merged ? merged + " answer" + (merged === 1 ? "" : "s") + " added from the link; your own answers stay as they were" : "already here, with your answers") : dup ? "This report was already here: " + (inf.name || "Unnamed") : "Report loaded: " + (inf && inf.name || "Unnamed"));
       } catch (e) { msgs.push("Could not load the report from the link (" + e.message + ")"); }
     }
     save();
