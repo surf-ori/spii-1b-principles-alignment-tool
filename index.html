@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://surf-ori.github.io/spii-design-system/spii.css">
 <script src="https://surf-ori.github.io/spii-design-system/spii-nav.js"></script>
 <script src="https://surf-ori.github.io/spii-design-system/spii-journey.js"></script>
+<script src="https://surf-ori.github.io/spii-design-system/spii-export.js"></script>
 <style>
   /* Tokens come from the SPII design system (spii.css); fallbacks keep the page usable without it. */
   :root {
@@ -370,7 +371,7 @@
 <dialog id="dlg-import" aria-labelledby="im-title">
   <div class="d-head"><h2 id="im-title">Import alignments</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
   <div class="d-body">
-    <p>Load alignment reports saved as JSON: files exported from this page (one or more infrastructures), or reports saved with the previous version of this tool. Each infrastructure is added next to the ones you already have; nothing is replaced.</p>
+    <p>Load alignment reports saved as JSON: files exported from this page (one or more infrastructures), a joint summary of the SPII tools, or reports saved with the previous version of this tool. Each infrastructure is added next to the ones you already have; nothing is replaced.</p>
     <label class="drop" id="drop"><input type="file" accept="application/json,.json" multiple id="drop-input"><svg viewBox="0 0 20 20" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5V15a1 1 0 001 1h10a1 1 0 001-1v-2.5"/><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5"/></svg><b>Drop JSON files here</b><span class="muted small">or click to choose files</span></label>
     <p class="muted small">Not sure where to start? <button class="btn ghost" id="im-examples" style="padding:0;font-size:inherit">Load the three examples</button> (OpenAIRE, OpenAlex, HAL). To use your own framework instead of POSI, import it in Framework and scale.</p>
   </div>
@@ -567,7 +568,33 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.infras)) return Object.assign({ settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" }, d); } catch (e) {}
     return { infras: [], settings: { questions: true, chosen: true }, frameworks: {}, activeFw: "posi" };
   }
-  function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} journeyMark(); }
+  function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} journeyMark(); dossierParts(); }
+  // ---------- the joint summary (spii-export.js): 1B's part, per infrastructure of a service, for any SPII tool to export ----------
+  function principlesPart(inf) {
+    const keepFW = FW, frameworks = [], report = { serviceId: inf.serviceId, name: inf.name || "", description: inf.description || "", url: inf.url || "", assessedOn: inf.date || today(),
+      landscape: Array.isArray(inf.landscape) ? inf.landscape : [], frameworks: {}, customFrameworks: [] };
+    try {
+      Object.keys(inf.alignments || {}).forEach((fid) => {
+        const f = fwById(fid), a = inf.alignments[fid] || {};
+        if (!f || !Object.values(a).some((x) => x && (x.level || x.note))) return;
+        FW = f;
+        const sc = score(inf);
+        frameworks.push({ id: f.id, title: f.title, score: sc.pct, answered: sc.answered, total: sc.total, sections: f.sections.map((s, si) => {
+          const v = sectionScore(inf, s);
+          return { section: s.section, score: v.pct, rows: s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
+            return { code: secCode(si) + (j + 1), title: p.title, answer: x.level ? levelLabel(x.level) : "", color: x.level ? (lv ? hex6(lv.color) : "7B847C") : "", note: x.note || "", star: !!x.star }; }) };
+        }) });
+        report.frameworks[fid] = {};
+        Object.entries(a).forEach(([pid, x]) => { if (x && (x.level || x.note || x.star)) report.frameworks[fid][pid] = { status: x.level || undefined, notes: x.note || undefined, priority: x.star || undefined }; });
+        if (db.frameworks[fid]) report.customFrameworks.push(db.frameworks[fid]);
+      });
+    } finally { FW = keepFW; }
+    return { frameworks, report };
+  }
+  function dossierParts() {
+    if (EMBED || !window.SPIIExport || !BUILTIN.length) return;
+    db.infras.forEach((inf) => { if (inf.serviceId) SPIIExport.dossier.writePart(inf.serviceId, "principles", principlesPart(inf)); });
+  }
   // ---------- the SPII journey (spii-journey.js): one infrastructure through 2B, 1B and 3B ----------
   // Principles is done here; the Word report is one click away in the bar, at any moment (not only at the end).
   const JOURNEY = !EMBED && window.SPIIJourney ? window.SPIIJourney : null;
@@ -577,11 +604,8 @@
     const answered = (fid) => Object.values((inf.alignments || {})[fid] || {}).some((a) => a && a.level);
     if (Object.keys(inf.alignments || {}).some((fid) => !/^spii-interop/.test(fid) && answered(fid))) JOURNEY.mark("align");
   }
-  if (JOURNEY) JOURNEY.bar(document.getElementById("journey"), { step: "align", actions: [{ label: "Download the report (Word)", primary: true, run: () => {
-    const inf = journeyInfra();
-    if (!inf || !FW) return toast("Open the Principles step first: it brings this infrastructure into the tool. Then the Word report is here.");
-    download(today() + "-alignment-report-" + scopeName([inf]) + ".docx", new Blob([buildDocx([inf])], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
-  } }] });
+  // the bar: Export and Import of the joint summary (spii-export.js), the same in 2B, 1B and 3B; Word is the first choice of Export
+  if (JOURNEY) JOURNEY.bar(document.getElementById("journey"), { step: "align", actions: window.SPIIExport ? SPIIExport.journeyActions({ primary: true, toast: toast, after: () => { render(); } }) : [] });
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function today() { return new Date().toISOString().slice(0, 10); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
@@ -1370,7 +1394,7 @@
     const list = scope(), kind = b.dataset.export;
     if (!list.length) return toast("Nothing to export yet: add an infrastructure first.");
     if (kind === "json") return exportJson(list);
-    if (kind === "print") { $("#print-report").innerHTML = reportHtml(list); window.print(); return; }
+    if (kind === "print") { SPIIExport.print(reportDoc(list), "Alignment report: " + scopeName(list)); return; }
     if (kind === "word") return download(today() + "-alignment-report-" + scopeName(list) + ".docx", new Blob([buildDocx(list)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
     if (kind === "github") {
       exportJson(list);
@@ -1380,75 +1404,30 @@
     }
   }));
 
-  // The short report: per infrastructure its details, the score per section, and a table per section.
-  function reportHtml(list) {
-    return list.map((inf) => {
-      const sc = score(inf), a = A(inf);
-      return `<section class="infra"><h1>${esc(inf.name || "Unnamed infrastructure")}</h1><p>${esc(FW.title)}${inf.date ? " · " + esc(inf.date) : ""}${inf.url ? " · " + esc(inf.url) : ""}${inf.assessors ? " · assessed by " + esc(inf.assessors) : ""}</p>${inf.description ? `<p>${esc(inf.description)}</p>` : ""}
-        ${LAND().get(inf).length ? `<p><b>Research activities:</b> ${esc(LAND().get(inf).map(LAND().label).join(", "))}</p>` : ""}
-        <p><b>Alignment: ${sc.pct == null ? "–" : sc.pct + "%"}</b> (${sc.answered}/${sc.total} aligned) · ${FW.sections.map((s) => esc(s.section) + " " + (sectionScore(inf, s).pct == null ? "–" : sectionScore(inf, s).pct + "%")).join(" · ")}</p>
-        ${FW.sections.map((s, si) => `<h3>${esc(s.section)}</h3><table><tr><th style="width:42%">Principle</th><th style="width:18%">Answer</th><th>Notes</th></tr>${s.principles.map((p) => { const x = a[p.id] || {}; return `<tr><td>${x.star ? "★ " : ""}${secCode(si)}${s.principles.indexOf(p) + 1} ${esc(p.title)}</td><td>${x.level ? esc(levelLabel(x.level)) : "<i>Not answered</i>"}</td><td>${esc(x.note || "")}</td></tr>`; }).join("")}</table>`).join("")}
-        <p style="color:#666">SPII Principles Alignment Assessment Tool · ${today()}</p></section>`;
-    }).join("");
-  }
-
-  // ---- Word: a stored zip of a few XML files (as in the current tool, no library) ----
-  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-  function zip(files) {
-    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
-    const hdr = (n) => { const b = new Uint8Array(n); return [b, new DataView(b.buffer)]; };
-    files.forEach((f) => {
-      const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
-      const [l, lv] = hdr(30); lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x800, true); lv.setUint16(12, 33, true); lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true);
-      const [c, cv] = hdr(46); cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x800, true); cv.setUint16(14, 33, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, off, true);
-      parts.push(l, name, data); central.push(c, name); off += 30 + name.length + data.length;
-    });
-    const size = central.reduce((n, b) => n + b.length, 0);
-    const [e, ev] = hdr(22); ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, size, true); ev.setUint32(16, off, true);
-    const all = parts.concat(central, [e]); const out = new Uint8Array(all.reduce((n, b) => n + b.length, 0)); let at = 0; all.forEach((b) => { out.set(b, at); at += b.length; }); return out;
-  }
-  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-  function wRun(text, o = {}) {
-    const pr = (o.b ? "<w:b/>" : "") + (o.color ? `<w:color w:val="${o.color}"/>` : "") + (o.sz ? `<w:sz w:val="${o.sz}"/>` : "");
-    const clean = String(text == null ? "" : text).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
-    return "<w:r>" + (pr ? `<w:rPr>${pr}</w:rPr>` : "") + clean.split(/\r?\n/).map((l) => `<w:t xml:space="preserve">${esc(l)}</w:t>`).join("<w:br/>") + "</w:r>";
-  }
-  const wP = (runs, style) => "<w:p>" + (style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : "") + [].concat(runs).join("") + "</w:p>";
-  function wTable(rows, widths) {
-    const bd = ["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="D9D4C3"/>`).join("");
-    return `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders></w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>` +
-      rows.map((r, ri) => "<w:tr>" + r.map((c, i) => `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/>${ri === 0 ? '<w:shd w:val="clear" w:color="auto" w:fill="EEEBDF"/>' : ""}</w:tcPr>${wP(c)}</w:tc>`).join("") + "</w:tr>").join("") + "</w:tbl>";
-  }
+  // The short report: per infrastructure its details, the score per section, and a table per section. One document
+  // (blocks) for Word and for print; the SPII export module (spii-export.js, the same in every SPII tool) writes both.
   const hex6 = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c.slice(1) : (TOKEN_HEX[c] || "#555555").slice(1));
-  function buildDocx(list) {
-    let body = "";
+  function reportDoc(list) {
+    const doc = [];
     list.forEach((inf, k) => {
       const sc = score(inf), a = A(inf);
-      if (k) body += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-      body += wP(wRun(inf.name || "Unnamed infrastructure"), "Title");
-      body += wP(wRun(FW.title + (inf.date ? " · " + inf.date : "") + (inf.url ? " · " + inf.url : ""), { color: "4D5850", sz: 18 }));
-      if (inf.description) body += wP(wRun(inf.description));
-      if (LAND().get(inf).length) body += wP([wRun("Research activities: ", { b: true }), wRun(LAND().get(inf).map(LAND().label).join(", "))]);
-      body += wP([wRun("Alignment: " + (sc.pct == null ? "–" : sc.pct + "%"), { b: true }), wRun(" (" + sc.answered + "/" + sc.total + " aligned)")]);
-      body += wTable([[wRun("Section", { b: true }), wRun("Alignment", { b: true }), wRun("Aligned", { b: true })]].concat(FW.sections.map((s) => { const v = sectionScore(inf, s); return [wRun(s.section), wRun(v.pct == null ? "–" : v.pct + "%", { b: true }), wRun(v.answered + "/" + v.total)]; })), [5600, 2000, 2000]);
+      if (k) doc.push({ pagebreak: true });
+      doc.push({ title: inf.name || "Unnamed infrastructure" });
+      doc.push({ meta: FW.title + (inf.date ? " · " + inf.date : "") + (inf.url ? " · " + inf.url : "") });
+      if (inf.description) doc.push({ p: inf.description });
+      if (LAND().get(inf).length) doc.push({ p: [{ text: "Research activities: ", b: true }, LAND().get(inf).map(LAND().label).join(", ")] });
+      doc.push({ p: [{ text: "Alignment: " + (sc.pct == null ? "–" : sc.pct + "%"), b: true }, " (" + sc.answered + "/" + sc.total + " aligned)"] });
+      doc.push({ table: { widths: [5600, 2000, 2000], head: ["Section", "Alignment", "Aligned"], rows: FW.sections.map((s) => { const v = sectionScore(inf, s); return [s.section, [{ text: v.pct == null ? "–" : v.pct + "%", b: true }], v.answered + "/" + v.total]; }) } });
       FW.sections.forEach((s, si) => {
-        body += wP(wRun(s.section), "Heading2");
-        body += wTable([[wRun("Principle", { b: true }), wRun("Answer", { b: true }), wRun("Notes", { b: true })]].concat(s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
-          return [(x.star ? wRun("★ ", { color: "B07D00" }) : "") + wRun(secCode(si) + (j + 1) + " " + p.title), x.level ? wRun(levelLabel(x.level), { b: true, color: lv ? hex6(lv.color) : "7B847C" }) : wRun("Not answered", { color: "7B847C" }), wRun(x.note || "")]; })), [3500, 2300, 3800]);
+        doc.push({ h3: s.section });
+        doc.push({ table: { widths: [3500, 2300, 3800], head: ["Principle", "Answer", "Notes"], rows: s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
+          return [[x.star ? { text: "★ ", color: "B07D00" } : "", secCode(si) + (j + 1) + " " + p.title], x.level ? [{ text: levelLabel(x.level), b: true, color: lv ? hex6(lv.color) : "7B847C" }] : [{ text: "Not answered", color: "7B847C" }], x.note || ""]; }) } });
       });
     });
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:color w:val="1F5C43"/><w:sz w:val="40"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style></w:styles>`;
-    const rel = (id, type, target) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
-    const rels = (x) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${x}</Relationships>`;
-    return zip([
-      { name: "[Content_Types].xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
-      { name: "_rels/.rels", text: rels(rel("rId1", "officeDocument", "word/document.xml")) },
-      { name: "word/_rels/document.xml.rels", text: rels(rel("rId1", "styles", "styles.xml")) },
-      { name: "word/document.xml", text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>` },
-      { name: "word/styles.xml", text: styles },
-    ]);
+    return doc;
   }
+  const buildDocx = (list) => SPIIExport.docx(reportDoc(list));
+
 
   // Import dialog: drop or choose JSON files.
   $("#em-copy").onclick = async () => { try { await navigator.clipboard.writeText($("#em-code").value); toast("Embed code copied."); } catch (e) { $("#em-code").select(); document.execCommand("copy"); toast("Embed code copied."); } };
@@ -1462,7 +1441,13 @@
   $("#file-import").onchange = (e) => { importFiles(e.target.files); e.target.value = ""; };
   async function importFiles(files) {
     let n = 0; const bad = [];
-    for (const f of files) { try { const k = importObject(JSON.parse(await f.text())); if (!k) bad.push(f.name); n += k; } catch (err) { bad.push(f.name); } }
+    for (const f of files) {
+      try {
+        const o = JSON.parse(await f.text());
+        if (window.SPIIExport && o && o.format === SPIIExport.dossier.FORMAT) { const r = await SPIIExport.dossier.importFiles([f]); n += r.imported.length; continue; } // a joint summary: each part to its tool
+        const k = importObject(o); if (!k) bad.push(f.name); n += k;
+      } catch (err) { bad.push(f.name); }
+    }
     if (bad.length) toast("Not an alignment report: " + bad.join(", "));
     if (n) { save(); $("#dlg-import").close(); toast(n + " infrastructure" + (n === 1 ? "" : "s") + " imported."); go("overview"); }
   }
@@ -1801,6 +1786,12 @@
     if (db.levels) { const posi = BUILTIN.find((b) => b.id === "posi"); if (posi) db.frameworks.posi = Object.assign(clone(posi), { levels: db.levels }); delete db.levels; }
     FW = fwById(db.activeFw || "posi") || BUILTIN[0];
     save();
+    if (!EMBED && window.SPIIExport) SPIIExport.dossier.applier("principles", (part, sid) => {
+      const o = Object.assign({}, part.report || {}, { serviceId: sid });
+      const same = db.infras.find((i) => i.serviceId === sid);
+      if (same) mergeReport(same, o); else if (!importObject(o)) return false;
+      save(); return true;
+    });
     if (!EMBED && !TOUR_AUTO && (/[?&](framework|report)=/.test(location.search) || /^#(framework|report)=/.test(location.hash))) { loadFromUrl(); return; }
     if (EMBED) { if (EMBED_DATA.view) view = { name: "infra", id: EMBED_DATA.view }; render(); return; }
     if (TOUR_AUTO) { render(); startTour(); return; }
