@@ -1,0 +1,37 @@
+name: Tests
+
+# node test-app.mjs --ui: the logic of the tool (Node) and its browser tests (Chromium), the hostile report and
+# embed links among them. The tests serve the SPII top bar and the 2A taxonomy from clones next to this repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: spii-1b-principles-alignment-tool
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-design-system
+          path: spii-design-system
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-2a-landscape-researcher-journey
+          path: spii-2a-landscape-researcher-journey
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright with Chromium
+        working-directory: spii-1b-principles-alignment-tool
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Tests
+        working-directory: spii-1b-principles-alignment-tool
+        run: node test-app.mjs --ui
