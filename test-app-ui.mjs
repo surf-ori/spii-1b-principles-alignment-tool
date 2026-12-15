@@ -478,6 +478,27 @@ export default async function ({ check, ROOT }) {
                     await e.ctx.close();
                 }
             }
+            // The SPII journey: reports with the service's catalogue id find the same infrastructure again and only fill what is empty
+            {
+                const link = (r) => "index.html#report=" + encodeURIComponent("data:application/json," + JSON.stringify(r).replace(/%/g, "%25").replace(/#/g, "%23"));
+                const sid = "surf-node:servicebundle:research-drive";
+                const j = await open(link({ serviceId: sid, name: "Research Drive", description: "From 2B", url: "https://example.org/", landscape: ["store", "share", "<b>x</b>"], frameworks: {} }), 1280, 900, { ready: "#view > *" });
+                await j.page.waitForTimeout(600);
+                const first = await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
+                check("Journey link: the infrastructure gets the service id and the landscape from 2B (only valid ids)", first.length === 1 && first[0].serviceId === sid && JSON.stringify(first[0].landscape) === '["store","share"]', JSON.stringify(first));
+                // the person answers a principle, then a second link (as from 3B) brings answers for the same service, with a date
+                await j.page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); d.infras[0].alignments.posi = { coverage: { level: "progress", note: "mine", star: false } }; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d)); });
+                const base1b = j.page.url().split(/[?#]/)[0];
+                await j.page.goto(new URL(link({ serviceId: sid, name: "Research Drive (other name)", assessedOn: "2026-01-02", frameworks: { posi: { coverage: { status: "compliant", notes: "from the link" }, "stakeholder-governed": { status: "compliant" } }, fair: { "fair-f1": { status: "compliant" } } } }), base1b).href);
+                await j.page.reload(); // a link to the same page with another # is no new page load
+                await j.page.waitForSelector("#view > *"); await j.page.waitForTimeout(600);
+                const after = await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
+                const a0 = after[0] || { alignments: {} };
+                check("Journey link: same service, no copy, even with another name and date", after.length === 1, JSON.stringify(after.map((i) => i.name)));
+                check("Journey link: the person's answer stays, empty ones are filled", a0.alignments.posi.coverage.level === "progress" && a0.alignments.posi.coverage.note === "mine" && a0.alignments.posi["stakeholder-governed"].level === "compliant" && a0.alignments.fair["fair-f1"].level === "compliant", JSON.stringify(a0.alignments));
+                check("no console or page errors (journey links)", j.errors.length === 0, JSON.stringify(j.errors));
+                await j.ctx.close();
+            }
             const bad = await open("index.html?report=data/examples/missing.json", 1280, 900, { ready: "#view > *" });
             await bad.page.waitForSelector(".toast", { timeout: 3000 }).catch(() => {});
             check("Link ?report=: a missing file gives a message, not an error", /Could not load the report/.test(await bad.page.locator("body").innerText()) && bad.errors.filter((e) => !/Failed to load resource.*404/.test(e)).length === 0, JSON.stringify(bad.errors));
