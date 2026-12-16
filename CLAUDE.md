@@ -13,6 +13,8 @@ Slips such as a wrong short link in a QR code cost the maintainer's trust, so:
 
 ## Layout since 2026-11-27 (read this first)
 
+- **One app since 2026-12-16 (read this first of all):** `index.html` is SPII's one app for infrastructure providers; see the "One app" bullet in `README.md`. In the script: `view = { name: "overview"|"add"|"infra", id, step: "describe"|"principles"|"interop" }`; `kind()` says which frameworks are in use (the step's; in the Overview the jacket's), `af()` where the choice is kept, `useKind()` sets `FW` before every render; `catalogue()` lists the frameworks of that kind, `fwById()` finds any. The catalogue is one element (`#catalogue-app`) moved by `placeCatalogue()` between `#cat-park`, the Overview and the Describe step; `loadCatalogue()` loads its style (nested under `#catalogue-app`), `spii-wheel.js` and `app/catalogue.js` once. There is no journey bar here (the step bar is it); `journeyStart()`/`journeyMark()` keep the journey of 2B's jacket in step. Tests serve `eosc-services-catalog` and `spii-3b-toolbox-shared-tools` from sibling clones ("One app: …" in `test-app-ui.mjs`).
+
 - `index.html` is the **new interface** (formerly the proof of concept in `poc/`). It is documented in
   `docs/interface.md`, not in this file. It loads `oat.min.css`, `data/frameworks/*.json` and
   `data/examples/*.json` relative to the root, and stores its data in `localStorage` key `spii-alignment-poc.v1`

@@ -1,7 +1,8 @@
 name: Tests
 
 # node test-app.mjs --ui: the logic of the tool (Node) and its browser tests (Chromium), the hostile report and
-# embed links among them. The tests serve the SPII top bar and the 2A taxonomy from clones next to this repository.
+# embed links among them. The tests serve the SPII top bar, the 2A taxonomy, the service catalogue and 3B's guidelines
+# from clones next to this repository.
 on:
   push:
     branches: [main]
@@ -26,6 +27,15 @@ jobs:
         with:
           repository: surf-ori/spii-2a-landscape-researcher-journey
           path: spii-2a-landscape-researcher-journey
+      # the one app: the service catalogue as Overview and Describe, 3B's interoperability guidelines and checks
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/eosc-services-catalog
+          path: eosc-services-catalog
+      - uses: actions/checkout@v4
+        with:
+          repository: surf-ori/spii-3b-toolbox-shared-tools
+          path: spii-3b-toolbox-shared-tools
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
