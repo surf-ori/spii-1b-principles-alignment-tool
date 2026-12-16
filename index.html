@@ -100,6 +100,12 @@
   .i-step[aria-current="step"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
   .i-step[aria-current="step"] .n { background: var(--c); color: #fff; }
   .i-stepbar .acts { margin-left: auto; display: flex; gap: .4rem; }
+  .i-steps li { display: inline-flex; align-items: center; }
+  .i-step-x { border: 0; background: none; color: var(--muted-foreground, #4d5850); cursor: pointer; font-size: 1rem; padding: 0 .3rem; margin-left: -.15rem; }
+  .i-step-add { border-style: dashed; padding-left: .8rem; font-weight: 600; }
+  .i-next { display: flex; justify-content: flex-end; margin: 1.5rem 0 .5rem; }
+  .fw-static { display: flex; align-items: center; min-height: 2.4rem; padding: .3rem .7rem; border: 1px solid var(--border, #d9d4c3); border-radius: .5rem; background: var(--muted, #eeebdf); font-weight: 600; }
+  .tips.todo p { margin: .2rem 0 0; }
   .routes { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
   .route { display: flex; flex-direction: column; background: var(--card, #fff); border: 1px solid var(--border, #d9d4c3); border-radius: .8rem; padding: 1.1rem; border-top: 6px solid var(--c); }
   .route[data-deliverable="2b"] { --c: var(--spii-2b, #E8702A); } .route[data-deliverable="1b"] { --c: var(--spii-1b, #52247D); } .route[data-deliverable="3b"] { --c: var(--spii-3b, #145F8C); }
@@ -455,9 +461,12 @@
   const TOOL3B = "https://surf-ori.github.io/spii-3b-toolbox-shared-tools/", DS = "https://surf-ori.github.io/spii-design-system/";
   const HOME = IS3B ? "interop" : "principles"; // the step this jacket opens an infrastructure on
   const STEPS = [["describe", "Describe", "2b", "describe"], ["principles", "Principles", "1b", "principles"], ["interop", "Interoperability", "3b", "interoperability"]];
-  const isStep = (x) => STEPS.some((s) => s[0] === x);
+  // an infrastructure can have more assessments than the two of the steps: "+ Add assessment" adds a step "fw:<framework id>"
+  const FW_ID = /^[A-Za-z0-9][A-Za-z0-9._:+-]{0,80}$/;
+  const isStep = (x) => STEPS.some((s) => s[0] === x) || /^fw:/.test(String(x || "")) && FW_ID.test(String(x).slice(3));
+  function stepFw() { return view.name === "infra" && /^fw:/.test(view.step || "") ? fwById(view.step.slice(3)) : null; }
   // which frameworks are in use: those of the step (the Overview: the jacket's own)
-  function kind() { return (view.name === "infra" ? view.step === "interop" : IS3B) ? "interop" : "principles"; }
+  function kind() { const f = stepFw(); return (f ? isInterop(f.id) : view.name === "infra" ? view.step === "interop" : IS3B) ? "interop" : "principles"; }
   function af() { return kind() === "interop" ? "activeFw3b" : "activeFw"; } // the framework in use, kept per kind
   function defaultFw() { return kind() === "interop" ? "spii-interop" : "posi"; }
   // Links with ?framework=<url> and ?report=<url> load into this interface (see loadFromUrl below).
@@ -693,7 +702,11 @@
   // a step is done: described (in the catalogue, in this browser or published), principles or interoperability answered
   function stepDone(inf, st) {
     if (st === "describe") return !!inf.serviceId;
-    return Object.keys(inf.alignments || {}).some((fid) => isInterop(fid) === (st === "interop") && Object.values(inf.alignments[fid] || {}).some((a) => a && a.level));
+    const fid = st === "interop" ? db.activeFw3b : st === "principles" ? db.activeFw : String(st).slice(3);
+    return Object.values((inf.alignments || {})[fid] || {}).some((a) => a && a.level);
+  }
+  function stepsOf(inf) { // [id, label, deliverable] in the order of the bar
+    return STEPS.map((x) => x.slice(0, 3)).concat((inf.assessments || []).filter((id) => fwById(id)).map((id) => ["fw:" + id, fwShort(fwById(id)), isInterop(id) ? "3b" : "1b"]));
   }
   function journeyStart(inf) { // the journey of 2B's jacket follows the infrastructure opened here
     if (!JOURNEY || !inf || !inf.serviceId) return;
@@ -724,7 +737,7 @@
   function catalogue() {
     const own = Object.values(db.frameworks || {});
     const list = BUILTIN.map((b) => own.find((f) => f.id === b.id) || b).concat(own.filter((f) => !BUILTIN.some((b) => b.id === f.id)));
-    return list.filter((f) => (kind() === "interop") === isInterop(f.id));
+    return fwAdd ? list : list.filter((f) => (kind() === "interop") === isInterop(f.id));
   }
   function allFrameworks() {
     const own = Object.values(db.frameworks || {});
@@ -732,6 +745,7 @@
   }
   function useKind() { // the framework of the step in use
     if (!BUILTIN.length) return;
+    const own = stepFw(); if (own) { FW = own; return; } // an added assessment: its own framework
     const k = af(), f = fwById(db[k]);
     FW = f && isInterop(f.id) === (kind() === "interop") ? f : fwById(defaultFw()) || catalogue()[0] || BUILTIN[0];
     db[k] = FW.id;
@@ -803,12 +817,16 @@
     const n = same.indexOf(inf);
     return n > 0 ? base + "-" + (n + 1) : base;
   }
-  function stepFromHash(h) { const w = String(h || "").split("/")[1]; const s = STEPS.find((x) => x[3] === w || x[0] === w); return s ? s[0] : HOME; }
+  function stepFromHash(h) {
+    let w = String(h || "").split("/")[1] || ""; try { w = decodeURIComponent(w); } catch (e) { w = ""; }
+    if (/^assessment-/.test(w) && isStep("fw:" + w.slice(11))) return "fw:" + w.slice(11);
+    const s = STEPS.find((x) => x[3] === w || x[0] === w); return s ? s[0] : HOME;
+  }
   function infraFromHash(h) {
     try { h = decodeURIComponent(h || "").toLowerCase().split("/")[0]; } catch (e) { return null; }
     return db.infras.find((x) => hashFor(x) === h) || db.infras.find((x) => x.id === h) || null;   // older links used the internal id
   }
-  const stepWord = (st) => (STEPS.find((s) => s[0] === st) || STEPS[1])[3];
+  const stepWord = (st) => /^fw:/.test(st || "") ? "assessment-" + st.slice(3) : (STEPS.find((s) => s[0] === st) || STEPS[1])[3];
   function setHash() {
     const inf = view.name === "infra" && db.infras.find((x) => x.id === view.id);
     const want = "#" + (inf ? hashFor(inf) + "/" + stepWord(view.step) : view.name === "add" ? "add" : "overview");
@@ -1203,20 +1221,117 @@
   function stepBar(inf) {
     const bar = $("#i-stepbar"); if (!bar) return;
     bar.innerHTML = `<span class="who">${esc(inf.name || "Unnamed infrastructure")}</span>
-      <ol class="i-steps" aria-label="The three steps for this infrastructure">${STEPS.map(([st, label, d], i) => `<li><button type="button" class="i-step${stepDone(inf, st) ? " done" : ""}" data-step="${st}" data-deliverable="${d}"${view.step === st ? ' aria-current="step"' : ""} title="${stepDone(inf, st) ? "Done" : "Not done yet"}"><span class="n">${stepDone(inf, st) ? "✓" : i + 1}</span>${label}</button></li>`).join("")}</ol>
-      <span class="acts">${window.SPIIExport && inf.serviceId ? '<button type="button" class="btn" id="i-summary-export" title="The joint summary of the three steps: Word, PDF, Markdown or JSON">Export the summary</button>' : ""}</span>`;
+      <ol class="i-steps" aria-label="The steps for this infrastructure">${stepsOf(inf).map(([st, label, d], i) => `<li><button type="button" class="i-step${stepDone(inf, st) ? " done" : ""}" data-step="${esc(st)}" data-deliverable="${d}"${view.step === st ? ' aria-current="step"' : ""} title="${stepDone(inf, st) ? "Done" : "Not done yet"}"><span class="n">${stepDone(inf, st) ? "✓" : i + 1}</span>${esc(label)}</button>${/^fw:/.test(st) ? `<button type="button" class="i-step-x" data-drop="${esc(st.slice(3))}" title="Remove this assessment (its answers stay in this browser)" aria-label="Remove the assessment ${esc(label)}">×</button>` : ""}</li>`).join("")}
+        <li><button type="button" class="i-step i-step-add" id="i-add-assessment" title="Add an assessment with another framework (FAIR, GORC, CARE, …)">+ Add assessment</button></li></ol>
+      <span class="acts">${window.SPIIExport && inf.serviceId ? '<button type="button" class="btn" id="i-summary-export" title="The joint summary of the steps: Word, PDF, Markdown or JSON">Export the summary</button>' : ""}</span>`;
     bar.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => go("infra", inf.id, b.dataset.step)));
+    bar.querySelectorAll("[data-drop]").forEach((b) => (b.onclick = () => {
+      const f = fwById(b.dataset.drop);
+      if (!confirm("Remove the assessment “" + (f ? fwShort(f) : b.dataset.drop) + "” from this infrastructure? Its answers stay in this browser.")) return;
+      inf.assessments = (inf.assessments || []).filter((x) => x !== b.dataset.drop); save();
+      go("infra", inf.id, view.step === "fw:" + b.dataset.drop ? "principles" : view.step);
+    }));
+    $("#i-add-assessment").onclick = () => addAssessmentDialog(inf);
     const ex = $("#i-summary-export");
     if (ex) ex.onclick = () => SPIIExport.exportMenu(ex, { id: inf.serviceId, name: inf.name, description: inf.description, webpage: inf.url, address: checkAddressOf(inf), landscape: Array.isArray(inf.landscape) ? inf.landscape : [] }, null, toast);
+  }
+  // the button at the bottom of each step: on to the next one
+  function nextStepHtml(inf) {
+    const all = stepsOf(inf), at = all.findIndex((x) => x[0] === view.step), next = all[at + 1];
+    const label = view.step === "describe" ? "Save and go to the next step" : "Next step";
+    return `<div class="i-next">${next ? `<button type="button" class="btn primary" id="i-next" data-to="${esc(next[0])}">${label}: ${esc(next[1])} ›</button>` : `<button type="button" class="btn primary" id="i-next" data-to="">Back to the Overview ›</button>`}</div>`;
+  }
+  function bindNext(inf) {
+    const b = $("#i-next"); if (!b) return;
+    b.onclick = () => {
+      const to = b.dataset.to;
+      if (view.step === "describe") { // the description is saved first (the catalogue's Save), when it has a name
+        const name = $("#a-name"), sv = $("#a-save");
+        if (name && sv && name.value.trim()) sv.click();
+        else if (name && !name.value.trim() && !inf.serviceId) { name.reportValidity(); return; }
+      }
+      if (to) go("infra", inf.id, to); else go("overview");
+    };
+  }
+  // "+ Add assessment": the frameworks dialog, all frameworks; the one chosen becomes a step of this infrastructure
+  let fwAdd = null;
+  function addAssessmentDialog(inf) {
+    fwAdd = inf.id;
+    $("#fw-title").textContent = "Add an assessment";
+    $("#fw-save").textContent = "Add this assessment";
+    const have = new Set([db.activeFw, db.activeFw3b].concat(inf.assessments || []));
+    const first = allFrameworks().find((f) => !have.has(f.id)) || FW;
+    loadDraft(first.id);
+    $("#dlg-framework").showModal();
+  }
+  $("#dlg-framework").addEventListener("close", () => {
+    if (!fwAdd) return;
+    fwAdd = null; $("#fw-title").textContent = "Alignment Frameworks"; $("#fw-save").textContent = "Save and use";
+  });
+  function addAssessment(inf, fid) {
+    if (fid === db.activeFw) return go("infra", inf.id, "principles");
+    if (fid === db.activeFw3b) return go("infra", inf.id, "interop");
+    inf.assessments = (inf.assessments || []).filter((x) => x !== fid).concat([fid]); save();
+    go("infra", inf.id, "fw:" + fid);
+  }
+
+  // ---------- Describe and the assessments: one description ----------
+  // Landing page, description and landscape are those of the service in the Describe step: shown in each assessment
+  // step, and what is changed there is written back to the service (this browser's own copy, as the catalogue keeps it).
+  const MINE = "eosc-catalogue.mine.v1";
+  let PUBLISHED = null;
+  function published() { return PUBLISHED || (PUBLISHED = fetch(CAT + "catalogue.json").then((r) => (r.ok ? r.json() : [])).then((l) => (Array.isArray(l) ? l : [])).catch(() => [])); }
+  function mineList() { try { const l = JSON.parse(localStorage.getItem(MINE)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  async function serviceOf(inf) {
+    if (!inf.serviceId) return null;
+    const own = mineList().find((b) => b && b.id === inf.serviceId); if (own) return own;
+    if (CATAPI) { const b = CATAPI.bundle(inf.serviceId); if (b) return b; }
+    return (await published()).find((b) => b && b.id === inf.serviceId) || null;
+  }
+  const webpageOf = (b) => (/^https?:\/\/[^\s"'<>]+$/i.test((b.service || {}).webpage || "") ? b.service.webpage : "");
+  function syncFromService(inf) {
+    serviceOf(inf).then((b) => {
+      if (!b || !b.service) return;
+      const land = landscapeIds(b.catalogue && b.catalogue.landscape), url = webpageOf(b), desc = String(b.service.description || "").slice(0, 4000);
+      let changed = false;
+      if (url && inf.url !== url) { inf.url = url; changed = true; }
+      if (desc && inf.description !== desc) { inf.description = desc; changed = true; }
+      if (land.length && JSON.stringify(land) !== JSON.stringify(inf.landscape || [])) { inf.landscape = land; changed = true; }
+      if (!changed) return;
+      save();
+      if (view.name === "infra" && view.id === inf.id && view.step !== "describe") render();
+    });
+  }
+  let toServiceTimer = null;
+  function toService(inf) {
+    if (!inf.serviceId) return;
+    clearTimeout(toServiceTimer);
+    toServiceTimer = setTimeout(async () => {
+      const b0 = await serviceOf(inf); if (!b0 || !b0.service) return;
+      const b = JSON.parse(JSON.stringify(b0)); delete b._local;
+      b.catalogue = b.catalogue && typeof b.catalogue === "object" ? b.catalogue : {};
+      b.service.webpage = inf.url || "";
+      b.service.description = inf.description || "";
+      if (useTaxonomy() && TAX) b.catalogue.landscape = landscapeOf(inf);
+      if (JSON.stringify(b) === JSON.stringify(Object.assign({}, b0, { _local: undefined }), (k, v) => (k === "_local" ? undefined : v))) return;
+      try { localStorage.setItem(MINE, JSON.stringify(mineList().filter((x) => x && x.id !== b.id).concat([b]))); } catch (e) { return; }
+      try { // a draft of this service in the catalogue's form gets the same values
+        const d = JSON.parse(localStorage.getItem("eosc-catalogue.add.v1"));
+        if (d && d.id === b.id && d.service) { d.service.webpage = b.service.webpage; d.service.description = b.service.description; d.catalogue = Object.assign({}, d.catalogue, { landscape: b.catalogue.landscape }); localStorage.setItem("eosc-catalogue.add.v1", JSON.stringify(d)); }
+      } catch (e) {}
+      if (catFor === inf.id) catFor = null; // the form takes it again when Describe opens
+      if (CATAPI && CATAPI.reload) CATAPI.reload();
+    }, 400);
   }
   function renderDescribe(main, inf) {
     main.innerHTML = `
       <button class="back" id="i-back">‹ Overview</button>
       <div class="i-stepbar" id="i-stepbar"></div>
       <p class="muted small">The description is the infrastructure's record in the SURF EOSC Node service catalogue: saved in this browser, and proposed to the catalogue (a GitHub issue a curator reviews) when you are ready.</p>
-      <div id="cat-slot"></div>`;
+      <div id="cat-slot"></div>
+      ${nextStepHtml(inf)}`;
     $("#i-back").onclick = () => go("overview");
-    stepBar(inf);
+    stepBar(inf); bindNext(inf);
     placeCatalogue($("#cat-slot"));
     loadCatalogue().then((api) => {
       if (view.name !== "infra" || view.id !== inf.id || view.step !== "describe") return;
@@ -1225,12 +1340,12 @@
       let draft = null; try { draft = JSON.parse(localStorage.getItem("eosc-catalogue.add.v1")); } catch (e) {}
       const same = draft && draft.service && (inf.serviceId ? draft.id === inf.serviceId : !draft.id && (draft.service.name || "") === (inf.name || ""));
       if (same) { api.show("add"); return; } // what was typed before, kept by the catalogue
-      api.form(inf.serviceId && api.bundle(inf.serviceId) || { service: { name: inf.name || "", description: inf.description || "", webpage: inf.url || "", languageAvailabilities: ["EN"] } });
+      api.form(inf.serviceId && api.bundle(inf.serviceId) || { service: { name: inf.name || "", description: inf.description || "", webpage: inf.url || "", languageAvailabilities: ["EN"] }, catalogue: useTaxonomy() && TAX ? { landscape: landscapeOf(inf) } : {} });
     });
   }
   function renderInfra(main, inf) {
     if (view.step === "describe") return renderDescribe(main, inf);
-    const INTEROP = view.step === "interop";
+    const INTEROP = view.step === "interop" || !!(stepFw() && isInterop(stepFw().id));
     main.innerHTML = `
       <button class="back" id="i-back">‹ Overview</button>
       <div class="i-stepbar" id="i-stepbar"></div>
@@ -1240,9 +1355,9 @@
         <div class="row small" id="i-status" style="margin-top:.5rem"></div>
         <div class="fields">
           <div><label for="i-url">Landing page</label><input id="i-url" type="url" placeholder="https://…" value="${esc(inf.url)}"></div>
-          <div><label for="i-date">Date</label><input id="i-date" type="date" value="${esc(inf.date)}"></div>
-          <div><label for="i-who">Assessed by</label><input id="i-who" placeholder="Names…" value="${esc(inf.assessors)}"></div>
-          <div><label>Framework</label><button type="button" class="btn" id="i-fw" style="width:100%;justify-content:space-between" title="${esc(FW.title)}: choose or edit the framework">${esc(fwShort(FW))} <span class="muted">▾</span></button></div>
+          <div><label for="i-date">Assessment date</label><input id="i-date" type="date" value="${esc(inf.date)}"></div>
+          <div><label for="i-who">Filled in by</label><input id="i-who" placeholder="Your name" value="${esc(inf.assessors)}"></div>
+          <div><span class="field-label">Assessment framework</span><div class="fw-static" id="i-fw" title="${esc(FW.title)}">${esc(fwShort(FW))}</div></div>
         </div>
         <textarea class="desc-input" id="i-desc" rows="1" placeholder="Short description: what the infrastructure does and for whom">${esc(inf.description)}</textarea>
         <div class="land-head"><img class="hex-ic" src="https://surf-ori.github.io/spii-design-system/assets/hex/2b.svg" alt="" width="20" height="27"><div><b>Map it on the research landscape</b> ${iBtn("landscape")} <span class="muted small">Which research activities does it support?${LAND().tax ? ` Hover a button for its description; from the <a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">MaLDReTH taxonomy of 2A</a>.` : ""}</span></div></div>
@@ -1253,12 +1368,12 @@
       <div class="card"><div class="chart-head"><div><h3>${INTEROP ? "Per guideline" : "Alignment per principle"} ${iBtn("radar")}</h3><div class="muted small">The further out, the more aligned. Unanswered and not-applicable principles stay at the centre.</div></div></div><div class="radar-wrap"><div id="i-radar"></div><div id="i-suggest"></div></div></div>
       <p class="hint">${iBtn("principles")} Tip: click a principle to unfold what each level looks like, with ideas to improve and examples. Choose a level with the buttons, or with the keys 1, 2, 3 and 0 (not applicable) when a principle has focus.</p>
       <div id="i-principles"></div>
-      <div class="card payoff" id="i-payoff" hidden></div>`;
+      <div class="card payoff" id="i-payoff" hidden></div>
+      ${nextStepHtml(inf)}`;
     $("#i-back").onclick = () => go("overview");
-    stepBar(inf);
-    $("#i-fw").onclick = openFramework;
+    stepBar(inf); bindNext(inf);
     if (INTEROP) $("#i-check-run").onclick = () => runCheck(inf, $("#i-check-addr").value.trim());
-    const bind = (id, key) => $(id).addEventListener("input", (e) => { inf[key] = e.target.value; save(); if (key === "name") { renderTabs(); const w = $("#i-stepbar .who"); if (w) w.textContent = inf.name || "Unnamed infrastructure"; } });
+    const bind = (id, key) => $(id).addEventListener("input", (e) => { inf[key] = e.target.value; save(); if (key === "url" || key === "description") toService(inf); if (key === "name") { renderTabs(); const w = $("#i-stepbar .who"); if (w) w.textContent = inf.name || "Unnamed infrastructure"; } });
     bind("#i-name", "name"); $("#i-name").addEventListener("input", setHash); bind("#i-url", "url"); bind("#i-date", "date"); bind("#i-who", "assessors"); bind("#i-desc", "description");
     $("#i-delete").onclick = () => {
       if (!confirm("Remove “" + (inf.name || "Unnamed infrastructure") + "” and its answers?")) return;
@@ -1268,7 +1383,7 @@
       const a = c.dataset.act, L = LAND(), cur = L.get(inf);
       const on = !cur.includes(a);
       L.set(inf, on ? cur.concat([a]) : cur.filter((x) => x !== a));
-      c.setAttribute("aria-pressed", String(on)); save();
+      c.setAttribute("aria-pressed", String(on)); save(); toService(inf);
     }));
     renderPrinciples(inf);
     updateResults(inf);
@@ -1329,7 +1444,7 @@
     }
     return `<h3 style="margin:0 0 .4rem">Improve next ${iBtn("improve")}</h3><p class="muted small" style="margin-top:0">Starred principles first, then those at the lowest level. Suggestions, not advice.</p><div class="suggest">${pick.map(({ p, a }) => {
       const g = p.guidance || null;
-      const tip = g && g.improve && g.improve[0] ? esc(g.improve[0]) : "Open the principle to read what the next level looks like.";
+      const tip = g && g.improve && g.improve[0] ? esc(g.improve[0]) : p.improvementAction ? esc(p.improvementAction) : "Open the principle to read what the next level looks like.";
       return `<div class="card"><div class="row" style="gap:.4rem"><span class="p-code" style="padding:.1rem .4rem">${code(p)}</span><a href="#p-${p.id}" data-goto="${p.id}" style="font-weight:700;color:inherit">${a.star ? "★ " : ""}${esc(p.title)}</a></div><div class="small" style="margin:.35rem 0;color:${levelColour(a.level)}">Now: ${esc(levelLabel(a.level))}</div><div class="small muted">${tip}</div></div>`;
     }).join("")}</div>`;
   }
@@ -1372,6 +1487,7 @@
         ${isOpen ? `<div class="p-more">
           <p class="text">${linked(p.text)}</p>
           <div class="rubric">${levels().map((l) => `<div class="${a.level === l.id ? "on" : ""}" style="--c:${levelColour(l.id)}"><b class="lvl-h">${levelIconSvg(l, 15)} ${esc(l.label)}</b><span>${rubricText(l.id) ? esc(rubricText(l.id)) : '<span class="muted">Description to follow.</span>'}</span></div>`).join("")}</div>
+          ${!(g && (g.improve || []).length) && p.improvementAction ? `<div class="tips todo"><h4>What to do</h4><p>${linked(p.improvementAction)}</p></div>` : ""}
           ${g && ((g.improve || []).length || (g.examples || []).length) ? `<div class="tips">${(g.improve || []).length ? `<h4>Ideas to improve</h4><ul>${g.improve.map((t) => `<li>${linked(t)}</li>`).join("")}</ul>` : ""}${(g.examples || []).length ? `<h4>Examples of organisations doing it well</h4><ul>${g.examples.map((t) => `<li>${linked(t)}</li>`).join("")}</ul>` : ""}</div>` : ""}
           <textarea class="note" placeholder="Your reasoning or evidence (optional)">${esc(a.note || "")}</textarea>
         </div>` : ""}`;
@@ -1642,6 +1758,8 @@
     const builtin = BUILTIN.find((b) => b.id === f.id);
     if (builtin && JSON.stringify(builtin) === JSON.stringify(Object.assign({}, f, Array.isArray(builtin.levels) ? {} : { levels: undefined }))) delete db.frameworks[f.id];
     else db.frameworks[f.id] = f;
+    const adding = fwAdd && db.infras.find((i) => i.id === fwAdd);
+    if (adding) { save(); $("#dlg-framework").close(); addAssessment(adding, f.id); toast("Added: " + fwShort(f) + "."); return; }
     db[isInterop(f.id) ? "activeFw3b" : "activeFw"] = f.id; FW = fwById(f.id) || f; save();
     $("#dlg-framework").close(); render(); toast("Now using " + f.title + ".");
   };
@@ -1817,6 +1935,7 @@
     i.alignments = i.alignments && typeof i.alignments === "object" ? i.alignments : {};
     if (typeof i.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(i.id)) i.id = uid(); // the id goes into links and attributes; an embed link carries its own
     if (i.serviceId !== undefined && !serviceIdOf(i)) delete i.serviceId;
+    if (i.assessments !== undefined) i.assessments = Array.isArray(i.assessments) ? i.assessments.filter((x) => typeof x === "string" && FW_ID.test(x)).slice(0, 20) : [];
     return i;
   }
   async function loadExamples() {
@@ -1831,8 +1950,10 @@
     const main = $("#view");
     const inf = view.name === "infra" && db.infras.find((x) => x.id === view.id);
     if (!inf && view.name === "infra") view = { name: "overview", id: null, step: HOME };
+    if (inf && /^fw:/.test(view.step) && !((inf.assessments || []).includes(view.step.slice(3)) && fwById(view.step.slice(3)))) view.step = HOME;
     useKind();
     renderTabs();
+    if (inf && view.step !== "describe") syncFromService(inf);
     if (inf) { journeyStart(inf); if (view.step === "describe") { $("#toc-toggle").hidden = true; setToc(false); } renderInfra(main, inf); }
     else if (view.name === "add") { $("#toc-toggle").hidden = true; setToc(false); renderAdd(main); }
     else { $("#toc-toggle").hidden = true; setToc(false); view = { name: "overview", id: null, step: HOME }; renderOverview(main); }
@@ -1873,7 +1994,7 @@
   const TOUR = [
     { view: "overview", sel: () => $("#o-add"), title: "Start here", text: "On the overview you add an infrastructure with + Add infrastructure, and then align it with the principles. For this tour we open one that is already filled in: the OpenAIRE example. Nine steps, ending back in the overview." },
     { view: "infra", also: () => $('.tab[aria-current="page"]'), sel: () => $("#i-name") && $("#i-name").closest(".card"), title: "Describe the infrastructure and map it", text: "We are now in the report of one infrastructure: see its tab in the bar. Here it is already filled in. Give its name, landing page and a short description, and choose the research activities it supports. That places it on the research landscape, so researchers can find it." },
-    { view: "infra", sel: () => $("#i-fw") && $("#i-fw").closest("div"), title: "Choose the framework", text: "POSI v2.0 plus the complementary principles is the default. Here, or with the layers button in the bar, you choose another framework from the catalogue, or customise one: its scale (icons, colours, titles, descriptions) and its principles." },
+    { view: "infra", sel: () => $("#i-fw") && $("#i-fw").closest("div"), title: "The assessment framework", text: "Each step has its framework: here POSI v2.0 plus the complementary principles. With + Add assessment in the step bar you add an assessment with another framework (FAIR, GORC, CARE, …); with the layers button in the bar you customise one: its scale (icons, colours, titles, descriptions) and its principles." },
     { view: "infra", top: true, sel: () => $("#sec-0"), after: true, title: "The alignment itself", text: "The principles come in sections (for POSI: Governance, Sustainability, Insurance, plus complementary principles); here the first, Governance. For each principle, choose low alignment, making progress, high alignment, or not applicable; the keys 1, 2, 3 and 0 work too." },
     { view: "infra", top: true, sel: () => tourRow(), before: () => { const r = tourRow(); if (r && !r.querySelector(".p-more")) { r.querySelector(".p-title").click(); tourOpened = r.id.replace(/^p-/, ""); } }, title: "Unfold for rich guidance", text: "Click a principle to read what it means, what each level looks like (drawn by the SPII working group from earlier POSI self-assessments), ideas to improve, and examples of infrastructures doing it well. Use the star to highlight a principle in your report." },
     { view: "infra", sel: () => $("#i-summary"), title: "The result: the alignment summary", text: "What you chose adds up here: the overall alignment, and per section the average of its principles. Low alignment counts as 0%, making progress as 50%, high alignment as 100%." },
