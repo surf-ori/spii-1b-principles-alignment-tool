@@ -106,6 +106,13 @@
   .i-next { display: flex; justify-content: flex-end; margin: 1.5rem 0 .5rem; }
   .fw-static { display: flex; align-items: center; min-height: 2.4rem; padding: .3rem .7rem; border: 1px solid var(--border, #d9d4c3); border-radius: .5rem; background: var(--muted, #eeebdf); font-weight: 600; }
   .tips.todo p { margin: .2rem 0 0; }
+  .achieve { position: fixed; left: 50%; top: calc(var(--topbar-h) + var(--toolbar-h) + 5rem); transform: translateX(-50%); z-index: 200; display: flex; gap: .8rem; align-items: center; padding: .8rem 1.2rem .8rem .9rem; border-radius: .9rem; background: var(--card, #fff); border: 1px solid var(--border, #d9d4c3); box-shadow: 0 12px 32px rgba(0,0,0,.18); animation: achieve-in .45s cubic-bezier(.2,1.4,.4,1); transition: opacity .5s, transform .5s; }
+  .achieve div { display: flex; flex-direction: column; } .achieve b { font-size: 1.05rem; }
+  .achieve.out { opacity: 0; transform: translateX(-50%) translateY(-1rem); }
+  @keyframes achieve-in { from { opacity: 0; transform: translateX(-50%) scale(.6); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .achieve { animation: none; transition: none; } }
+  canvas.confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; pointer-events: none; overflow: visible; }
+  #dlg-finish { max-width: 36rem; } .fin-steps { list-style: none; padding: 0; margin: .5rem 0; } .fin-steps li { padding: .2rem 0; color: var(--muted-foreground, #4d5850); } .fin-steps li.ok { color: var(--foreground); font-weight: 600; }
   .routes { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
   .route { display: flex; flex-direction: column; background: var(--card, #fff); border: 1px solid var(--border, #d9d4c3); border-radius: .8rem; padding: 1.1rem; border-top: 6px solid var(--c); }
   .route[data-deliverable="2b"] { --c: var(--spii-2b, #E8702A); } .route[data-deliverable="1b"] { --c: var(--spii-1b, #52247D); } .route[data-deliverable="3b"] { --c: var(--spii-3b, #145F8C); }
@@ -705,6 +712,32 @@
     const fid = st === "interop" ? db.activeFw3b : st === "principles" ? db.activeFw : String(st).slice(3);
     return Object.values((inf.alignments || {})[fid] || {}).some((a) => a && a.level);
   }
+  const ACHIEVE = { describe: "Described in the catalogue", principles: "Principles aligned", interop: "Interoperability assessed" };
+  function stepFwOf(st) { return st === "principles" ? fwById(db.activeFw) : st === "interop" ? fwById(db.activeFw3b) : /^fw:/.test(st) ? fwById(st.slice(3)) : null; }
+  function assessmentStatus(inf) { // each assessment of this infrastructure: its result, and whether it is complete
+    return stepsOf(inf).filter(([st]) => st !== "describe").map(([st, title, d]) => {
+      const f = stepFwOf(st); if (!f) return null;
+      const keepFW = FW; FW = f;
+      try { const sc = score(inf); return { step: st, title: st === "principles" ? "Principles alignment, " + fwShort(f) : st === "interop" ? "Interoperability, " + fwShort(f) : fwShort(f), deliverable: d, pct: sc.pct, answered: sc.answered, total: sc.total, complete: sc.total > 0 && sc.answered === sc.total }; }
+      finally { FW = keepFW; }
+    }).filter(Boolean);
+  }
+  function completeSteps(inf) { return (inf.serviceId ? ["describe"] : []).concat(assessmentStatus(inf).filter((a) => a.complete).map((a) => a.step)); }
+  function celebrate(inf) { // new achievements: kept with the infrastructure, shown one after the other
+    if (EMBED || !inf) return;
+    inf.achieved = inf.achieved && typeof inf.achieved === "object" ? inf.achieved : {};
+    const fresh = completeSteps(inf).filter((st) => !inf.achieved[st]);
+    if (!fresh.length) return;
+    fresh.forEach((st) => (inf.achieved[st] = today())); save();
+    fresh.forEach((st, i) => setTimeout(() => showAchievement(inf, st), i * 1800));
+    if (CATAPI && CATAPI.reload) CATAPI.reload();
+  }
+  function showAchievement(inf, st) {
+    const f = stepFwOf(st), d = st === "describe" ? "2b" : (stepsOf(inf).find((x) => x[0] === st) || [])[2] || "1b";
+    const el = document.createElement("div"); el.className = "achieve"; el.setAttribute("role", "status");
+    el.innerHTML = `<img src="${DS}assets/hex/${d}.svg" alt="" width="44" height="60"><div><span class="kicker">Achievement</span><b>${esc(ACHIEVE[st] || (f ? fwShort(f) + " assessed" : "Assessment complete"))}</b><span class="muted small">${esc(inf.name || "Unnamed infrastructure")}</span></div>`;
+    document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 3000); setTimeout(() => el.remove(), 3600);
+  }
   function stepsOf(inf) { // [id, label, deliverable] in the order of the bar
     return STEPS.map((x) => x.slice(0, 3)).concat((inf.assessments || []).filter((id) => fwById(id)).map((id) => ["fw:" + id, fwShort(fwById(id)), isInterop(id) ? "3b" : "1b"]));
   }
@@ -860,8 +893,44 @@
       <div class="chart-head"><div><h3>Automatic checks</h3><div class="muted small">From the address of the tool, your browser checks what machines can see (the API catalogue, the description, the data contracts, the agents' entrance and more) and fills in those answers. Your own answers stay. What a browser may not read (a site without CORS) stays for you, or for the <a href="checks/">weekly check</a>.</div></div></div>
       <div class="row check-row"><input id="i-check-addr" type="url" class="grow" placeholder="https://your-tool.example.org/ (the address of the tool)" aria-label="Address of the tool" value="${esc(checkAddressOf(inf))}">
         <button type="button" class="btn primary" id="i-check-run">Run the automatic checks</button></div>
-      <p class="muted small" id="i-check-status">${c ? esc("Last checked " + c.on + " at " + c.address + ": " + c.filled + " answers filled in, " + c.kept + " of your own kept, " + c.open + " not checked.") : "Not checked yet."}</p>
+      <p class="muted small" id="i-check-status">${c ? esc((c.weekly ? "From SPII 3B's weekly check of " + c.on + (c.address ? " at " + c.address : "") : "Last checked " + c.on + " at " + c.address) + ": " + c.filled + " answers filled in, " + c.kept + " of your own kept, " + c.open + " not checked.") : "Not checked yet."}</p>
     </section>`;
+  }
+  // the answers a check's report (3B's summarise: guidelinesResults by guideline) gives, where no person answered
+  function fillFromReport(inf, r, when) {
+    const keepFW = FW; FW = fwById(db.activeFw3b) || FW;
+    try {
+      const a = A(inf), on = String(r.checkedOn || "").slice(0, 10);
+      let filled = 0, kept = 0, open = 0;
+      principles().forEach((p) => {
+        const res = ((r && r.guidelinesResults) || {})[p.guideline]; if (!res || typeof res !== "object") return;
+        const lv = FROM_VERDICT[res.verdict];
+        if (!lv) { open++; return; } // not checked: left for a person
+        const x = a[p.id];
+        if (x && x.level && !CHECK_NOTE.test(x.note || "")) { kept++; return; } // a person's answer stays
+        const seen = (Array.isArray(res.checks) ? res.checks : []).map((c) => String((c && c.observed) || "")).filter(Boolean).join("; ").slice(0, 300);
+        a[p.id] = Object.assign({}, x, { level: lv, note: "Checked automatically by SPII 3B. " + when + on + (seen ? ": " + seen : ".") }); // this start marks a check's answer (CHECK_NOTE)
+        filled++;
+      });
+      return { on, filled, kept, open };
+    } finally { FW = keepFW; }
+  }
+  // the first time a catalogue service's Interoperability step opens: the answers of 3B's weekly check, as a start
+  async function weeklyFill(inf) {
+    if (!inf.serviceId || inf.weeklyTaken) return;
+    inf.weeklyTaken = true; save();
+    try {
+      const idx = await (await fetch(TOOL3B + "reports/index.json")).json();
+      const e = ((idx && idx.services) || []).find((x) => x && x.serviceId === inf.serviceId);
+      if (!e || !/^[a-z0-9][a-z0-9-]{0,80}$/.test(e.slug || "")) return;
+      const r = await (await fetch(TOOL3B + "reports/" + e.slug + ".json")).json();
+      const { on, filled, kept, open } = fillFromReport(inf, r, "Weekly check of ");
+      if (!filled) return;
+      inf.lastCheck = { on, address: /^https?:\/\//i.test(r.address || "") ? r.address : "", filled, kept, open, weekly: true };
+      save(); celebrate(inf);
+      if (view.name === "infra" && view.id === inf.id) render();
+      toast(filled + " answers filled in from SPII 3B's weekly check of " + on + ". Answer the rest yourself, or run the checks again.");
+    } catch (e) {}
   }
   async function runCheck(inf, addr) {
     const st = $("#i-check-status"), btn = $("#i-check-run");
@@ -885,20 +954,9 @@
         const kept = (JSON.parse(localStorage.getItem(CHECKS_KEY)) || []).filter((m) => m && m.slug !== key);
         localStorage.setItem(CHECKS_KEY, JSON.stringify([{ slug: key, serviceId: inf.serviceId || "", serviceSlug: slug, description: inf.description || "", report: r }].concat(kept).slice(0, 25)));
       } catch (e) {}
-      const a = A(inf), on = String(r.checkedOn || "").slice(0, 10);
-      let filled = 0, kept = 0, open = 0;
-      principles().forEach((p) => {
-        const res = (r.guidelinesResults || {})[p.guideline]; if (!res) return;
-        const lv = FROM_VERDICT[res.verdict];
-        if (!lv) { open++; return; } // not checked: left for a person
-        const x = a[p.id];
-        if (x && x.level && !CHECK_NOTE.test(x.note || "")) { kept++; return; } // a person's answer stays
-        const seen = (res.checks || []).map((c) => String(c.observed || "")).filter(Boolean).join("; ").slice(0, 300);
-        a[p.id] = Object.assign({}, x, { level: lv, note: "Checked automatically by SPII 3B. On " + on + (seen ? ": " + seen : ".") }); // this start marks a check's answer (CHECK_NOTE)
-        filled++;
-      });
+      const { on, filled, kept, open } = fillFromReport(inf, r, "On ");
       inf.lastCheck = { on, address: addr, filled, kept, open };
-      save(); render();
+      save(); celebrate(inf); render();
       toast(filled + " answers filled in from the checks" + (kept ? ", " + kept + " of your own kept" : "") + (open ? ", " + open + " could not be checked here" : "") + ".");
     } catch (e) { st.textContent = "The check stopped (" + e.message + ")."; }
     finally { const b = $("#i-check-run"); if (b) b.disabled = false; }
@@ -993,6 +1051,7 @@
           open: openService, saved: savedService, add: () => go("add"),
           next: (st) => { if (view.name === "infra" && isStep(st)) go("infra", view.id, st); },
           opened: (id) => db.infras.some((i) => i.serviceId === id),
+          status: (id) => { const inf = db.infras.find((i) => i.serviceId === id); return inf ? { described: true, assessments: assessmentStatus(inf) } : null; },
         },
       };
       // its style, inside #catalogue-app only (CSS nesting), so this app's own stays as it is
@@ -1018,7 +1077,7 @@
       db.infras.push(inf); save();
     }
     if (st === "describe") catFor = inf.id; // the catalogue has put it in its form already
-    go("infra", inf.id, st === "describe" ? "describe" : HOME);
+    go("infra", inf.id, isStep(st) && (!/^fw:/.test(st) || (inf.assessments || []).includes(st.slice(3))) ? st : HOME);
   }
   // saved in the Describe step: the infrastructure is that service now
   function savedService(b) {
@@ -1028,7 +1087,7 @@
     if (b.service.description) inf.description = String(b.service.description).slice(0, 4000);
     if (/^https?:\/\//i.test(b.service.webpage || "")) inf.url = b.service.webpage;
     const land = landscapeIds(b.catalogue && b.catalogue.landscape); if (land.length) inf.landscape = land;
-    save(); journeyStart(inf); renderTabs(); stepBar(inf);
+    save(); journeyStart(inf); renderTabs(); stepBar(inf); celebrate(inf);
   }
 
   function circleIllustration() {
@@ -1223,7 +1282,7 @@
     bar.innerHTML = `<span class="who">${esc(inf.name || "Unnamed infrastructure")}</span>
       <ol class="i-steps" aria-label="The steps for this infrastructure">${stepsOf(inf).map(([st, label, d], i) => `<li><button type="button" class="i-step${stepDone(inf, st) ? " done" : ""}" data-step="${esc(st)}" data-deliverable="${d}"${view.step === st ? ' aria-current="step"' : ""} title="${stepDone(inf, st) ? "Done" : "Not done yet"}"><span class="n">${stepDone(inf, st) ? "✓" : i + 1}</span>${esc(label)}</button>${/^fw:/.test(st) ? `<button type="button" class="i-step-x" data-drop="${esc(st.slice(3))}" title="Remove this assessment (its answers stay in this browser)" aria-label="Remove the assessment ${esc(label)}">×</button>` : ""}</li>`).join("")}
         <li><button type="button" class="i-step i-step-add" id="i-add-assessment" title="Add an assessment with another framework (FAIR, GORC, CARE, …)">+ Add assessment</button></li></ol>
-      <span class="acts">${window.SPIIExport && inf.serviceId ? '<button type="button" class="btn" id="i-summary-export" title="The joint summary of the steps: Word, PDF, Markdown or JSON">Export the summary</button>' : ""}</span>`;
+      `;
     bar.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => go("infra", inf.id, b.dataset.step)));
     bar.querySelectorAll("[data-drop]").forEach((b) => (b.onclick = () => {
       const f = fwById(b.dataset.drop);
@@ -1232,14 +1291,20 @@
       go("infra", inf.id, view.step === "fw:" + b.dataset.drop ? "principles" : view.step);
     }));
     $("#i-add-assessment").onclick = () => addAssessmentDialog(inf);
-    const ex = $("#i-summary-export");
-    if (ex) ex.onclick = () => SPIIExport.exportMenu(ex, { id: inf.serviceId, name: inf.name, description: inf.description, webpage: inf.url, address: checkAddressOf(inf), landscape: Array.isArray(inf.landscape) ? inf.landscape : [] }, null, toast);
   }
+  // The Export button of the bar: in an infrastructure that is a catalogue service, the joint summary of it (its
+  // description and every assessment: Word, PDF, Markdown, JSON); in the Overview the reports of all infrastructures.
+  $("#btn-export").addEventListener("click", (e) => {
+    const inf = view.name === "infra" && db.infras.find((x) => x.id === view.id);
+    if (!inf || !inf.serviceId || !window.SPIIExport) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    SPIIExport.exportMenu($("#btn-export"), summaryService(inf), null, toast);
+  }, true);
   // the button at the bottom of each step: on to the next one
   function nextStepHtml(inf) {
     const all = stepsOf(inf), at = all.findIndex((x) => x[0] === view.step), next = all[at + 1];
     const label = view.step === "describe" ? "Save and go to the next step" : "Next step";
-    return `<div class="i-next">${next ? `<button type="button" class="btn primary" id="i-next" data-to="${esc(next[0])}">${label}: ${esc(next[1])} ›</button>` : `<button type="button" class="btn primary" id="i-next" data-to="">Back to the Overview ›</button>`}</div>`;
+    return `<div class="i-next">${next ? `<button type="button" class="btn primary" id="i-next" data-to="${esc(next[0])}">${label}: ${esc(next[1])} ›</button>` : `<button type="button" class="btn primary" id="i-next" data-to="" title="Back to it in the catalogue, with your summary to save and propose for review">Finish ›</button>`}</div>`;
   }
   function bindNext(inf) {
     const b = $("#i-next"); if (!b) return;
@@ -1250,8 +1315,47 @@
         if (name && sv && name.value.trim()) sv.click();
         else if (name && !name.value.trim() && !inf.serviceId) { name.reportValidity(); return; }
       }
-      if (to) go("infra", inf.id, to); else go("overview");
+      if (to) go("infra", inf.id, to); else finish(inf);
     };
+  }
+  function summaryService(inf) { return { id: inf.serviceId, name: inf.name, description: inf.description, webpage: inf.url, address: checkAddressOf(inf), landscape: Array.isArray(inf.landscape) ? inf.landscape : [] }; }
+  function finish(inf) {
+    go("overview");
+    loadCatalogue().then((api) => { if (inf.serviceId) api.detail(inf.serviceId); finishDialog(inf); });
+  }
+  function finishDialog(inf) {
+    let dlg = $("#dlg-finish");
+    if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "dlg-finish"; dlg.setAttribute("aria-labelledby", "fin-title"); document.body.appendChild(dlg); }
+    const all = assessmentStatus(inf), done = !!inf.serviceId && all.every((a) => a.complete);
+    dlg.innerHTML = `<div class="d-head"><h2 id="fin-title">${done ? "Well done: every step is complete" : "Your work so far"}</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+      <div class="d-body">
+        <p><b>${esc(inf.name || "Unnamed infrastructure")}</b></p>
+        <ul class="fin-steps"><li class="${inf.serviceId ? "ok" : ""}">${inf.serviceId ? "✓" : "○"} Described in the catalogue</li>${all.map((a) => `<li class="${a.complete ? "ok" : ""}">${a.complete ? "✓" : "○"} ${esc(a.title)}: ${a.answered} of ${a.total} answered${a.pct == null ? "" : ", " + a.pct + "%"}</li>`).join("")}</ul>
+        <p>${done ? "Save your summary, and propose the description with its principles alignment for review in the catalogue: a curator checks it before everyone sees it." : "You can come back to the open steps at any time; your work stays in this browser. Save your summary now, and propose it for review in the catalogue once you are ready."}</p>
+      </div>
+      <div class="d-foot">${window.SPIIExport && inf.serviceId ? '<button class="btn" id="fin-export">Save the summary (Word, PDF, …)</button>' : ""}${inf.serviceId ? '<button class="btn primary" id="fin-propose">Propose for review in the catalogue</button>' : '<button class="btn primary" id="fin-describe">Describe it first</button>'}<button class="btn ghost" data-close>Close</button></div>`;
+    dlg.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => dlg.close()));
+    const ex = dlg.querySelector("#fin-export"); if (ex) ex.onclick = () => SPIIExport.exportMenu(ex, summaryService(inf), null, toast);
+    const pr = dlg.querySelector("#fin-propose");
+    if (pr) pr.onclick = () => { dlg.close(); go("infra", inf.id, "describe"); loadCatalogue().then((api) => api.propose()); };
+    const de = dlg.querySelector("#fin-describe"); if (de) de.onclick = () => { dlg.close(); go("infra", inf.id, "describe"); };
+    dlg.showModal();
+    if (done) confetti();
+  }
+  function confetti() { // a short burst, above the dialog (a popover is on top); not with reduced motion
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.createElement("canvas"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
+    try { c.popover = "manual"; } catch (e) {}
+    document.body.appendChild(c); try { c.showPopover(); } catch (e) {}
+    const w = (c.width = innerWidth), h = (c.height = innerHeight), x = c.getContext("2d");
+    const COL = ["#E8702A", "#52247D", "#145F8C", "#1f7a4d", "#7B3FB0", "#1F86C1", "#f2c14e"];
+    const bits = Array.from({ length: 160 }, () => ({ x: w / 2 + (Math.random() - 0.5) * w * 0.3, y: h * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, c: COL[(Math.random() * COL.length) | 0] }));
+    const t0 = performance.now();
+    (function frame(t) {
+      x.clearRect(0, 0, w, h);
+      bits.forEach((b) => { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.a += 0.15; x.save(); x.translate(b.x, b.y); x.rotate(b.a); x.fillStyle = b.c; x.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); x.restore(); });
+      if (t - t0 < 2800) requestAnimationFrame(frame); else c.remove();
+    })(t0);
   }
   // "+ Add assessment": the frameworks dialog, all frameworks; the one chosen becomes a step of this infrastructure
   let fwAdd = null;
@@ -1373,6 +1477,7 @@
     $("#i-back").onclick = () => go("overview");
     stepBar(inf); bindNext(inf);
     if (INTEROP) $("#i-check-run").onclick = () => runCheck(inf, $("#i-check-addr").value.trim());
+    if (view.step === "interop") weeklyFill(inf);
     const bind = (id, key) => $(id).addEventListener("input", (e) => { inf[key] = e.target.value; save(); if (key === "url" || key === "description") toService(inf); if (key === "name") { renderTabs(); const w = $("#i-stepbar .who"); if (w) w.textContent = inf.name || "Unnamed infrastructure"; } });
     bind("#i-name", "name"); $("#i-name").addEventListener("input", setHash); bind("#i-url", "url"); bind("#i-date", "date"); bind("#i-who", "assessors"); bind("#i-desc", "description");
     $("#i-delete").onclick = () => {
@@ -1517,7 +1622,7 @@
   function setAnswer(inf, pid, patch, quiet) {
     const before = score(inf).answered;
     A(inf)[pid] = Object.assign({}, A(inf)[pid] || {}, patch);
-    save(); stepBar(inf);
+    save(); celebrate(inf); stepBar(inf);
     if (quiet) return;
     updateResults(inf); refreshSectionBands(inf);
     const after = score(inf);
@@ -1935,6 +2040,7 @@
     i.alignments = i.alignments && typeof i.alignments === "object" ? i.alignments : {};
     if (typeof i.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(i.id)) i.id = uid(); // the id goes into links and attributes; an embed link carries its own
     if (i.serviceId !== undefined && !serviceIdOf(i)) delete i.serviceId;
+    if (i.achieved !== undefined) i.achieved = i.achieved && typeof i.achieved === "object" && !Array.isArray(i.achieved) ? Object.fromEntries(Object.entries(i.achieved).filter(([k, v]) => isStep(k) && /^\d{4}-\d{2}-\d{2}$/.test(String(v)))) : {};
     if (i.assessments !== undefined) i.assessments = Array.isArray(i.assessments) ? i.assessments.filter((x) => typeof x === "string" && FW_ID.test(x)).slice(0, 20) : [];
     return i;
   }
@@ -1953,6 +2059,8 @@
     if (inf && /^fw:/.test(view.step) && !((inf.assessments || []).includes(view.step.slice(3)) && fwById(view.step.slice(3)))) view.step = HOME;
     useKind();
     renderTabs();
+    { const ib = view.name === "infra" && db.infras.find((x) => x.id === view.id), eb = $("#btn-export");
+      if (eb) eb.title = ib && ib.serviceId && window.SPIIExport ? "Export the summary of " + (ib.name || "this infrastructure") + ": its description and every assessment" : view.name === "infra" ? "Export this infrastructure's report" : "Export the reports of all infrastructures"; }
     if (inf && view.step !== "describe") syncFromService(inf);
     if (inf) { journeyStart(inf); if (view.step === "describe") { $("#toc-toggle").hidden = true; setToc(false); } renderInfra(main, inf); }
     else if (view.name === "add") { $("#toc-toggle").hidden = true; setToc(false); renderAdd(main); }

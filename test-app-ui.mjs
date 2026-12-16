@@ -972,6 +972,29 @@ export default async function ({ check, ROOT }) {
             await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
             await page.locator(".p-row .p-title").first().click();
             check("UX: a guideline shows what to do", /What to do/.test(await page.locator(".p-row .tips.todo").first().innerText()));
+            // UX round 2 (16 Dec): the detail's assessments, the weekly check as a start, one Export, achievements, the end
+            await page.click(".tab >> nth=0"); await page.waitForSelector("#view #catalogue-app #view-catalogue:not([hidden])");
+            await page.locator('#view #catalogue-app #cards article[data-id="data-archive"]').click(); await page.waitForSelector("#detail[open]");
+            await page.waitForFunction(() => /Weekly automatic check of/.test(document.querySelector("#d-assess").textContent));
+            const rowsText = await page.locator("#d-assess").innerText();
+            check("UX2: the detail lists each assessment with what it is and one button", /Principles alignment/.test(rowsText) && /Interoperability/.test(rowsText) && (await page.locator('#d-assess [data-assess="principles"]').count()) === 1 && (await page.locator('#d-assess [data-assess="interop"]').count()) === 1, rowsText);
+            await page.click('#d-assess [data-assess="interop"]'); await page.waitForSelector("#i-check");
+            await page.waitForFunction(() => /weekly check/.test(document.querySelector("#i-check-status").textContent), null, { timeout: 10000 });
+            const da = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).find((i) => i.serviceId === "surf-node:servicebundle:data-archive");
+            const filledW = Object.values(da.alignments["spii-interop"] || {}).filter((x) => x.level && /^Checked automatically by SPII 3B\. Weekly check of/.test(x.note)).length;
+            check("UX2: the Interoperability step starts from the weekly check's answers (marked as the check's)", /\/interoperability$/.test(new URL(page.url()).hash) && filledW > 10, filledW + " filled");
+            await page.click("#btn-export"); await page.waitForSelector("#spii-export-menu [data-export]");
+            check("UX2: Export in an infrastructure of the catalogue: the joint summary (and not 1B's own menu)", (await page.locator("#spii-export-menu [data-export]").count()) === 4 && !(await page.evaluate(() => document.querySelector("#export-menu").matches(":popover-open"))) && (await page.locator("#i-summary-export").count()) === 0);
+            await page.keyboard.press("Escape");
+            const prow = page.locator("#i-principles .p-row"), pn = await prow.count();
+            for (let i = 0; i < pn; i++) if ((await prow.nth(i).locator('.lvl[aria-pressed="true"]').count()) === 0) await prow.nth(i).locator(".lvl").last().click();
+            const ach = await page.waitForFunction(() => [...document.querySelectorAll(".achieve")].some((e) => /Interoperability assessed/.test(e.textContent)), null, { timeout: 8000 }).then(() => true).catch(() => false);
+            check("UX2: a completed step shows an achievement", ach);
+            check("UX2: the last step's button is Finish", /Finish/.test(await page.locator("#i-next").innerText()));
+            await page.click("#i-next"); await page.waitForSelector("#dlg-finish[open]");
+            check("UX2: Finish goes back to the service's detail, with a dialog to save the summary and propose it for review", (await page.locator("#detail[open]").count()) === 1 && (await page.locator("#fin-export").count()) === 1 && (await page.locator("#fin-propose").count()) === 1 && /Your work so far/.test(await page.locator("#fin-title").innerText()));
+            await page.locator("#dlg-finish [data-close]").last().click();
+            check("UX2: the card shows the achievements as badges", (await page.locator('#cards article[data-id="data-archive"] .badges img').count()) === 2, String(await page.locator('#cards article[data-id="data-archive"] .badges img').count()));
             check("no console or page errors (one app)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
