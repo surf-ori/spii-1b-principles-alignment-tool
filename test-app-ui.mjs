@@ -500,7 +500,8 @@ export default async function ({ check, ROOT }) {
                 const j = await open(link({ serviceId: sid, name: "Research Drive", description: "From 2B", url: "https://example.org/", landscape: ["store", "share", "<b>x</b>"], frameworks: {} }), 1280, 900, { ready: "#view > *" });
                 await j.page.waitForTimeout(600);
                 const first = await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras);
-                check("Journey link: the infrastructure gets the service id and the landscape from 2B (only valid ids)", first.length === 1 && first[0].serviceId === sid && JSON.stringify(first[0].landscape) === '["store","share"]', JSON.stringify(first));
+                // since the UX round of 16 Dec the service's own description (the Describe step, here the published catalogue) wins over the link's
+                check("Journey link: the infrastructure gets the service id and a landscape of valid ids (the service's own, once known)", first.length === 1 && first[0].serviceId === sid && first[0].landscape.length >= 2 && first[0].landscape.every((x) => /^[a-z0-9-]+$/.test(x)) && first[0].landscape.includes("store"), JSON.stringify(first));
                 check("Journey link: a service without principles answers opens on POSI+SPII (POSI v2.0 with the complementary principles)", (await j.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).activeFw)) === "posi" && /^POSI v2\.0/.test((await j.page.locator("#i-fw").innerText()).trim()));
                 // the person answers a principle, then a second link (as from 3B) brings answers for the same service, with a date
                 await j.page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); d.infras[0].alignments.posi = { coverage: { level: "progress", note: "mine", star: false } }; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d)); });
@@ -945,6 +946,32 @@ export default async function ({ check, ROOT }) {
             check("One app: opening a service in the catalogue adds no tab", (await page.locator(".tab").count()) === 3);
             await page.click('#detail [data-act="journey"]'); await page.waitForSelector("#i-principles .p-row");
             check("One app: Assess this infrastructure opens it as an infrastructure, on the Principles step", (await page.locator(".tab").count()) === 4 && (await page.inputValue("#i-name")) === name, name);
+            // UX round 16 Dec: the assessment shows the description of the Describe step, and writes changes back to it
+            const svc = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).slice(-1)[0];
+            await page.waitForFunction(() => document.querySelector("#i-url") && document.querySelector("#i-url").value);
+            check("UX: Landing page, description and landscape come from the Describe step", /^https?:/.test(await page.inputValue("#i-url")) && (await page.inputValue("#i-desc")).length > 0, JSON.stringify(svc).slice(0, 200));
+            check("UX: Assessment date, Filled in by, and the assessment framework as text (no choice there)", JSON.stringify(await page.locator(".fields label, .fields .field-label").allInnerTexts()).toLowerCase() === JSON.stringify(["landing page", "assessment date", "filled in by", "assessment framework"]) && (await page.locator("#i-fw").evaluate((e) => e.tagName)) === "DIV");
+            await page.fill("#i-desc", "Changed in the assessment"); await page.waitForTimeout(700);
+            const mine = await page.evaluate((id) => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).find((b) => b.id === id), svc.serviceId);
+            check("UX: a change in the assessment goes to the service's description", mine && mine.service.description === "Changed in the assessment");
+            check("UX: a next-step button at the bottom", /Next step: Interoperability/.test(await page.locator("#i-next").innerText()));
+            await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
+            check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && /Save and go to the next step: Principles/.test(await page.locator("#i-next").innerText()));
+            await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
+            // + Add assessment: the frameworks dialog with all frameworks; the one chosen is a step of its own
+            await page.click("#i-add-assessment"); await page.waitForSelector("#dlg-framework[open]");
+            const allIds = await page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
+            check("UX: + Add assessment offers all frameworks", /Add an assessment/.test(await page.locator("#fw-title").innerText()) && allIds.includes("fair") && allIds.some((id) => /^spii-interop/.test(id)), allIds.join());
+            await page.click('#fw-select .fw-opt[data-id="fair"]'); await page.click("#fw-save"); await page.waitForSelector("#i-principles .p-row");
+            check("UX: the added assessment is a step with its own address and framework", /\/assessment-fair$/.test(new URL(page.url()).hash) && /FAIR/.test(await page.locator("#i-fw").innerText()) && (await page.locator('.i-step[data-step="fw:fair"][aria-current="step"]').count()) === 1, page.url());
+            await page.reload(); await page.waitForSelector("#i-principles .p-row");
+            check("UX: it stays after a reload", /FAIR/.test(await page.locator("#i-fw").innerText()));
+            page.once("dialog", (d) => d.accept());
+            await page.click('.i-step-x[data-drop="fair"]'); await page.waitForSelector('.i-step[data-step="principles"][aria-current="step"]');
+            check("UX: an added assessment can be removed again", (await page.locator('.i-step[data-step="fw:fair"]').count()) === 0);
+            await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
+            await page.locator(".p-row .p-title").first().click();
+            check("UX: a guideline shows what to do", /What to do/.test(await page.locator(".p-row .tips.todo").first().innerText()));
             check("no console or page errors (one app)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
