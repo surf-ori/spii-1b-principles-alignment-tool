@@ -32,7 +32,18 @@ export default async function ({ check, ROOT }) {
     // next to this repo (SPII_2A_DIR to override), or leave it out (the tool then uses the previous activities).
     const A2_DIR = process.env.SPII_2A_DIR || path.join(ROOT, "..", "spii-2a-landscape-researcher-journey");
     const HAVE_2A = fs.existsSync(path.join(A2_DIR, "taxonomy", "research-landscape.jsonld"));
+    // The one app (December 2026) embeds the service catalogue (eosc-services-catalog) and assesses interoperability
+    // with 3B's framework and checks: served from sibling clones too (SPII_CAT_DIR, SPII_3B_DIR), or left out.
+    const SIBLINGS = { "eosc-services-catalog": process.env.SPII_CAT_DIR || path.join(ROOT, "..", "eosc-services-catalog"),
+        "spii-3b-toolbox-shared-tools": process.env.SPII_3B_DIR || path.join(ROOT, "..", "spii-3b-toolbox-shared-tools") };
     async function routeDS(ctx, withDS = true) {
+        await ctx.route(/services\.eosc\.nl\//, (r) => r.abort());
+        await ctx.route(/surf-ori\.github\.io\/(eosc-services-catalog|spii-3b-toolbox-shared-tools)\//, (r) => {
+            const u = new URL(r.request().url()), repo = u.pathname.split("/")[1], dir = SIBLINGS[repo];
+            const file = path.join(dir, u.pathname.replace("/" + repo + "/", ""));
+            if (!withDS || !file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return r.abort();
+            return r.fulfill({ status: 200, contentType: MIME[path.extname(file)] || "application/octet-stream", body: fs.readFileSync(file) });
+        });
         await ctx.route(/surf-ori\.github\.io\/spii-2a-landscape-researcher-journey\//, (r) => {
             const file = path.join(A2_DIR, new URL(r.request().url()).pathname.replace(/^\/spii-2a-landscape-researcher-journey\//, ""));
             if (!withDS || !file.startsWith(A2_DIR) || !fs.existsSync(file)) return r.abort();
@@ -53,7 +64,7 @@ export default async function ({ check, ROOT }) {
         if (others) await ctx.addInitScript(() => { if (!localStorage.getItem("spii-principles-tool.prefs.v1")) localStorage.setItem("spii-principles-tool.prefs.v1", JSON.stringify({ showOtherFrameworks: true })); });
         const page = await ctx.newPage();
         const errors = [];
-        page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+        page.on("pageerror", (e) => errors.push("pageerror: " + e.message + (process.env.STACK ? e.stack : "")));
         page.on("console", (m) => { if (m.type() === "error" && !ignorable(m.text())) errors.push("console: " + m.text()); });
         await page.route(/unpkg\.com|html2canvas/, (r) => r.abort());
         await page.goto(base + url, { waitUntil: "load" });
@@ -251,14 +262,18 @@ export default async function ({ check, ROOT }) {
             // Proof of concept (poc/): loads, examples, overview charts, an infrastructure page
             const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
             page.on("dialog", (d) => d.accept());
-            check("Tool: welcome screen when nothing is saved", (await page.locator(".welcome h1").count()) === 1);
+            // the one app (December 2026): the Overview is the service catalogue, "+ Add infrastructure" the providers' three steps
+            if (fs.existsSync(SIBLINGS["eosc-services-catalog"])) await page.waitForSelector("#view #catalogue-app #cards article");
+            check("Tool: the Overview is the service catalogue when nothing is saved", (await page.locator("#view #catalogue-app").count()) === 1 && (await page.locator(".tab").count()) === 2);
             check("Tool: Settings links to the presentation (edu.nl/axnnx)", (await page.locator('#dlg-settings a[href="https://edu.nl/axnnx"]').count()) === 1);
             // the tour on an empty tool loads the examples and, after Done, removes them again
-            await page.click("#w-tour"); await page.waitForSelector("#tour-card:not([hidden])");
+            await page.click("#btn-tour"); await page.waitForSelector("#tour-card:not([hidden])");
             for (let i = 0; i < 9; i++) await page.click("#tour-next");
             await page.waitForTimeout(300);
-            check("Tool: after the tour the examples it loaded are removed", (await page.locator(".welcome h1").count()) === 1, await page.locator(".tab").count() + " tabs");
-            await page.click("#w-examples");
+            check("Tool: after the tour the examples it loaded are removed", (await page.locator(".tab").count()) === 2, await page.locator(".tab").count() + " tabs");
+            await page.click(".tab.add"); await page.waitForSelector(".routes .route");
+            check("Tool: + Add infrastructure shows the three steps for providers", (await page.locator(".routes .route").count()) === 3 && new URL(page.url()).hash === "#add", page.url());
+            await page.click("#a-examples");
             await page.waitForSelector("#circle svg");
             check("Tool: three examples, the circle, the scatter plot and the table", (await page.locator(".tab").count()) === 5 && (await page.locator("#circle .dot").count()) > 5 && (await page.locator("#scatter .dot").count()) === 3 && (await page.locator("#o-table tbody tr").count()) === 3);
             check("Tool: the circle has the 13 stages of the 2A taxonomy, each with its icon", !HAVE_2A || ((await page.locator("#circle path[data-activity]").count()) === 13 && (await page.locator("#circle [data-tip-id] svg").count()) === 13), await page.locator("#circle path[data-activity]").count() + " slices");
@@ -281,7 +296,7 @@ export default async function ({ check, ROOT }) {
             check("Tool: the circle switches to the second group only", adminSlices === (HAVE_2A ? 1 : 5) && (await page.locator("#circle .dot").count()) < allDots, adminSlices + " slices");
             await page.click('.seg [data-group="both"]');
             await page.locator(".tab", { hasText: "OpenAIRE" }).click();
-            check("Tool: readable address for an infrastructure", new URL(page.url()).hash === "#openaire", page.url());
+            check("Tool: readable address for an infrastructure and its step", new URL(page.url()).hash === "#openaire/principles", page.url());
             await page.evaluate(() => { location.hash = "openalex"; });
             await page.waitForFunction(() => /OpenAlex/.test(document.querySelector("#i-name") && document.querySelector("#i-name").value));
             check("Tool: a #name link opens that infrastructure", true);
@@ -385,7 +400,7 @@ export default async function ({ check, ROOT }) {
         if (HAVE_2A) {
             // The research landscape from the 2A taxonomy: the report's buttons, hover, own choice, and the switch back
             const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
-            await page.click("#w-examples"); await page.waitForSelector("#circle svg");
+            await page.click(".tab.add"); await page.click("#a-examples"); await page.waitForSelector("#circle svg");
             await page.locator(".tab", { hasText: "OpenAIRE" }).click();
             await page.waitForSelector(".landscape .chip");
             const chips = await page.locator(".landscape .chip").count();
@@ -424,7 +439,7 @@ export default async function ({ check, ROOT }) {
             await r.page.waitForSelector(".tab.active, .tab[aria-selected=true]", { timeout: 5000 }).catch(() => {});
             await r.page.waitForTimeout(500);
             const u = new URL(r.page.url());
-            check("Link ?report=: stays in the new interface, query removed", !u.pathname.includes("/old/") && u.search === "" && u.hash === "#openaire", r.page.url());
+            check("Link ?report=: stays in the new interface, query removed", !u.pathname.includes("/old/") && u.search === "" && u.hash === "#openaire/principles", r.page.url());
             check("Link ?report=: the report is open with POSI", /OpenAIRE/.test(await r.page.locator(".tab.active, .tab[aria-current], .tab[aria-selected=true]").first().innerText().catch(() => "") + await r.page.title() + await r.page.locator("#view").innerHTML()) && (await r.page.locator("#i-fw").innerText()).includes("POSI v2.0"), await r.page.locator("#i-fw").innerText().catch(() => "no #i-fw"));
             await r.page.goto(r.page.url().split("#")[0] + "?report=data/examples/openaire-posi-assessment-report-2026.json#posi");
             await r.page.waitForSelector("#view > *"); await r.page.waitForTimeout(500);
@@ -511,9 +526,16 @@ export default async function ({ check, ROOT }) {
                 const toasts = await k.page.locator(".toast").allInnerTexts();
                 await k.page.waitForTimeout(800);
                 const st = await k.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
-                check("Interop link: 1B says the guidelines are assessed in 3B and stays on POSI+SPII", toasts.some((t) => /3B/.test(t)) && st.activeFw === "posi" && !st.frameworks["spii-interop"], toasts.join(" | ") + " " + st.activeFw);
+                // one app (December 2026): the interoperability guidelines are its third step; the principles keep POSI+SPII
+                check("Interop link: opens in the Interoperability step, the principles stay on POSI+SPII", /\/interoperability$/.test(new URL(k.page.url()).hash) && st.activeFw === "posi" && st.activeFw3b === "spii-interop", k.page.url() + " " + toasts.join(" | ") + " " + st.activeFw + " " + st.activeFw3b);
                 await k.page.click("#btn-framework");
-                check("Interop link: the framework list has no interoperability framework", !(await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id))).some((id) => /^spii-interop/.test(id)));
+                const ids = await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
+                check("Interop link: in that step the framework list has only the interoperability framework", ids.length > 0 && ids.every((id) => /^spii-interop/.test(id)), ids.join());
+                await k.page.keyboard.press("Escape");
+                await k.page.click('.i-step[data-step="principles"]');
+                await k.page.click("#btn-framework");
+                const pids = await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
+                check("Interop link: the Principles step lists the principle frameworks, without it", pids.includes("posi") && !pids.some((id) => /^spii-interop/.test(id)), pids.join());
                 const inf = st.infras.find((i) => i.serviceId === sid);
                 const parts = await k.page.evaluate(() => localStorage.getItem("spii-dossier.parts.v1") || "");
                 check("Interop link: the answers are kept and go to 3B with the joint summary", inf && inf.alignments["spii-interop"]["spii-g1-1"].level === "compliant" && /seen by a person/.test(parts) && /spii-g1-1/.test(parts), parts.slice(0, 300));
@@ -892,6 +914,38 @@ export default async function ({ check, ROOT }) {
             check("Start a new alignment clears it", (await page.inputValue("#infra-name")) === "" && /\(0\/23 scored\)$/.test(await page.locator('#framework-select option[value="posi"]').innerText()));
             check("Export menu: Save alignment to a file", /Save alignment to a file \(JSON\)/.test(await page.locator("#export-report-btn").innerText()));
             check("no console or page errors (Nida)", errors.length === 0, JSON.stringify(errors));
+            await ctx.close();
+        }
+        if (fs.existsSync(SIBLINGS["eosc-services-catalog"])) {
+            // The one app (December 2026): the catalogue as Overview, the providers' three steps, Describe -> Principles -> Interoperability
+            const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
+            await page.waitForSelector("#view #catalogue-app #cards article");
+            const services = await page.locator("#view #catalogue-app #cards article").count();
+            check("One app: the Overview lists the catalogue's services, the tabs only Overview and + Add", services > 5 && (await page.locator(".tab").count()) === 2, services + " services");
+            await page.click(".tab.add"); await page.waitForSelector(".routes");
+            await page.click('[data-new="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
+            check("One app: Describe a new infrastructure opens the catalogue's form in its Describe step", /\/describe$/.test(new URL(page.url()).hash) && (await page.locator('.i-step[data-step="describe"][aria-current="step"]').count()) === 1, page.url());
+            await page.fill("#a-name", "One App <b>Test</b>"); await page.fill("#a-desc", "A test of the one app");
+            await page.click("#a-save"); await page.waitForSelector('#a-next [data-next="principles"]');
+            const st = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
+            const inf = st.infras[0];
+            check("One app: saving the description links the infrastructure to its service, with its name", st.infras.length === 1 && /^surf-node:servicebundle:/.test(inf.serviceId || "") && inf.name === "One App <b>Test</b>", JSON.stringify(inf).slice(0, 200));
+            check("One app: the tab and the step bar show the name as text", (await page.locator(".tab b, .i-stepbar b").count()) === 0 && (await page.locator(".tab", { hasText: "One App <b>Test</b>" }).count()) === 1 && (await page.locator('.i-step[data-step="describe"].done').count()) === 1);
+            await page.click('#a-next [data-next="principles"]'); await page.waitForSelector("#i-principles .p-row");
+            check("One app: Next goes to the Principles step, on POSI", /\/principles$/.test(new URL(page.url()).hash) && /POSI/.test(await page.locator("#i-fw").innerText()), page.url());
+            await page.locator("#i-principles .p-row").first().locator("button.lvl").last().click().catch(() => {});
+            await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
+            check("One app: the Interoperability step has the guidelines and the automatic checks", /\/interoperability$/.test(new URL(page.url()).hash) && /Interoperability/.test(await page.locator("#i-fw").innerText()) && (await page.locator("#i-check-run").count()) === 1);
+            await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
+            check("One app: back in Describe, the form still holds the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>");
+            // a service opened from the catalogue: "Assess this infrastructure" adds it to the tabs, nothing else does
+            await page.click(".tab >> nth=0"); await page.waitForSelector("#view #catalogue-app #view-catalogue:not([hidden])");
+            await page.locator("#view #catalogue-app #cards article").nth(1).click(); await page.waitForSelector("#detail[open]");
+            const name = (await page.locator("#detail h2, #detail h1").first().innerText()).trim();
+            check("One app: opening a service in the catalogue adds no tab", (await page.locator(".tab").count()) === 3);
+            await page.click('#detail [data-act="journey"]'); await page.waitForSelector("#i-principles .p-row");
+            check("One app: Assess this infrastructure opens it as an infrastructure, on the Principles step", (await page.locator(".tab").count()) === 4 && (await page.inputValue("#i-name")) === name, name);
+            check("no console or page errors (one app)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
     } finally {

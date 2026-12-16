@@ -8,8 +8,8 @@ It takes its user experience cues from the [Digital Autonomy Assessment Tool](ht
 
 | Idea | In the new interface |
 | --- | --- |
-| DAAF starts with an explanation when nothing is saved yet | A welcome screen: what the tool does, three steps, and buttons to add an infrastructure, import, open the framework, or load the three examples (OpenAIRE, OpenAlex, HAL). |
-| An overview, and several applications side by side | An **overview** tab plus one tab per infrastructure. The overview has key figures, the research-landscape circle, a scatter plot and a sortable table. |
+| DAAF starts with an explanation when nothing is saved yet | Since December 2026 (one app): the **Overview** is the service catalogue, and **+ Add infrastructure** explains the three steps for providers (describe, principles, interoperability), with buttons to start each, to import, or to load the three examples (OpenAIRE, OpenAlex, HAL). Until then: a welcome screen. |
+| An overview, and several applications side by side | An **overview** tab plus one tab per infrastructure opened here. The overview is the service catalogue; below it your infrastructures compared: key figures, the research-landscape circle, a scatter plot and a sortable table. Each infrastructure has three steps (Describe, Principles, Interoperability) in a sticky bar of its own. |
 | DAAF's organisational unit | The **research activities** of the landscape, as chips on each infrastructure. Since 30 November 2026 they come from the [research landscape taxonomy of 2A](https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/): the 12 MaLDReTH stages plus 6 SPII additions, with a description on hover. Settings can switch back to the previous 12. |
 | The DAAF quadrant | A **scatter plot** where you choose what goes on each axis: overall alignment, a section or one principle. |
 | The 101 Innovations circle (Bosman and Kramer) | The **research-landscape circle**: each slice is a research activity. An infrastructure appears in every activity it supports, and the further out it sits, the more aligned it is. You choose the measure: overall, a section or one principle. |
