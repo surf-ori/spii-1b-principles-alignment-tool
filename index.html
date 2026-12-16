@@ -1337,7 +1337,7 @@
     dlg.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => dlg.close()));
     const ex = dlg.querySelector("#fin-export"); if (ex) ex.onclick = () => SPIIExport.exportMenu(ex, summaryService(inf), null, toast);
     const pr = dlg.querySelector("#fin-propose");
-    if (pr) pr.onclick = () => { dlg.close(); go("infra", inf.id, "describe"); loadCatalogue().then((api) => api.propose()); };
+    if (pr) pr.onclick = () => { dlg.close(); go("infra", inf.id, "describe"); loadCatalogue().then((api) => api.propose({ filledInBy: inf.assessors || "" })); };
     const de = dlg.querySelector("#fin-describe"); if (de) de.onclick = () => { dlg.close(); go("infra", inf.id, "describe"); };
     dlg.showModal();
     if (done) confetti();
