@@ -56,6 +56,18 @@ export default async function ({ check, ROOT }) {
         });
     }
 
+    // The three example reports, through expert mode's Import (the tool no longer offers them as a button, December 2026)
+    const EXAMPLES = ["openaire-posi-assessment-report-2026.json", "openalex-posi-assessment-report-2026.json", "hal-posi-assessment-report-2024.json"].map((f) => path.join(ROOT, "data", "examples", f));
+    async function expertMode(page, on = true) {
+        await page.click("#btn-settings"); if (on) await page.check("#st-expert"); else await page.uncheck("#st-expert");
+        await page.keyboard.press("Escape"); await page.waitForTimeout(100);
+    }
+    async function loadExamples(page) {
+        if (!(await page.locator("#btn-import").isVisible())) await expertMode(page);
+        await page.click("#btn-import"); await page.setInputFiles("#drop-input", EXAMPLES);
+        await page.waitForFunction(() => !document.querySelector("#dlg-import").open);
+        await page.locator(".tab", { hasText: "OpenAIRE" }).first().waitFor();
+    }
     // Opens the page in a fresh context (fresh localStorage); returns { page, errors, ctx }.
     // `others`: start with "Show other alignment frameworks" on (most tests need the picker); `ds`: load the SPII top bar.
     async function open(url = "old/index.html", width = 1280, height = 900, { others = true, ds = true, scheme, ready = "#app > *" } = {}) {
@@ -262,39 +274,45 @@ export default async function ({ check, ROOT }) {
             // Proof of concept (poc/): loads, examples, overview charts, an infrastructure page
             const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
             page.on("dialog", (d) => d.accept());
-            // the one app (December 2026): the Overview is the service catalogue, "+ Add infrastructure" the providers' three steps
-            if (fs.existsSync(SIBLINGS["eosc-services-catalog"])) await page.waitForSelector("#view #catalogue-app #cards article");
-            check("Tool: the Overview is the service catalogue when nothing is saved", (await page.locator("#view #catalogue-app").count()) === 1 && (await page.locator(".tab").count()) === 2);
+            // December 2026 feedback (plan G): the address opens the assessment itself, in simple mode
+            await page.waitForSelector("#i-principles .p-row");
+            check("Tool (G1, G2, G3): the address opens the Principles step of “Your infrastructure”, named Principles Alignment Self-Assessment Tool", new URL(page.url()).hash === "#infrastructure/principles" && (await page.locator(".tab.infra").innerText()).trim() === "Your infrastructure" && (await page.title()) === "Principles Alignment Self-Assessment Tool", page.url());
             check("Tool: Settings links to the presentation (edu.nl/axnnx)", (await page.locator('#dlg-settings a[href="https://edu.nl/axnnx"]').count()) === 1);
-            // the tour on an empty tool loads the examples and, after Done, removes them again
-            await page.click("#btn-tour"); await page.waitForSelector("#tour-card:not([hidden])");
-            for (let i = 0; i < 9; i++) await page.click("#tour-next");
-            await page.waitForTimeout(300);
-            check("Tool: after the tour the examples it loaded are removed", (await page.locator(".tab").count()) === 2, await page.locator(".tab").count() + " tabs");
-            await page.click(".tab.add"); await page.waitForSelector(".routes .route");
-            check("Tool: + Add infrastructure shows the three steps for providers", (await page.locator(".routes .route").count()) === 3 && new URL(page.url()).hash === "#add", page.url());
-            await page.click("#a-examples");
-            await page.waitForSelector("#circle svg");
-            check("Tool: three examples, the circle, the scatter plot and the table", (await page.locator(".tab").count()) === 5 && (await page.locator("#circle .dot").count()) > 5 && (await page.locator("#scatter .dot").count()) === 3 && (await page.locator("#o-table tbody tr").count()) === 3);
-            check("Tool: the circle has the 13 stages of the 2A taxonomy, each with its icon", !HAVE_2A || ((await page.locator("#circle path[data-activity]").count()) === 13 && (await page.locator("#circle [data-tip-id] svg").count()) === 13), await page.locator("#circle path[data-activity]").count() + " slices");
-            if (HAVE_2A) {
-                // the colours: MaLDReTH stages, the repeating cycle in a lighter tint, the SPII additions
-                const fills = await page.evaluate(() => ["conceptualise", "collect", "assessment"].map((id) => document.querySelector(`#circle [data-tip-id="${id}"] text`).getAttribute("fill")));
-                check("Tool: the circle shows the GORC perspective icons (15: 13 stages, two with both)", (await page.locator("#circle .persp-icon").count()) === 15, await page.locator("#circle .persp-icon").count() + " icons");
-                check("Tool: circle colours for MaLDReTH, the repeating cycle and the additions", fills.join() === "var(--land-m),var(--land-cycle),var(--land-spii)", fills.join());
-                // hovering a pictogram shows the concept's description from the taxonomy
-                await page.hover('#circle [data-tip-id="preserve"]');
-                const tip = await page.locator("#land-tip").innerText();
-                check("Tool: hovering a circle pictogram shows its description", (await page.locator("#land-tip").isVisible()) && /Preserve/.test(tip) && /preservation is more than storage and backup/i.test(tip) && /SPII activities: Curate/.test(tip) && /EOSC service classes: .*Storage Services/.test(tip) && /Enabling/.test(tip), tip.slice(-200) + " visible=" + (await page.locator("#land-tip").isVisible()));
-                // the examples' previous activities are mapped: OpenAIRE had Document & Preserve -> Store + Preserve
-                const oa = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); return d.infras.find((i) => /OpenAIRE/.test(i.name)); });
-                check("Tool: previous activities are kept and mapped, not overwritten", oa.activities.includes("Document & Preserve") && oa.landscape === undefined, JSON.stringify(oa.activities));
-            }
-            const allDots = await page.locator("#circle .dot").count();
-            await page.click('.seg [data-group="g1"]');
-            const adminSlices = await page.locator("#circle path[data-activity]").count();
-            check("Tool: the circle switches to the second group only", adminSlices === (HAVE_2A ? 1 : 5) && (await page.locator("#circle .dot").count()) < allDots, adminSlices + " slices");
-            await page.click('.seg [data-group="both"]');
+            check("Tool (G12, G13): simple mode: the bar has Export and Settings only (no Import, frameworks or tour)", JSON.stringify(await page.locator(".toolbar .icon-btn:visible").evaluateAll((b) => b.map((x) => x.id))) === '["btn-export","btn-settings"]');
+            check("Tool (G4): the introduction to POSI comes first, with the link to the adopters' reports", (await page.locator("#i-intro[open]").count()) === 1 && /community-maintained framework for running and sustaining open scholarly infrastructure/.test(await page.locator("#i-intro").innerText()) && (await page.locator('#i-intro a[href="https://openscholarlyinfrastructure.org/adopters/"]').innerText()) === "POSI Adopters - The Principles of Open Scholarly Infrastructure");
+            check("Tool (G9, G10): no generated questions and no stars", (await page.locator(".p-row .q, .p-row .star").count()) === 0);
+            check("Tool (G16): the scale is off by default for the principles: no levels, a reflection to write", !(await page.isChecked("#i-scale")) && (await page.locator(".p-row .levels").count()) === 0 && (await page.locator(".p-row .refl-chip").count()) === 23);
+            check("Tool (G6): the research activities: the question as title, one row, no MaLDReTH headers", /Which research activities does your infrastructure support\?/.test(await page.locator(".land-head").innerText()) && !/MaLDReTH|SPII addition|Map it/i.test((await page.locator(".land-head").innerText()) + (await page.locator(".landscape").innerText())));
+            check("Tool (G17, G5): progress in the step bar, and saved in this browser", /0 of 23 done/.test(await page.locator(".i-progress").innerText()) && /Saved in this browser/.test(await page.locator(".i-progress").innerText()));
+            await page.locator("#p-coverage .refl-chip").click(); await page.waitForSelector("#p-coverage textarea.note");
+            const ta = page.locator("#p-coverage textarea.note");
+            check("Tool (G8): the reflection is required, with the instruction", (await ta.getAttribute("required")) !== null && /^Provide a reflection on how this principle applies to your infrastructure\. .*explain why the principle does not apply in your context\.$/.test(await ta.getAttribute("placeholder")));
+            check("Tool (G8): ideas to improve and examples come under the reflection", await page.evaluate(() => { const r = document.querySelector("#p-coverage"); const t = r.querySelector("textarea.note"), g = r.querySelector(".tips"); return !!g && !!(t.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+            await ta.fill("We know our users by discipline and region; we report on it yearly.");
+            await page.waitForTimeout(200);
+            check("Tool (G17): a written reflection counts as done", /1 of 23 done/.test(await page.locator(".i-progress").innerText()));
+            await page.click("#i-save"); await page.waitForSelector("#export-menu:popover-open");
+            check("Tool (G12, G18): Save (and Export) in simple mode: Save to Word and Send to share", JSON.stringify((await page.locator("#export-menu [data-export]:visible").allInnerTexts()).map((x) => x.split("\n")[0]).sort()) === '["Save to Word (.docx)","Send to share"]');
+            await page.keyboard.press("Escape");
+            await page.check("#i-scale"); await page.waitForSelector("#p-coverage .levels");
+            check("Tool (G16): with the scale on, levels per principle; a level and a reflection count as done", (await page.locator(".p-row .levels").count()) === 23 && /0 of 23 done/.test(await page.locator(".i-progress").innerText()));
+            await page.click("#i-scale-edit"); await page.waitForSelector("#dlg-framework[open] #lvl-rows .lvl-row");
+            check("Tool (G15): in simple mode the scale is colours and names only (order, remove); no details or principles to edit", (await page.locator("#lvl-rows input[type=color]:visible").count()) === 3 && (await page.locator('#lvl-rows [data-f="label"]:visible').count()) === 3 && (await page.locator('#lvl-rows select:visible, #lvl-rows [data-f="description"]:visible, #fw-body .ed-grid:visible, #acc-sections:visible, #fw-import:visible').count()) === 0);
+            await page.keyboard.press("Escape");
+            check("Tool (G7): the summaries are folded below Next step", await page.evaluate(() => { const n = document.querySelector(".i-next"), f = [...document.querySelectorAll("details.fold")]; return f.length === 2 && f.every((d) => !d.open && (n.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
+            await page.locator("#p-coverage .lvl").nth(2).click();
+            check("Tool (G16): …and then it is done", /1 of 23 done/.test(await page.locator(".i-progress").innerText()));
+            check("Tool (G7): no percentages on the assessment page", !/\d+\s?%/.test(await page.locator("#view").innerText()));
+            await page.locator("#i-fold-summary summary").click();
+            check("Tool (G7): the summary counts the answers per level, per section", /1/.test(await page.locator("#i-results .sbar").first().innerText()) && (await page.locator("#i-results .sbar-row").count()) === 5);
+            // G14: × closes an infrastructure from the bar; it can be opened again
+            await page.locator(".tab-x").first().click(); await page.waitForSelector(".routes");
+            check("Tool (G14): × closes it from the bar, its work stays; + Add infrastructure lists it", (await page.locator(".tab.infra").count()) === 0 && (await page.locator(".closed-list li").count()) === 1);
+            await page.click('.closed-list [data-reopen]'); await page.waitForSelector("#i-principles .p-row");
+            check("Tool (G14): opened again, with its work", (await page.locator(".tab.infra").count()) === 1 && /1 of 23 done/.test(await page.locator(".i-progress").innerText()));
+            // expert mode: the examples, through Import
+            await loadExamples(page);
+            check("Tool (G12): expert mode shows Import and the frameworks; the examples come in through Import", (await page.locator("#btn-import").isVisible()) && (await page.locator("#btn-framework").isVisible()) && (await page.locator(".tab.infra").count()) === 4);
             await page.locator(".tab", { hasText: "OpenAIRE" }).click();
             check("Tool: readable address for an infrastructure and its step", new URL(page.url()).hash === "#openaire/principles", page.url());
             await page.evaluate(() => { location.hash = "openalex"; });
@@ -302,45 +320,23 @@ export default async function ({ check, ROOT }) {
             check("Tool: a #name link opens that infrastructure", true);
             await page.evaluate(() => { location.hash = "openaire"; });
             await page.waitForFunction(() => /OpenAIRE/.test(document.querySelector("#i-name") && document.querySelector("#i-name").value));
+            await page.check("#i-scale"); await page.waitForSelector("#p-coverage .levels");
+            await page.locator("#i-fold-radar summary").click();
             check("Tool: infrastructure page with radar and 23 principles", (await page.locator("#i-radar svg").count()) === 1 && (await page.locator(".p-row").count()) === 23);
-            await page.locator("#p-coverage .p-title").click();
+            if (!(await page.locator("#p-coverage .p-more").count())) await page.locator("#p-coverage .p-title").click();
             check("Tool: the rating buttons show the scale icons", (await page.locator("#p-coverage .levels .lvl svg").count()) === 4 && (await page.locator("#p-coverage .levels .lvl").first().innerText()).trim() === "Low");
             check("Tool: a principle unfolds its level descriptions", (await page.locator("#p-coverage .rubric > div").count()) === 3 && /demonstrable evidence/.test(await page.locator("#p-coverage .rubric").innerText()));
-            // guided tour and (i) explanations
-            await page.click("#btn-tour"); await page.waitForSelector("#tour-card:not([hidden])");
-            check("Tool: the tour starts at step 1 of 9", /Step 1 of 9/.test(await page.locator("#tour-step").innerText()));
-            // steps 4 and 5 both use Governance: the section, then its first principle (G1) unfolded with its guidance
-            for (let i = 0; i < 3; i++) await page.click("#tour-next");
-            check("Tool: tour step 4 frames the Governance section", /Step 4 of 9/.test(await page.locator("#tour-step").innerText()) && /Governance/.test(await page.locator("#sec-0").innerText()) && /here the first, Governance/.test(await page.locator("#tour-text").innerText()));
-            await page.click("#tour-next"); await page.waitForTimeout(300);
-            const g1 = await page.evaluate(() => { const r = document.querySelector(".p-row"); return { id: r.id, open: !!r.querySelector(".p-more"), tips: !!r.querySelector(".p-more .tips") }; });
-            check("Tool: tour step 5 unfolds G1 with ideas to improve and examples", g1.open && g1.tips && /Unfold for rich guidance/.test(await page.locator("#tour-title").innerText()), JSON.stringify(g1));
-            for (let i = 0; i < 4; i++) await page.click("#tour-prev");
-            check("Tool: back at tour step 1", /Step 1 of 9/.test(await page.locator("#tour-step").innerText()));
-            for (let i = 0; i < 9; i++) await page.click("#tour-next");
-            check("Tool: the tour ends after 9 steps", await page.locator("#tour-card").isHidden());
-            check("Tool: the tour ends in the overview", (await page.locator("#circle").count()) === 1);
-            await page.locator(".tab", { hasText: "OpenAIRE" }).first().click();
-            await page.click('.info-i[data-info="summary"]');
-            check("Tool: an (i) button explains its part", /average of its principles/.test(await page.locator("#info-pop").innerText()));
+            await page.click('.info-i[data-info="landscape"]');
+            check("Tool (G6): the (i) of the research activities credits MaLDReTH", /MaLDReTH/.test(await page.locator("#info-pop").innerText()));
             await page.keyboard.press("Escape");
             {
-                // started live from a presentation: present mode, clicker keys, and back to the given slide
-                const live = await ctx.newPage(); live.on("dialog", (d) => d.accept());
-                await live.goto(base + "index.html?tour=1&present=1&return=" + encodeURIComponent("docs/presentation/2026-12-02-osnl/#slide-5"));
-                await live.waitForSelector("#tour-card:not([hidden])");
-                for (let i = 1; i < 9; i++) await live.keyboard.press("PageDown");
-                check("Tool: a live tour ends with Back to the presentation", (await live.locator("#tour-next").innerText()) === "Back to the presentation");
-                await live.keyboard.press("PageDown"); await live.waitForURL(/presentation\/2026-12-02-osnl\/#slide-5/);
-                check("Tool: it returns to the next slide", true);
-                const foreign = await ctx.newPage();
-                await foreign.goto(base + "index.html?tour=1&return=" + encodeURIComponent("https://example.org/"));
-                await foreign.waitForSelector("#tour-card:not([hidden])");
-                check("Tool: a return address on another site is ignored", (await foreign.evaluate(() => { for (let i = 0; i < 8; i++) document.querySelector("#tour-next").click(); return document.querySelector("#tour-next").textContent; })) === "Done");
-                await live.close(); await foreign.close();
+                const old = await ctx.newPage();
+                await old.goto(base + "index.html?tour=1&present=1"); await old.waitForSelector("#i-principles .p-row");
+                check("Tool (G13): the old tour link opens the tool without the old tour", await old.locator("#tour-card").isHidden());
+                await old.close();
             }
             // embed a chart: a snapshot in the link, only that chart, nothing saved
-            await page.locator("#i-radar").locator("xpath=ancestor::div[contains(@class,'card')][1]").locator(".embed-btn").click();
+            await page.locator("#i-fold-radar .embed-btn").click();
             const embUrl = (await page.locator("#em-code").inputValue()).match(/src="([^"]+)"/)[1].replace(/^https?:\/\/[^/]+\//, "");
             await page.keyboard.press("Escape");
             const emb = await ctx.newPage();
@@ -365,12 +361,13 @@ export default async function ({ check, ROOT }) {
             check("Tool: import opens a dialog with a drop zone", (await page.$eval("#dlg-import", (d) => d.open)) && (await page.locator("#drop input[type=file]").count()) === 1);
             await page.setInputFiles("#drop-input", { name: "r.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(ej)) });
             await page.waitForFunction(() => !document.querySelector("#dlg-import").open);
-            check("Tool: importing the file adds an infrastructure", (await page.locator(".tab").count()) === 6);
+            check("Tool: importing the file adds an infrastructure", (await page.locator(".tab").count()) === 7);
             // framework catalogue and editor
             await page.locator(".tab", { hasText: "OpenAIRE" }).first().click();
             await page.click("#btn-framework");
             const opts = await page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
             check("Tool: catalogue lists the frameworks, approved first, POSI selected", opts.length >= 8 && opts[0] === "posi" && !opts.some((id) => /^spii-interop/.test(id)) && (await page.$eval("#fw-select .fw-opt[aria-selected=true]", (s) => s.dataset.id)) === "posi" && /scholarly infrastructure/i.test(await page.locator('#fw-select .fw-opt[data-id="posi"]').innerText()), opts.join());
+            check("Tool (G15): About is plain text (no About HTML field), links written as addresses", (await page.locator('#fw-body [data-top="about"]').count()) === 1 && (await page.locator('#fw-body [data-top="aboutHtml"]').count()) === 0 && !/<[a-z]/i.test(await page.locator('#fw-body [data-top="about"]').inputValue()) && /https:\/\/openscholarlyinfrastructure\.org/.test(await page.locator('#fw-body [data-top="about"]').inputValue()));
             check("Tool: id, title, short name and approved are editable", (await page.locator('#fw-body [data-top="id"]').count()) === 1 && (await page.locator('#fw-body [data-top="shortName"]').count()) === 1 && (await page.locator('#fw-body [data-top="approved"]').isChecked()));
             check("Tool: scale and sections are closed accordions, with a warning", !(await page.$eval("#acc-scale", (d) => d.open)) && !(await page.$eval("#acc-sections", (d) => d.open)) && (await page.locator("#acc-scale .warn").count()) === 1);
             await page.click("#acc-scale summary");
@@ -400,7 +397,10 @@ export default async function ({ check, ROOT }) {
         if (HAVE_2A) {
             // The research landscape from the 2A taxonomy: the report's buttons, hover, own choice, and the switch back
             const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
-            await page.click(".tab.add"); await page.click("#a-examples"); await page.waitForSelector("#circle svg");
+            await page.waitForSelector("#i-principles .p-row"); await loadExamples(page);
+            // OpenAIRE with previous activities (as the examples had): they map onto the stages of the taxonomy
+            await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); const o = d.infras.find((i) => /OpenAIRE/.test(i.name)); o.activities = ["Discover", "Collect", "Analyse", "Manage & Organise", "Document & Preserve", "Publish & Communicate", "Evaluate & Monitor"]; delete o.landscape; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d)); });
+            await page.goto(page.url().split("#")[0]); await page.waitForSelector("#i-principles .p-row");
             await page.locator(".tab", { hasText: "OpenAIRE" }).click();
             await page.waitForSelector(".landscape .chip");
             const chips = await page.locator(".landscape .chip").count();
@@ -409,8 +409,10 @@ export default async function ({ check, ROOT }) {
             await page.hover('.landscape .chip[data-act="transform"]');
             const tip = await page.locator("#land-tip").innerText();
             check("Report: hovering a button shows the description from the taxonomy", (await page.locator("#land-tip").isVisible()) && /Transform/.test(tip) && /To create new research objects from the original/.test(tip), tip.slice(0, 80));
-            check("Report: a stage's description lists its PRISM tool categories", /Tool categories \(PRISM\): Electronic laboratory notebooks \(ELNs\) · Programming languages · Extract, Transform, Load \(ETL\) tools/.test(tip), tip);
-            check("Report: the landscape links to the 2A taxonomy", (await page.locator('.land-head a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) === 1);
+            check("Report (G6): hovering shows only what the activity means (no MaLDReTH, SPII or tool lists)", !/PRISM|SPII activities|MaLDReTH|EOSC service classes/.test(tip), tip);
+            await page.click('.info-i[data-info="landscape"]');
+            check("Report (G6): its (i) credits MaLDReTH and links to the 2A taxonomy", /MaLDReTH/.test(await page.locator("#info-pop").innerText()) && (await page.locator('#info-pop a[href*="spii-2a-landscape-researcher-journey/taxonomy/"]').count()) >= 1);
+            await page.keyboard.press("Escape");
             await page.click('.landscape .chip[data-act="transform"]');
             const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.find((i) => /OpenAIRE/.test(i.name)));
             check("Report: a click stores the own choice, the previous activities stay", saved.landscape.includes("transform") && saved.landscape.includes("store") && saved.activities.includes("Document & Preserve"), JSON.stringify(saved.landscape));
@@ -529,11 +531,13 @@ export default async function ({ check, ROOT }) {
                 const st = await k.page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
                 // one app (December 2026): the interoperability guidelines are its third step; the principles keep POSI+SPII
                 check("Interop link: opens in the Interoperability step, the principles stay on POSI+SPII", /\/interoperability$/.test(new URL(k.page.url()).hash) && st.activeFw === "posi" && st.activeFw3b === "spii-interop", k.page.url() + " " + toasts.join(" | ") + " " + st.activeFw + " " + st.activeFw3b);
+                if (!(await k.page.locator("#btn-framework").isVisible())) await expertMode(k.page);
                 await k.page.click("#btn-framework");
                 const ids = await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
                 check("Interop link: in that step the framework list has only the interoperability framework", ids.length > 0 && ids.every((id) => /^spii-interop/.test(id)), ids.join());
                 await k.page.keyboard.press("Escape");
                 await k.page.click('.i-step[data-step="principles"]');
+                if (!(await k.page.locator("#btn-framework").isVisible())) await expertMode(k.page);
                 await k.page.click("#btn-framework");
                 const pids = await k.page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
                 check("Interop link: the Principles step lists the principle frameworks, without it", pids.includes("posi") && !pids.some((id) => /^spii-interop/.test(id)), pids.join());
@@ -919,7 +923,7 @@ export default async function ({ check, ROOT }) {
         }
         if (fs.existsSync(SIBLINGS["eosc-services-catalog"])) {
             // The one app (December 2026): the catalogue as Overview, the providers' three steps, Describe -> Principles -> Interoperability
-            const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
+            const { page, errors, ctx } = await open("index.html#overview", 1280, 900, { ready: "#view > *" });
             await page.waitForSelector("#view #catalogue-app #cards article");
             const services = await page.locator("#view #catalogue-app #cards article").count();
             check("One app: the Overview lists the catalogue's services, the tabs only Overview and + Add", services > 5 && (await page.locator(".tab").count()) === 2, services + " services");
@@ -939,18 +943,20 @@ export default async function ({ check, ROOT }) {
             check("One app: the Interoperability step has the guidelines and the automatic checks", /\/interoperability$/.test(new URL(page.url()).hash) && /Interoperability/.test(await page.locator("#i-fw").innerText()) && (await page.locator("#i-check-run").count()) === 1);
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
             check("One app: back in Describe, the form still holds the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>");
-            // a service opened from the catalogue: "Assess this infrastructure" adds it to the tabs, nothing else does
+            // G18: in the Overview a service's detail is for researchers; Edit a copy starts a new infrastructure from it
             await page.click(".tab >> nth=0"); await page.waitForSelector("#view #catalogue-app #view-catalogue:not([hidden])");
-            await page.locator("#view #catalogue-app #cards article").nth(1).click(); await page.waitForSelector("#detail[open]");
-            const name = (await page.locator("#detail h2, #detail h1").first().innerText()).trim();
-            check("One app: opening a service in the catalogue adds no tab", (await page.locator(".tab").count()) === 3);
-            await page.click('#detail [data-act="journey"]'); await page.waitForSelector("#i-principles .p-row");
-            check("One app: Assess this infrastructure opens it as an infrastructure, on the Principles step", (await page.locator(".tab").count()) === 4 && (await page.inputValue("#i-name")) === name, name);
-            // UX round 16 Dec: the assessment shows the description of the Describe step, and writes changes back to it
-            const svc = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).slice(-1)[0];
+            await page.locator('#view #catalogue-app #cards article[data-id="research-drive"]').click(); await page.waitForSelector("#detail[open]");
+            const name = (await page.locator("#d-title").innerText()).trim();
+            check("One app (G18): the detail has no assessments or provider actions, but Edit a copy; opening it adds no tab", (await page.locator("#detail [data-act], #d-assess").count()) === 0 && await page.locator("#d-copy").isVisible() && (await page.locator(".tab").count()) === 3);
+            await page.click("#d-copy"); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
+            check("One app (G18): Edit a copy opens “Copy of …” as a new infrastructure, in Describe", (await page.inputValue("#a-name")) === "Copy of " + name && (await page.locator(".tab").count()) === 4 && /\/describe$/.test(new URL(page.url()).hash), page.url());
+            await page.fill("#a-name", "Drive of our own");
+            check("One app (G19): the name changes the tab and the address while typing", (await page.locator(".tab[aria-current=page]").innerText()).trim() === "Drive of our own" && new URL(page.url()).hash === "#drive-of-our-own/describe", page.url());
+            await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
+            const svc = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).find((i) => i.name === "Drive of our own");
             await page.waitForFunction(() => document.querySelector("#i-url") && document.querySelector("#i-url").value);
-            check("UX: Landing page, description and landscape come from the Describe step", /^https?:/.test(await page.inputValue("#i-url")) && (await page.inputValue("#i-desc")).length > 0, JSON.stringify(svc).slice(0, 200));
-            check("UX: Assessment date, Filled in by, and the assessment framework as text (no choice there)", JSON.stringify(await page.locator(".fields label, .fields .field-label").allInnerTexts()).toLowerCase() === JSON.stringify(["landing page", "assessment date", "filled in by", "assessment framework"]) && (await page.locator("#i-fw").evaluate((e) => e.tagName)) === "DIV");
+            check("UX: Landing page, description and landscape come from the Describe step", /^https?:/.test(await page.inputValue("#i-url")) && (await page.inputValue("#i-desc")).length > 0 && /^surf-node:servicebundle:/.test(svc.serviceId || ""), JSON.stringify(svc).slice(0, 200));
+            check("UX: Assessment date, Filled in by, and the assessment framework as text (no choice there)", JSON.stringify((await page.locator(".fields label, .fields .field-label").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").trim().toLowerCase())) === JSON.stringify(["landing page", "assessment date", "filled in by", "assessment framework", "use a scale (a level per principle)"]) && (await page.locator("#i-fw").evaluate((e) => e.tagName)) === "DIV", JSON.stringify(await page.locator(".fields label, .fields .field-label").allInnerTexts()));
             await page.fill("#i-desc", "Changed in the assessment"); await page.waitForTimeout(700);
             const mine = await page.evaluate((id) => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).find((b) => b.id === id), svc.serviceId);
             check("UX: a change in the assessment goes to the service's description", mine && mine.service.description === "Changed in the assessment");
@@ -958,7 +964,9 @@ export default async function ({ check, ROOT }) {
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
             check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && /Save and go to the next step: Principles/.test(await page.locator("#i-next").innerText()));
             await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
-            // + Add assessment: the frameworks dialog with all frameworks; the one chosen is a step of its own
+            // + Add assessment (expert mode): the frameworks dialog with all frameworks; the one chosen is a step of its own
+            check("UX (G12): no + Add assessment in simple mode", !(await page.locator("#i-add-assessment").isVisible()));
+            await expertMode(page);
             await page.click("#i-add-assessment"); await page.waitForSelector("#dlg-framework[open]");
             const allIds = await page.locator("#fw-select .fw-opt").evaluateAll((os) => os.map((o) => o.dataset.id));
             check("UX: + Add assessment offers all frameworks", /Add an assessment/.test(await page.locator("#fw-title").innerText()) && allIds.includes("fair") && allIds.some((id) => /^spii-interop/.test(id)), allIds.join());
@@ -972,22 +980,28 @@ export default async function ({ check, ROOT }) {
             await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
             await page.locator(".p-row .p-title").first().click();
             check("UX: a guideline shows what to do", /What to do/.test(await page.locator(".p-row .tips.todo").first().innerText()));
-            // UX round 2 (16 Dec): the detail's assessments, the weekly check as a start, one Export, achievements, the end
-            await page.click(".tab >> nth=0"); await page.waitForSelector("#view #catalogue-app #view-catalogue:not([hidden])");
-            await page.locator('#view #catalogue-app #cards article[data-id="data-archive"]').click(); await page.waitForSelector("#detail[open]");
-            await page.waitForFunction(() => /Weekly automatic check of/.test(document.querySelector("#d-assess").textContent));
-            const rowsText = await page.locator("#d-assess").innerText();
-            check("UX2: the detail lists each assessment with what it is and one button", /Principles alignment/.test(rowsText) && /Interoperability/.test(rowsText) && (await page.locator('#d-assess [data-assess="principles"]').count()) === 1 && (await page.locator('#d-assess [data-assess="interop"]').count()) === 1, rowsText);
-            await page.click('#d-assess [data-assess="interop"]'); await page.waitForSelector("#i-check");
+            // UX round 2 (16 Dec): the weekly check as a start (a catalogue service, here through 3B's #check= link), one Export, achievements, the end
+            await page.goto(base + "index.html?again=1#check=" + encodeURIComponent("https://www.surf.nl/en/services/storage-data-management/data-archive") + "&service=data-archive");
+            await page.waitForSelector("#i-check");
             await page.waitForFunction(() => /weekly check/.test(document.querySelector("#i-check-status").textContent), null, { timeout: 10000 });
             const da = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).find((i) => i.serviceId === "surf-node:servicebundle:data-archive");
             const filledW = Object.values(da.alignments["spii-interop"] || {}).filter((x) => x.level && /^Checked automatically by SPII 3B\. Weekly check of/.test(x.note)).length;
-            check("UX2: the Interoperability step starts from the weekly check's answers (marked as the check's)", /\/interoperability$/.test(new URL(page.url()).hash) && filledW > 10, filledW + " filled");
+            check("UX2: the Interoperability step starts from the weekly check's answers (marked as the check's), with its scale on", /\/interoperability$/.test(new URL(page.url()).hash) && filledW > 10 && (await page.isChecked("#i-scale")), filledW + " filled");
             await page.click("#btn-export"); await page.waitForSelector("#spii-export-menu [data-export]");
-            check("UX2: Export in an infrastructure of the catalogue: the joint summary (and not 1B's own menu)", (await page.locator("#spii-export-menu [data-export]").count()) === 4 && !(await page.evaluate(() => document.querySelector("#export-menu").matches(":popover-open"))) && (await page.locator("#i-summary-export").count()) === 0);
+            check("UX2: Export (expert mode) in an infrastructure of the catalogue: the joint summary", (await page.locator("#spii-export-menu [data-export]").count()) === 4 && !(await page.evaluate(() => document.querySelector("#export-menu").matches(":popover-open"))));
             await page.keyboard.press("Escape");
-            const prow = page.locator("#i-principles .p-row"), pn = await prow.count();
-            for (let i = 0; i < pn; i++) if ((await prow.nth(i).locator('.lvl[aria-pressed="true"]').count()) === 0) await prow.nth(i).locator(".lvl").last().click();
+            // every guideline but one answered (a level and a reflection), then the last one by hand
+            await page.evaluate(() => {
+              const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")), inf = d.infras.find((i) => i.serviceId === "surf-node:servicebundle:data-archive");
+              const rows = [...document.querySelectorAll("#i-principles .p-row")].map((r) => r.id.slice(2)), a = inf.alignments["spii-interop"] = inf.alignments["spii-interop"] || {};
+              rows.slice(1).forEach((pid) => { a[pid] = Object.assign({ level: "compliant" }, a[pid], { note: (a[pid] && a[pid].note) || "Seen in our documentation." }); if (!a[pid].level) a[pid].level = "compliant"; });
+              delete a[rows[0]]; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d));
+            });
+            await page.reload(); await page.waitForSelector("#i-principles .p-row");
+            const first = page.locator("#i-principles .p-row").first();
+            await first.locator(".lvl").first().click();
+            if (!(await first.locator(".p-more").count())) await first.locator(".p-title").click();
+            await first.locator("textarea.note").fill("We have no API catalogue yet; it is planned.");
             const ach = await page.waitForFunction(() => [...document.querySelectorAll(".achieve")].some((e) => /Interoperability assessed/.test(e.textContent)), null, { timeout: 8000 }).then(() => true).catch(() => false);
             check("UX2: a completed step shows an achievement", ach);
             check("UX2: the last step's button is Finish", /Finish/.test(await page.locator("#i-next").innerText()));
