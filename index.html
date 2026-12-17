@@ -230,6 +230,8 @@
   fieldset.choices legend { font-weight: 700; padding: 0 .3rem; }
   fieldset.choices label { display: flex; gap: .5rem; align-items: baseline; margin: .25rem 0; font-weight: 400; cursor: pointer; }
   fieldset.choices input[type=checkbox] { width: 1.1rem; min-width: 1.1rem; height: 1.1rem; flex: none; margin: 0; padding: 0; align-self: center; }
+  fieldset.choices label.own { align-items: center; }
+  fieldset.choices label.own input[type=text] { width: 100%; margin: 0; padding: .3rem .5rem; font-size: .95rem; }
   fieldset.choices .lvl-tag { font-size: .75rem; color: var(--muted-foreground, #4d5850); border: 1px solid currentColor; border-radius: 1rem; padding: 0 .45rem; white-space: nowrap; }
   .section-band { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; border-radius: .6rem .6rem 0 0; color: #fff; margin-top: 1.25rem; }
   .section-band h2 { margin: 0; font-size: 1.05rem; flex: 1; }
@@ -677,7 +679,7 @@
       Object.keys(inf.alignments || {}).forEach((fid) => {
         const f = fwById(fid), a = inf.alignments[fid] || {};
         if (isInterop(fid)) { // not a principles framework: only a person's answers (the checks run again), for the joint summary
-          const r = {}; Object.entries(a).forEach(([pid, x]) => { if (x && (x.level || x.note || (x.choices || []).length) && !CHECK_NOTE.test(x.note || "")) r[pid] = { status: x.level || undefined, notes: x.note || undefined, choices: (x.choices || []).length ? x.choices : undefined }; });
+          const r = {}; Object.entries(a).forEach(([pid, x]) => { if (x && (x.level || x.note || (x.choices || []).length || (x.otherOn && String(x.other || "").trim())) && !CHECK_NOTE.test(x.note || "")) r[pid] = { status: x.level || undefined, notes: x.note || undefined, choices: (x.choices || []).length ? x.choices : undefined, other: x.otherOn && String(x.other || "").trim() ? String(x.other).slice(0, 300) : undefined }; });
           if (Object.keys(r).length) report.frameworks[fid] = r;
           return;
         }
@@ -1785,7 +1787,7 @@
     return !req.length ? null : n === req.length ? "compliant" : n ? "progress" : "non-compliant";
   }
   function choiceHint(p, chosen, sc) {
-    const { top, req } = choiceTop(p); if (!req.length) return "";
+    const { top, req } = choiceTop(p); if (!req.length) return "These depend on what your service offers: choose the level yourself.";
     const n = req.filter((c) => chosen.includes(c.id)).length, lv = choiceLevel(p, chosen);
     return `${n} of the ${req.length} ${top} ${req.length === 1 ? "choice" : "choices"} ticked` + (sc ? `: this points to ${levelLabel(lv)}.` : ".");
   }
@@ -1811,7 +1813,7 @@
         ${SC && !isOpen && a.level && db.settings.chosen !== false && rubricText(a.level) ? `<div class="chosen" style="--c:${levelColour(a.level)}"><b>${esc(levelLabel(a.level))}:</b> ${esc(rubricText(a.level))}</div>` : ""}
         ${isOpen ? `<div class="p-more">
           <p class="text">${linked(p.text)}</p>
-          ${p.question && (p.choices || []).length ? `<fieldset class="choices"><legend>${esc(p.question)}</legend>${p.choices.map((c) => `<label><input type="checkbox" data-choice="${esc(c.id)}"${(a.choices || []).includes(c.id) ? " checked" : ""}> <span class="grow">${esc(c.label)}</span> <span class="lvl-tag">${esc(c.level)}${c.ifApplicable ? ", if applicable" : ""}</span></label>`).join("")}<p class="muted small choice-hint">${esc(choiceHint(p, a.choices || [], SC))}</p></fieldset>` : ""}
+          ${p.question && (p.choices || []).length ? `<fieldset class="choices"><legend>${esc(p.question)}</legend>${p.choices.map((c) => `<label><input type="checkbox" data-choice="${esc(c.id)}"${(a.choices || []).includes(c.id) ? " checked" : ""}> <span class="grow">${esc(c.label)}</span> <span class="lvl-tag">${esc(c.level)}${c.ifApplicable ? ", if applicable" : ""}</span></label>`).join("")}<label class="own"><input type="checkbox" data-own-on${a.otherOn ? " checked" : ""} aria-label="Something else"> <span class="grow"><input type="text" data-own maxlength="300" placeholder="Something else: your own answer" aria-label="Something else: your own answer" value="${esc(a.other || "")}"></span></label><p class="muted small choice-hint">${esc(choiceHint(p, a.choices || [], SC))}</p></fieldset>` : ""}
           ${SC ? `<div class="rubric">${levels().map((l) => `<div class="${a.level === l.id ? "on" : ""}" style="--c:${levelColour(l.id)}"><b class="lvl-h">${levelIconSvg(l, 15)} ${esc(l.label)}</b><span>${rubricText(l.id) ? esc(rubricText(l.id)) : '<span class="muted">Description to follow.</span>'}</span></div>`).join("")}</div>` : ""}
           <label class="refl-label" for="note-${esc(p.id)}">Your reflection <span class="req">required</span></label>
           <textarea class="note" id="note-${esc(p.id)}" rows="6" required placeholder="${esc(REFLECT)}">${esc(a.note || "")}</textarea>
@@ -1820,10 +1822,16 @@
         </div>` : ""}`;
       row.querySelectorAll(".lvl").forEach((b) => b.onclick = () => rate(b.dataset.level));
       // ticking what the records have: with the scale on, it sets the level the ticks point to (a person can still pick another)
+      // a choice of one's own: ticked when something is written in it; it does not count for the level
+      const ownOn = row.querySelector("[data-own-on]"), own = row.querySelector("[data-own]");
+      if (own) {
+        own.oninput = () => { const v = own.value.slice(0, 300); ownOn.checked = !!v.trim(); setAnswer(inf, p.id, { other: v, otherOn: ownOn.checked }, true); };
+        ownOn.onchange = () => { setAnswer(inf, p.id, { otherOn: ownOn.checked }, true); if (ownOn.checked) own.focus(); };
+      }
       row.querySelectorAll("[data-choice]").forEach((cb) => cb.onchange = () => {
         const chosen = [...row.querySelectorAll("[data-choice]:checked")].map((x) => x.dataset.choice);
-        const patch = { choices: chosen };
-        if (SC) patch.level = choiceLevel(p, chosen);
+        const patch = { choices: chosen }, lv = choiceLevel(p, chosen);
+        if (SC && lv) patch.level = lv; // choices that all depend on the service leave the level to the person
         setAnswer(inf, p.id, patch); draw(); const again = row.querySelector(`[data-choice="${cb.dataset.choice}"]`); if (again) again.focus();
       });
       const title = row.querySelector(".p-title");

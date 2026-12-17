@@ -906,6 +906,18 @@ export default async function ({ check, ROOT }) {
             for (const id of ["creation-date", "date-of-open-availability", "version"]) await page.check(`#p-spii-f2 [data-choice="${id}"]`);
             check("Interop (H2): all critical elements ticked: Compliant (publisher, if applicable, does not count)", (await page.getAttribute('#p-spii-f2 .lvl[data-level="compliant"]', "aria-pressed")) === "true");
             await page.uncheck('#p-spii-f2 [data-choice="version"]');
+            // an answer of one's own: ticked when written, kept, and it leaves the level as the ticks set it
+            await page.fill("#p-spii-f2 [data-own]", "dc:identifier with a local id");
+            const f2a = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); const inf = d.infras.find((i) => i.id === d.lastOpen) || d.infras[0]; return Object.values(inf.alignments).map((a) => a["spii-f2"]).find(Boolean); });
+            check("Interop (own answer): a choice of one's own, ticked when written and saved; the level stays Making progress", (await page.isChecked("#p-spii-f2 [data-own-on]")) && f2a && f2a.other === "dc:identifier with a local id" && f2a.otherOn === true && f2a.level === "progress", JSON.stringify(f2a));
+            // Part C has questions too: G1.1's critical elements set the level; G1.7's all depend on the service
+            await page.click("#p-spii-g1-1 .p-title");
+            check("Interop (Part C): G1.1 asks about the API catalogue, with its elements as choices", /What does the API catalogue of your service offer\?/.test(await page.locator("#p-spii-g1-1 fieldset.choices legend").innerText()) && (await page.locator("#p-spii-g1-1 [data-choice]").count()) === 5);
+            for (const id of await page.locator("#p-spii-g1-1 [data-choice]").evaluateAll((bs) => bs.slice(0, 4).map((b) => b.dataset.choice))) await page.check(`#p-spii-g1-1 [data-choice="${id}"]`);
+            check("Interop (Part C): all critical elements of G1.1 ticked: Compliant (service-meta, where available, does not count)", (await page.getAttribute('#p-spii-g1-1 .lvl[data-level="compliant"]', "aria-pressed")) === "true");
+            await page.click("#p-spii-g1-7 .p-title");
+            await page.locator("#p-spii-g1-7 [data-choice]").last().check();
+            check("Interop (Part C): G1.7's choices all depend on the service: no level set, the hint says so", (await page.locator('#p-spii-g1-7 .lvl[aria-pressed="true"]').count()) === 0 && /choose the level yourself/.test(await page.locator("#p-spii-g1-7 .choice-hint").innerText()));
             // H3: What to do says where this tool does it
             await page.click("#p-spii-g2-1 .p-title");
             check("Interop (H3): G2.1's What to do points to the Describe step's files", /In this tool: .*Describe step.*eosc-service\.json.*Files for your web server/.test(await page.locator("#p-spii-g2-1 .tips.todo").innerText()));
