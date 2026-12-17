@@ -998,6 +998,37 @@ export default async function ({ check, ROOT }) {
             check("no console or page errors (one app)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
+        {
+            // F1: the checks API of 3B is asked first (here a fake one on this computer, ?checks=); a link may not point elsewhere
+            const API = "http://127.0.0.1:9/api/check";
+            const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+            await routeDS(ctx);
+            const posted = [];
+            await ctx.route("https://tool.example.test/**", (r) => r.fulfill({ status: 404, body: "" })); // the browser's own checks stay here
+            const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST" };
+            await ctx.route(API, (r) => {
+                if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
+                if (r.request().method() === "GET") return r.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: '{"post":"POST /api/check"}' });
+                posted.push(r.request().postDataJSON());
+                return r.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify({ checkedOn: "2026-12-17T06:00:00+00:00", address: "https://tool.example.test/", guidelinesResults: { "G1.1": { verdict: "valid", checks: [{ observed: "an API catalogue, <b>from the server</b>" }] }, "F1": { verdict: "not-checked", checks: [] } } }) });
+            });
+            const page = await ctx.newPage(); const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+            await page.goto(base + "index.html?checks=" + encodeURIComponent(API) + "#add"); await page.waitForSelector(".routes");
+            await page.click('[data-new="interop"]'); await page.waitForSelector("#i-check-run");
+            await page.fill("#i-check-addr", "https://tool.example.test/"); await page.click("#i-check-run");
+            await page.waitForFunction(() => /checks API/.test(document.querySelector("#i-check-status") && document.querySelector("#i-check-status").textContent), null, { timeout: 15000 });
+            const a = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras[0].alignments))["spii-interop"] || {};
+            check("F1: the checks API is asked first, with the address; its report fills in the answers", posted.length === 1 && posted[0].address === "https://tool.example.test/" && a["spii-g1-1"] && a["spii-g1-1"].level === "compliant" && /^Checked automatically by SPII 3B\. On 2026-12-17: an API catalogue, <b>from the server<\/b>/.test(a["spii-g1-1"].note) && !a["spii-f1"], JSON.stringify(a).slice(0, 300));
+            check("F1: the status says the checks API checked it; the note is text", /by SPII 3B's checks API/.test(await page.locator("#i-check-status").innerText()) && (await page.locator("#i-principles b b, .chosen b b").count()) === 0);
+            check("no page errors (checks API)", errors.length === 0, JSON.stringify(errors));
+            const evil = await ctx.newPage(); const reqs = [];
+            evil.on("request", (r) => { if (new URL(r.url()).hostname === "evil.example") reqs.push(r.url()); });
+            await evil.goto(base + "index.html?checks=" + encodeURIComponent("https://evil.example/api/check") + "#add"); await evil.waitForSelector(".routes");
+            await evil.click('[data-new="interop"]'); await evil.waitForSelector("#i-check-run");
+            await evil.fill("#i-check-addr", "https://tool.example.test/"); await evil.click("#i-check-run"); await evil.waitForTimeout(1500);
+            check("F1: ?checks= pointing to another site is ignored", reqs.length === 0, reqs.join());
+            await ctx.close();
+        }
     } finally {
         await browser.close();
         server.close();

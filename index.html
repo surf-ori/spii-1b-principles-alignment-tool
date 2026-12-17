@@ -893,7 +893,7 @@
       <div class="chart-head"><div><h3>Automatic checks</h3><div class="muted small">From the address of the tool, your browser checks what machines can see (the API catalogue, the description, the data contracts, the agents' entrance and more) and fills in those answers. Your own answers stay. What a browser may not read (a site without CORS) stays for you, or for the <a href="checks/">weekly check</a>.</div></div></div>
       <div class="row check-row"><input id="i-check-addr" type="url" class="grow" placeholder="https://your-tool.example.org/ (the address of the tool)" aria-label="Address of the tool" value="${esc(checkAddressOf(inf))}">
         <button type="button" class="btn primary" id="i-check-run">Run the automatic checks</button></div>
-      <p class="muted small" id="i-check-status">${c ? esc((c.weekly ? "From SPII 3B's weekly check of " + c.on + (c.address ? " at " + c.address : "") : "Last checked " + c.on + " at " + c.address) + ": " + c.filled + " answers filled in, " + c.kept + " of your own kept, " + c.open + " not checked.") : "Not checked yet."}</p>
+      <p class="muted small" id="i-check-status">${c ? esc((c.weekly ? "From SPII 3B's weekly check of " + c.on + (c.address ? " at " + c.address : "") : "Last checked " + c.on + " at " + c.address + (c.via === "server" ? " by SPII 3B's checks API" : c.via === "browser" ? " in your browser" : "")) + ": " + c.filled + " answers filled in, " + c.kept + " of your own kept, " + c.open + " not checked.") : "Not checked yet."}</p>
     </section>`;
   }
   // the answers a check's report (3B's summarise: guidelinesResults by guideline) gives, where no person answered
@@ -932,10 +932,32 @@
       toast(filled + " answers filled in from SPII 3B's weekly check of " + on + ". Answer the rest yourself, or run the checks again.");
     } catch (e) {}
   }
+  // The checks API of 3B (checks_api, F1): a server reads what a browser may not (sites without CORS headers). It is
+  // asked first; when it cannot be reached, the checks run in the browser (checker.js). ?checks=<url> points to one on
+  // this computer for a test (http://localhost or 127.0.0.1 only: a link must not send the addresses elsewhere).
+  const CHECKS_API = (() => {
+    const q = new URLSearchParams(location.search).get("checks") || "";
+    return /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\/[^\s"'<>]*$/.test(q) ? q.replace(/\/$/, "") : "https://services.eosc.nl/api/check";
+  })();
+  let checksUp = null;
+  function checksApiUp() { // asked once per page: GET answers when it is there
+    if (checksUp) return checksUp;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+    return (checksUp = fetch(CHECKS_API, { signal: ctl.signal }).then((r) => r.ok).catch(() => false).finally(() => clearTimeout(t)));
+  }
+  async function serverCheck(addr, slug) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 150000);
+    try {
+      const r = await fetch(CHECKS_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(slug ? { address: addr, service: slug } : { address: addr }), signal: ctl.signal });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(typeof d.detail === "string" ? d.detail.slice(0, 300) : "HTTP " + r.status), { status: r.status });
+      if (!d || typeof d.guidelinesResults !== "object" || !d.guidelinesResults) throw new Error("not a report");
+      return d;
+    } finally { clearTimeout(t); }
+  }
   async function runCheck(inf, addr) {
     const st = $("#i-check-status"), btn = $("#i-check-run");
     if (!window.SPIICheck) { try { await addScript(TOOL3B + "checker.js"); } catch (e) {} }
-    if (!window.SPIICheck) { st.textContent = "The checks could not be loaded."; return; }
     if (!/^https?:\/\/[^\s"'<>]+$/i.test(addr)) { st.textContent = "Give the address of the tool, starting with https://"; $("#i-check-addr").focus(); return; }
     inf.checkAddress = addr; save();
     btn.disabled = true; st.textContent = "Checking " + addr + " in your browser… (this takes some seconds)";
@@ -946,8 +968,21 @@
         try { bundle = (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).find((b) => b && b.id === inf.serviceId) || null; } catch (e) {}
         if (!bundle) { try { bundle = ((await (await fetch(CAT + "catalogue.json")).json()) || []).find((b) => b && b.id === inf.serviceId) || null; } catch (e) {} }
       }
-      const raw = await SPIICheck.check(addr, bundle ? { bundle, descUrl: CAT + "services/" + slug + ".json" } : {});
-      const r = SPIICheck.summarise(raw, FW, bundle ? { name: inf.name || bundle.service.name, addressSource: "the address given in 3B", descriptionUrl: CAT + "services/" + slug + ".json" } : { name: inf.name });
+      let r = null, via = "browser", note = "";
+      if (await checksApiUp()) {
+        st.textContent = "Checking " + addr + " with SPII 3B's checks API… (up to a minute)";
+        try { r = await serverCheck(addr, /^[a-z0-9][a-z0-9-]{0,80}$/.test(slug) ? slug : ""); via = "server"; }
+        catch (e) {
+          if (e.status === 422) { st.textContent = "The checks API did not check it: " + e.message; return; }
+          note = " (the checks API could not check it now: " + e.message + "; checked in your browser instead)";
+        }
+      }
+      if (!r) {
+        if (!window.SPIICheck) { st.textContent = "The checks could not be loaded."; return; }
+        st.textContent = "Checking " + addr + " in your browser… (this takes some seconds)";
+        const raw = await SPIICheck.check(addr, bundle ? { bundle, descUrl: CAT + "services/" + slug + ".json" } : {});
+        r = SPIICheck.summarise(raw, FW, bundle ? { name: inf.name || bundle.service.name, addressSource: "the address given in 3B", descriptionUrl: CAT + "services/" + slug + ".json" } : { name: inf.name });
+      }
       // kept as a check in this browser: the checks page lists it, and the joint summary shows it next to the answers
       try {
         const base = slug || addr.replace(/^https?:\/\//i, ""), key = "mine-" + (String(base).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 55) || "check");
@@ -955,9 +990,9 @@
         localStorage.setItem(CHECKS_KEY, JSON.stringify([{ slug: key, serviceId: inf.serviceId || "", serviceSlug: slug, description: inf.description || "", report: r }].concat(kept).slice(0, 25)));
       } catch (e) {}
       const { on, filled, kept, open } = fillFromReport(inf, r, "On ");
-      inf.lastCheck = { on, address: addr, filled, kept, open };
+      inf.lastCheck = { on, address: addr, filled, kept, open, via };
       save(); celebrate(inf); render();
-      toast(filled + " answers filled in from the checks" + (kept ? ", " + kept + " of your own kept" : "") + (open ? ", " + open + " could not be checked here" : "") + ".");
+      toast((via === "server" ? "Checked by SPII 3B's checks API: " : "Checked in your browser: ") + filled + " answers filled in" + note + (kept ? ", " + kept + " of your own kept" : "") + (open ? ", " + open + " could not be checked here" : "") + ".");
     } catch (e) { st.textContent = "The check stopped (" + e.message + ")."; }
     finally { const b = $("#i-check-run"); if (b) b.disabled = false; }
   }
