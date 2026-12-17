@@ -481,7 +481,7 @@
     <p><label><input type="checkbox" id="st-chosen" checked> Show the chosen level description under each aligned principle</label></p>
     <p class="expert-only" style="margin-bottom:.2rem"><label><input type="checkbox" id="st-previous"> Use the previous research activities (12, before MaLDReTH)</label> <button type="button" class="info-i" data-info="taxonomy" aria-label="About: Research landscape" title="More information">i</button></p>
     <p class="muted small" id="st-landscape-note" style="margin-top:0">The research landscape follows the <a href="https://surf-ori.github.io/spii-2a-landscape-researcher-journey/taxonomy/" target="_blank" rel="noopener">MaLDReTH taxonomy of 2A</a> (draft). Your choices are kept for both.</p>
-    <div class="row"><button class="btn" id="st-tour" hidden>Take the tour</button><button class="btn" id="st-examples" hidden>Load the three examples</button><button class="btn" id="st-clear">Remove all infrastructures…</button></div>
+    <div class="row"><button class="btn" id="st-tour">Take the tour</button><button class="btn" id="st-examples" hidden>Load the three examples</button><button class="btn" id="st-clear">Remove all infrastructures…</button></div>
     <h3 style="font-size:.95rem;margin:1rem 0 .3rem">Acknowledgements</h3>
     <p class="small" style="margin:.2rem 0">Created by <b>Maurice Vanderfeesten</b> <a href="https://orcid.org/0000-0001-6397-4759" title="ORCID 0000-0001-6397-4759"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>).</p>
     <p class="small" style="margin:.2rem 0">Contributors: Sander Bosch <a href="https://orcid.org/0000-0001-6845-0911" title="ORCID 0000-0001-6845-0911"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/008xxew50">Vrije Universiteit Amsterdam</a>), Till Bey <a href="https://orcid.org/0000-0001-7509-9875" title="ORCID 0000-0001-7509-9875"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>), Nida Siddiqui (<a href="https://ror.org/02e2c7k09">TU Delft</a>), Kevin Ike <a href="https://orcid.org/0000-0003-2544-9341" title="ORCID 0000-0003-2544-9341"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>) and Ben Stokmans <a href="https://orcid.org/0009-0007-7022-7795" title="ORCID 0009-0007-7022-7795"><span class="orcid-id">iD</span></a> (<a href="https://ror.org/009vhk114">SURF</a>).</p>
@@ -1661,6 +1661,7 @@
     $("#i-scale").onchange = (e) => { inf.scale = Object.assign({}, inf.scale, { [FW.id]: e.target.checked }); save(); celebrate(inf); render(); };
     if ($("#i-scale-edit")) $("#i-scale-edit").onclick = () => { openFramework(); const acc = $("#acc-scale"); if (acc) { acc.open = true; acc.scrollIntoView({ block: "start" }); } };
     const intro = $("#i-intro"); if (intro) intro.addEventListener("toggle", () => { db.settings.introFolded = !intro.open; save(); });
+    if ($("#i-tour")) $("#i-tour").onclick = () => startTour();
     if (INTEROP) $("#i-check-run").onclick = () => runCheck(inf, $("#i-check-addr").value.trim());
     if (view.step === "interop") weeklyFill(inf);
     bindBasic(inf);
@@ -1765,7 +1766,7 @@
     if (!about) return "";
     const paras = about.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${linkText(t)}</p>`).join("");
     const cite = fw.citation ? `<p class="muted">Cite as: ${linkText(String(fw.citation))}</p>` : "";
-    return `<details class="card intro" id="i-intro"${db.settings.introFolded ? "" : " open"}><summary><h2>About this self-assessment</h2></summary>${paras}${cite}</details>`;
+    return `<details class="card intro" id="i-intro"${db.settings.introFolded ? "" : " open"}><summary><h2>About this self-assessment</h2></summary>${paras}${cite}${EMBED || IS3B ? "" : '<p><button type="button" class="btn ghost small-btn" id="i-tour">New here? Take the tour</button></p>'}</details>`;
   }
   // a principle with a question and choices (the interoperability framework, Part B): the choices of the highest level
   // (critical, then recommended, important, useful; "if applicable" ones not counted) decide the level they point to
@@ -2332,39 +2333,38 @@
     pop.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - pop.offsetWidth - 8)) + "px";
   });
 
-  // ---------- guided tour: how to make your POSI report ----------
+  // ---------- guided tour (December 2026): the one app in simple mode, on the infrastructure in view ----------
+  // Each step names the step of the infrastructure it shows (step) and what it points at (sel). Nothing is loaded
+  // or changed: the tour walks through what is there, and ends where it started.
   const TOUR = [
-    { view: "overview", sel: () => $("#o-add"), title: "Start here", text: "On the overview you add an infrastructure with + Add infrastructure, and then align it with the principles. For this tour we open one that is already filled in: the OpenAIRE example. Nine steps, ending back in the overview." },
-    { view: "infra", also: () => $('.tab[aria-current="page"]'), sel: () => $("#i-name") && $("#i-name").closest(".card"), title: "Describe the infrastructure and map it", text: "We are now in the report of one infrastructure: see its tab in the bar. Here it is already filled in. Give its name, landing page and a short description, and choose the research activities it supports. That places it on the research landscape, so researchers can find it." },
-    { view: "infra", sel: () => $("#i-fw") && $("#i-fw").closest("div"), title: "The assessment framework", text: "Each step has its framework: here POSI v2.0 plus the complementary principles. With + Add assessment in the step bar you add an assessment with another framework (FAIR, GORC, CARE, …); with the layers button in the bar you customise one: its scale (icons, colours, titles, descriptions) and its principles." },
-    { view: "infra", top: true, sel: () => $("#sec-0"), after: true, title: "The alignment itself", text: "The principles come in sections (for POSI: Governance, Sustainability, Insurance, plus complementary principles); here the first, Governance. For each principle, choose low alignment, making progress, high alignment, or not applicable; the keys 1, 2, 3 and 0 work too." },
-    { view: "infra", top: true, sel: () => tourRow(), before: () => { const r = tourRow(); if (r && !r.querySelector(".p-more")) { r.querySelector(".p-title").click(); tourOpened = r.id.replace(/^p-/, ""); } }, title: "Unfold for rich guidance", text: "Click a principle to read what it means, what each level looks like (drawn by the SPII working group from earlier POSI self-assessments), ideas to improve, and examples of infrastructures doing it well. Use the star to highlight a principle in your report." },
-    { view: "infra", sel: () => $("#i-summary"), title: "The result: the alignment summary", text: "What you chose adds up here: the overall alignment, and per section the average of its principles. Low alignment counts as 0%, making progress as 50%, high alignment as 100%." },
-    { view: "infra", sel: () => $("#i-radar") && $("#i-radar").closest(".card"), title: "Alignment per principle, and what to improve next", text: "The radar shows every principle: the further out, the more aligned. Next to it, suggestions for what to work on next." },
-    { view: "infra", sel: () => $("#export-menu"), menu: true, before: () => { const m = $("#export-menu"); if (!m.matches(":popover-open")) m.showPopover(); }, title: "Save your alignment reports", text: "The export menu saves your report in several formats: JSON, to import it again later or on another device; PDF, to print it; Word (.docx), to edit it further. And save it to the GitHub tracker, so your infrastructure is placed on the landscape, next to the others." },
-    { sel: () => $("#circle") && $("#circle").closest(".card"), side: true, view: "overview", also: () => $(".tab"), title: "See all infrastructures in the overview", text: "We switched to the Overview: see its tab in the bar. It maps all your infrastructures together: key figures, the research-landscape circle, a map on two principles and a table. Each infrastructure appears in the research activities it supports; the further out, the more aligned." },
+    { step: HOME, sel: () => $("#tabs"), title: "Your infrastructures", text: "Each infrastructure you work on has a tab. × closes a tab (nothing is lost: open it again from the Overview); + Add infrastructure starts another. The Overview is the SPII service catalogue." },
+    { step: HOME, sel: () => $("#i-stepbar"), title: "Three steps", text: "Describe the infrastructure, align it with the principles, and assess its interoperability. Each step is saved in this browser; the bar shows how far you are." },
+    { step: HOME, sel: () => $("#i-intro"), title: "About this self-assessment", text: "What the assessment is about and how to use it, written by the makers of the framework. Fold it away once you know it." },
+    { step: HOME, sel: () => $("#i-basic"), title: "One description", text: "Name, landing page, date, who fills it in, a short description and the research activities: the same in every step and in every report of this infrastructure. Change it here or in Describe." },
+    { step: HOME, top: true, sel: () => tourRow(), before: () => { const r = tourRow(); if (r && !r.querySelector(".p-more")) { r.querySelector(".p-title").click(); tourOpened = r.id.replace(/^p-/, ""); } }, title: "A principle, and your reflection", text: "Click a principle to read it. Write how it applies to your infrastructure, with evidence: the reflection is required. Ideas to improve and examples of others come under it. Switch on “Use a scale” to also choose a level." },
+    { step: HOME, sel: () => $(".i-progress") || $("#i-stepbar"), title: "What is done", text: "Here you see how many principles are done, and that your work is saved in this browser. Save, at the bottom, keeps it as a file; Next goes to the next step." },
+    { step: "interop", top: true, sel: () => $("#part-B") || $("#i-check"), title: "Interoperability", text: "Two kinds: the research objects in your service, and the service itself. Automatic checks fill in what machines can see from your address; for the research objects you tick what your records have." },
+    { step: "describe", sel: () => $("#i-basic"), title: "Describe", text: "The description for the SPII service catalogue starts with the same card. Below it, the form, and help: the files that meet the interoperability guidelines, ready to download." },
+    { step: null, sel: () => $("#btn-export"), title: "Export", text: "At any moment: the report in Word, or the joint summary as JSON to take it elsewhere or to send it. Take the tour again from Settings, or from About this self-assessment." },
   ];
   let tourAt = -1;
-  // step 5 unfolds the first complementary principle (the last section), else the first principle
-  // the first principle of the first section (POSI: G1, Coverage, with level descriptions, ideas to improve and examples)
+  // the first principle of the first section, unfolded for the step on reflections (folded again at the end)
   function tourRow() { const s = FW.sections[0]; return (s && $("#p-" + s.principles[0].id)) || $(".p-row"); }
-  const tourInfra = () => (db.infras.find((i) => /openaire/i.test(i.name || "")) || db.infras[0]).id;
-  let tourAdded = [], tourOpened = null;
+  let tourAdded = [], tourOpened = null, tourFrom = null, tourId = null;
   // Live from a presentation: ?tour=1 starts the tour, &present=1 makes it readable on a projector and lets a
   // clicker or the arrow keys step through it, &return=<address on this site> goes back there when it ends.
   const TP = new URLSearchParams(location.search);
-  const TOUR_AUTO = false, // the old tour is retired (December 2026 feedback: it showed old pages); a new one is to be designed
+  const TOUR_AUTO = TP.get("tour") === "1", // the new tour (December 2026); the old one showed pages that are gone
     TOUR_ASKED = TP.get("tour") === "1", PRESENT = TP.get("present") === "1";
   const TOUR_RETURN = (() => { try { const u = new URL(TP.get("return") || "", location.href); return TP.get("return") && u.origin === location.origin ? u.href : null; } catch (e) { return null; } })();
   async function startTour() {
-    tourAdded = [];
-    if (!db.infras.length) { await loadExamples(); tourAdded = db.infras.map((i) => i.id); }
+    tourAdded = []; tourFrom = Object.assign({}, view);
+    tourId = view.name === "infra" && db.infras.some((i) => i.id === view.id) ? view.id : landingInfra().id;
     tourAt = 0; showTour();
   }
   function showTour() {
     const s = TOUR[tourAt]; if (!s) return endTour(true);
-    if (s.view === "overview" && view.name !== "overview") go("overview");
-    if (s.view === "infra" && view.name !== "infra") go("infra", tourInfra());
+    if (s.step && (view.name !== "infra" || view.id !== tourId || view.step !== s.step)) go("infra", tourId, s.step);
     const em = $("#export-menu"); if (!s.menu && em.matches(":popover-open")) em.hidePopover();
     if (s.before) s.before();
     const el = s.sel(); const ring = $("#tour-ring"), card = $("#tour-card");
@@ -2378,6 +2378,8 @@
     if (s.menu) { /* the menu hangs from the bar: no scrolling */ }
     else if (s.top || innerWidth < 700 || el.getBoundingClientRect().height > innerHeight * .6) { const bar = $(".toolbar"); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (bar ? bar.getBoundingClientRect().bottom : 0) - 12, behavior: "instant" }); }
     else el.scrollIntoView({ block: "center", behavior: "instant" });
+    // the step bar sticks under the toolbar: keep the part clear of it
+    const sb = $("#i-stepbar"); if (sb && !s.menu) { const under = sb.getBoundingClientRect().bottom + 10, t = el.getBoundingClientRect().top; if (t < under && sb.getBoundingClientRect().top >= 0) window.scrollBy({ top: t - under, behavior: "instant" }); }
     window.scrollBy(0, Math.min(140, Math.max(0, el.getBoundingClientRect().height - innerHeight * .5)) ? 0 : 0);
     const place = () => { const r = s.after && el.parentElement ? (() => { const a = el.getBoundingClientRect(), n = el.nextElementSibling ? el.nextElementSibling.getBoundingClientRect() : a; return { left: a.left, top: a.top, width: a.width, height: n.bottom - a.top }; })() : el.getBoundingClientRect();
       ring.hidden = false; Object.assign(ring.style, { left: r.left + scrollX - 6 + "px", top: r.top + scrollY - 6 + "px", width: r.width + 12 + "px", height: Math.max(40, Math.min(r.height, innerHeight - Math.max(r.top, 0) - 16)) + 12 + "px" }); };
@@ -2390,6 +2392,7 @@
     if ($("#export-menu").matches(":popover-open")) $("#export-menu").hidePopover();
     tourAt = -1; $("#tour-also").hidden = true; $("#tour-ring").hidden = true; $("#tour-card").hidden = true; document.body.classList.remove("tour-on");
     if (tourOpened) { open.delete(tourOpened); tourOpened = null; if (view.name === "infra") render(); }   // fold the principle the tour unfolded
+    if (tourFrom && !TOUR_RETURN) { const f = tourFrom; tourFrom = null; if (f.name === "infra" && db.infras.some((i) => i.id === f.id)) go("infra", f.id, f.step); else if (f.name !== "infra") go(f.name); } // back where it started
     // the tour loaded the examples into an empty tool: take them out again, unless the person wants to keep them
     if (tourAdded.length) {
       const ids = tourAdded; tourAdded = [];
@@ -2606,7 +2609,7 @@
     if (!EMBED && checkRoute()) { render(); setHash(); return; }
     if (!EMBED && !TOUR_AUTO && (/[?&](framework|report)=/.test(location.search) || /^#(framework|report)=/.test(location.hash))) { loadFromUrl(); return; }
     if (EMBED) { if (EMBED_DATA.view) view = { name: "infra", id: EMBED_DATA.view }; render(); return; }
-    if (TOUR_AUTO) { render(); startTour(); return; }
+    if (TOUR_AUTO) { view = { name: "infra", id: landingInfra().id, step: HOME }; render(); setHash(); startTour(); return; }
     const fromHash = infraFromHash(location.hash.slice(1));
     if (fromHash) view = { name: "infra", id: fromHash.id, step: stepFromHash(location.hash.slice(1)) };
     else if (location.hash === "#add") view = { name: "add", id: null, step: HOME };
