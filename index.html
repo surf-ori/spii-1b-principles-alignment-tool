@@ -406,6 +406,7 @@
     .print-report .infra { page-break-before: always; } .print-report .infra:first-child { page-break-before: auto; }
   }
   .toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); background: var(--foreground, #161f18); color: var(--background, #f6f4ec); padding: .6rem 1rem; border-radius: .6rem; font-size: .88rem; z-index: 100; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.25); }
+  body.embed [data-spii-footer] { display: none; }
 </style>
 </head>
 <body>
@@ -445,6 +446,7 @@
 </aside>
 
 <main class="wrap" id="view"></main>
+<footer class="spii-footer wrap" data-spii-footer><p>Part of the <a href="https://surf-ori.github.io/spii-overview/">SPII overview</a>.</p></footer>
 <div id="cat-park"><div id="catalogue-app"><p class="cat-wait">Loading the service catalogue…</p></div></div>
 
 <dialog id="dlg-framework" class="wide" aria-labelledby="fw-title">
@@ -653,6 +655,8 @@
   let BUILTIN = [];                    // the frameworks shipped with the tool, as loaded
   // Embed mode (?embed=<chart>#d=<data>): shows one chart from a snapshot carried in the link, and never saves.
   const EMBED = new URLSearchParams(location.search).get("embed");
+  // the shared footer of the SPII sites (design system): the 3B jacket puts this page in after the design system ran
+  { const ft = document.querySelector("[data-spii-footer]"); if (ft && window.SPII && SPII.footerHtml) ft.innerHTML = SPII.footerHtml(); }
   let EMBED_DATA = null;
   if (EMBED) { try { EMBED_DATA = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.replace(/^#d=/, "").replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))); } catch (e) { EMBED_DATA = { infras: [] }; } }
   let db = EMBED ? { infras: EMBED_DATA.infras || [], settings: Object.assign({ questions: true, chosen: true }, EMBED_DATA.settings), frameworks: EMBED_DATA.fw && typeof EMBED_DATA.fw === "object" ? { [EMBED_DATA.fw.id]: EMBED_DATA.fw } : {}, activeFw: (EMBED_DATA.fw && EMBED_DATA.fw.id) || EMBED_DATA.fw || "posi" } : load();
