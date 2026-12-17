@@ -882,6 +882,28 @@ export default async function ({ check, ROOT }) {
             const paras = await page.locator("#i-intro p").allInnerTexts();
             check("Tool: the Interoperability step's “About this self-assessment” is spii-interop-v0.4.json's about", !!fw.about && paras.length === fw.about.split(/\n{2,}/).length && paras[0] === first, JSON.stringify(paras.slice(0, 1)));
             check("Tool: the interop intro's links come from the JSON", (await page.locator('#i-intro a[href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/"]').count()) >= 1);
+            // H1: the two kinds of interoperability above their sections, named by what they are about
+            const parts = await page.locator(".part-head h2").allInnerTexts();
+            check("Interop (H1): the sections under “research objects in your service” and “the service”, without the guidelines' part letters", JSON.stringify(parts) === JSON.stringify(fw.sections.map((x) => x.part).filter((x, i, a) => a.indexOf(x) === i).map((k) => fw.parts[k].title)) && parts.length === 2 && /research objects/.test(parts[0]) && !(await page.locator(".section-band h2", { hasText: "Part B" }).count()), JSON.stringify(parts));
+            // H2: a concrete question with choices; the ticks set the level they point to
+            const f2 = fw.sections.flatMap((x) => x.principles).find((x) => x.guideline === "F2");
+            check("Interop (H2): F2 shows its question under the title", (await page.locator("#p-spii-f2 .p-q").innerText()) === f2.question);
+            await page.click("#p-spii-f2 .p-title");
+            const boxes = page.locator("#p-spii-f2 [data-choice]");
+            check("Interop (H2): F2's choices are the elements of the guidelines", (await boxes.count()) === f2.choices.length && /resource type/.test(await page.locator("#p-spii-f2 fieldset.choices").innerText()));
+            for (const id of ["resource-type", "name-or-title", "creator"]) await page.check(`#p-spii-f2 [data-choice="${id}"]`);
+            check("Interop (H2): some critical elements ticked: Making progress, with the count", (await page.getAttribute('#p-spii-f2 .lvl[data-level="progress"]', "aria-pressed")) === "true" && /3 of the 6 critical choices ticked/.test(await page.locator("#p-spii-f2 .choice-hint").innerText()));
+            for (const id of ["creation-date", "date-of-open-availability", "version"]) await page.check(`#p-spii-f2 [data-choice="${id}"]`);
+            check("Interop (H2): all critical elements ticked: Compliant (publisher, if applicable, does not count)", (await page.getAttribute('#p-spii-f2 .lvl[data-level="compliant"]', "aria-pressed")) === "true");
+            await page.uncheck('#p-spii-f2 [data-choice="version"]');
+            // H3: What to do says where this tool does it
+            await page.click("#p-spii-g2-1 .p-title");
+            check("Interop (H3): G2.1's What to do points to the Describe step's files", /In this tool: .*Describe step.*eosc-service\.json.*Files for your web server/.test(await page.locator("#p-spii-g2-1 .tips.todo").innerText()));
+            // H5: the data contract of the Describe step follows the answers: version not ticked, so not required
+            await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
+            await page.fill("#i-url", "https://repo.example.org/"); await page.waitForTimeout(300);
+            const odcs = await page.locator("#a-helpbox .wk-file", { hasText: "metadata.odcs.yaml" }).locator("pre").textContent();
+            check("Describe (H5): the data contract follows the interoperability answers (version not in the records: not required)", /^apiVersion: v3\.2\.0$/m.test(odcs) && /- name: version\n\s+logicalType: string\n\s+required: false/.test(odcs) && /- name: title\n\s+logicalType: string\n\s+required: true/.test(odcs), odcs.slice(0, 400));
             check("no console or page errors (interop intro)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
@@ -949,7 +971,11 @@ export default async function ({ check, ROOT }) {
             await page.click(".tab.add"); await page.waitForSelector(".routes");
             await page.click('[data-new="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
             check("One app: Describe a new infrastructure opens the catalogue's form in its Describe step", /\/describe$/.test(new URL(page.url()).hash) && (await page.locator('.i-step[data-step="describe"][aria-current="step"]').count()) === 1, page.url());
-            await page.fill("#a-name", "One App <b>Test</b>"); await page.fill("#a-desc", "A test of the one app");
+            // the basic description is the app's own first card, the same as in the assessments; the form's own fields follow it
+            check("One app (H7): Describe starts with the same basic card as the assessments; the form's own fields for it are hidden", (await page.locator("#i-basic #i-name, #i-basic #i-url, #i-basic #i-date, #i-basic #i-who, #i-basic #i-desc").count()) === 5 && !(await page.locator("#a-name").isVisible()) && !(await page.locator("#a-desc").isVisible()) && !(await page.locator("#f-principles").isVisible()));
+            await page.fill("#i-name", "One App <b>Test</b>"); await page.fill("#i-desc", "A test of the one app"); await page.fill("#i-url", "https://one-app.example.org/");
+            check("One app (H7): what is typed in the card goes into the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>" && (await page.inputValue("#a-desc")) === "A test of the one app" && (await page.inputValue("#a-web")) === "https://one-app.example.org/");
+            check("One app (H4): the files for the web server are help apart from the form, with the data contract", (await page.locator("#a-helpbox .wk-file b", { hasText: "metadata.odcs.yaml" }).count()) === 1 && (await page.locator("#add-form > fieldset #a-wellknown").count()) === 0);
             await page.click("#a-save"); await page.waitForSelector('#a-next [data-next="principles"]');
             const st = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
             const inf = st.infras[0];
@@ -961,15 +987,15 @@ export default async function ({ check, ROOT }) {
             await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
             check("One app: the Interoperability step has the guidelines and the automatic checks", /\/interoperability$/.test(new URL(page.url()).hash) && /Interoperability/.test(await page.locator("#i-fw").innerText()) && (await page.locator("#i-check-run").count()) === 1);
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
-            check("One app: back in Describe, the form still holds the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>");
+            check("One app: back in Describe, the form still holds the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>" && (await page.inputValue("#i-name")) === "One App <b>Test</b>");
             // G18: in the Overview a service's detail is for researchers; Edit a copy starts a new infrastructure from it
             await page.click(".tab >> nth=0"); await page.waitForSelector("#view #catalogue-app #view-catalogue:not([hidden])");
             await page.locator('#view #catalogue-app #cards article[data-id="research-drive"]').click(); await page.waitForSelector("#detail[open]");
             const name = (await page.locator("#d-title").innerText()).trim();
             check("One app (G18): the detail has no assessments or provider actions, but Edit a copy; opening it adds no tab", (await page.locator("#detail [data-act], #d-assess").count()) === 0 && await page.locator("#d-copy").isVisible() && (await page.locator(".tab").count()) === 3);
             await page.click("#d-copy"); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
-            check("One app (G18): Edit a copy opens “Copy of …” as a new infrastructure, in Describe", (await page.inputValue("#a-name")) === "Copy of " + name && (await page.locator(".tab").count()) === 4 && /\/describe$/.test(new URL(page.url()).hash), page.url());
-            await page.fill("#a-name", "Drive of our own");
+            check("One app (G18): Edit a copy opens “Copy of …” as a new infrastructure, in Describe", (await page.inputValue("#a-name")) === "Copy of " + name && (await page.inputValue("#i-name")) === "Copy of " + name && (await page.locator(".tab").count()) === 4 && /\/describe$/.test(new URL(page.url()).hash), page.url());
+            await page.fill("#i-name", "Drive of our own");
             check("One app (G19): the name changes the tab and the address while typing", (await page.locator(".tab[aria-current=page]").innerText()).trim() === "Drive of our own" && new URL(page.url()).hash === "#drive-of-our-own/describe", page.url());
             await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
             const svc = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).find((i) => i.name === "Drive of our own");
@@ -981,7 +1007,7 @@ export default async function ({ check, ROOT }) {
             check("UX: a change in the assessment goes to the service's description", mine && mine.service.description === "Changed in the assessment");
             check("UX: a next-step button at the bottom", /Next step: Interoperability/.test(await page.locator("#i-next").innerText()));
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
-            check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && /Save and go to the next step: Principles/.test(await page.locator("#i-next").innerText()));
+            check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && (await page.inputValue("#i-desc")) === "Changed in the assessment" && /Save and go to the next step: Principles/.test(await page.locator("#i-next").innerText()));
             await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
             // + Add assessment (expert mode): the frameworks dialog with all frameworks; the one chosen is a step of its own
             check("UX (G12): no + Add assessment in simple mode", !(await page.locator("#i-add-assessment").isVisible()));
