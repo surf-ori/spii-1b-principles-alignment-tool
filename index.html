@@ -797,6 +797,8 @@
     doc.querySelectorAll("p, li, br, h3, h4, h5").forEach((e) => e.insertAdjacentText("afterend", "\n\n"));
     return doc.body.textContent.replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*/g, "\n\n").trim();
   }
+  // a framework's About as plain text: its "about", else its older "aboutHtml" converted
+  function aboutOf(f) { return f.about != null ? String(f.about) : f.aboutHtml ? htmlToText(f.aboutHtml) : ""; }
   function linked(text) {
     return esc(text).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
@@ -1562,11 +1564,11 @@
   function renderInfra(main, inf) {
     if (view.step === "describe") return renderDescribe(main, inf);
     const INTEROP = view.step === "interop" || !!(stepFw() && isInterop(stepFw().id));
-    const SC = scaleOn(inf, FW.id), POSI = FW.id === "posi";
+    const SC = scaleOn(inf, FW.id);
     main.innerHTML = `
       <button class="back" id="i-back">‹ Overview</button>
       <div class="i-stepbar" id="i-stepbar"></div>
-      ${POSI ? introHtml() : ""}
+      ${introHtml(FW)}
       <div class="card">
         <div class="row"><input class="name-input grow" id="i-name" placeholder="Name of the infrastructure, e.g. OpenAIRE" aria-label="Name of the infrastructure" value="${esc(inf.name)}">
           <button class="icon-btn" id="i-delete" title="Remove this infrastructure" aria-label="Remove this infrastructure"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button></div>
@@ -1692,14 +1694,13 @@
   }
 
   const REFLECT = "Provide a reflection on how this principle applies to your infrastructure. Explain your assessment and provide evidence of how your policies or practices work in practice and what are some of the steps you are taking for continuous improvement. Note any uncertainties or areas for improvement. If you select Not Applicable (N/A), explain why the principle does not apply in your context.";
-  // the introduction to POSI, at the top of its self-assessment (the text of the December 2026 feedback, as given)
-  function introHtml() {
-    return `<details class="card intro" id="i-intro"${db.settings.introFolded ? "" : " open"}><summary><h2>About this self-assessment</h2></summary>
-      <p>The Principles of Open Scholarly Infrastructure (POSI) are a community-maintained framework for running and sustaining open scholarly infrastructure. They cover three areas: governance (who makes decisions and how they are held accountable), sustainability (financial and operational resilience), and insurance (safeguards against lock-in).</p>
-      <p>The Strategic Plan on Integrated Infrastructure (SPII) built this tool around POSI as part of its work to better connect research infrastructures. Following community consultation, SPII added complementary principles on infrastructure autonomy and how well services meet researchers’ needs.</p>
-      <p>A self-assessment helps you recognise what your organisation already does well, identify gaps, and decide where to focus improvement efforts. You can export your findings as a report for discussion and revisit the assessment at any time to track your progress.</p>
-      <p>The tool includes examples from POSI adopter reports (full reports can be found here: <a href="https://openscholarlyinfrastructure.org/adopters/" target="_blank" rel="noopener">POSI Adopters - The Principles of Open Scholarly Infrastructure</a>) to demonstrate how other organisations have put the principles into practice. Use them as inspiration and consider what implementation would look like in your own context given your organisation’s goals, resources, and ways of working.</p>
-    </details>`;
+  // "About this self-assessment": the framework's own about text (data/frameworks/*.json), for every assessment
+  function introHtml(fw) {
+    const about = aboutOf(fw || {});
+    if (!about) return "";
+    const paras = about.split(/\n{2,}/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${linkText(t)}</p>`).join("");
+    const cite = fw.citation ? `<p class="muted">Cite as: ${linkText(String(fw.citation))}</p>` : "";
+    return `<details class="card intro" id="i-intro"${db.settings.introFolded ? "" : " open"}><summary><h2>About this self-assessment</h2></summary>${paras}${cite}</details>`;
   }
   function principleRow(inf, p) {
     const row = document.createElement("div");
@@ -1835,7 +1836,6 @@
     const d = draft;
     const isOwn = !!db.frameworks[d.id] || !BUILTIN.some((b) => b.id === d.id);
     const nP = d.sections.reduce((n, s) => n + s.principles.length, 0);
-    const aboutOf = (f) => (f.about != null ? String(f.about) : f.aboutHtml ? htmlToText(f.aboutHtml) : ""); // About is plain text now; links show as links
     const keys = Array.from(new Set(["id", "title", "shortName", "description", "about"].concat(Object.keys(d)).concat(["approved", "draft"]))).filter((k) => !EDIT_SKIP.includes(k) && k !== "aboutHtml");
     const field = (k) => {
       const v = k === "about" ? aboutOf(d) : d[k];

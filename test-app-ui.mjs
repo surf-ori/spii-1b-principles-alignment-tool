@@ -280,6 +280,11 @@ export default async function ({ check, ROOT }) {
             check("Tool: Settings links to the presentation (edu.nl/axnnx)", (await page.locator('#dlg-settings a[href="https://edu.nl/axnnx"]').count()) === 1);
             check("Tool (G12, G13): simple mode: the bar has Export and Settings only (no Import, frameworks or tour)", JSON.stringify(await page.locator(".toolbar .icon-btn:visible").evaluateAll((b) => b.map((x) => x.id))) === '["btn-export","btn-settings"]');
             check("Tool (G4): the introduction to POSI comes first, with the link to the adopters' reports", (await page.locator("#i-intro[open]").count()) === 1 && /community-maintained framework for running and sustaining open scholarly infrastructure/.test(await page.locator("#i-intro").innerText()) && (await page.locator('#i-intro a[href="https://openscholarlyinfrastructure.org/adopters/"]').innerText()) === "POSI Adopters - The Principles of Open Scholarly Infrastructure");
+            {
+                const posi = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "frameworks", "posi-v2.0.json"), "utf8")), want = posi.about.split(/\n{2,}/);
+                const paras = await page.locator("#i-intro p").allInnerTexts();
+                check("Tool: “About this self-assessment” is the framework's own about (posi-v2.0.json), paragraph for paragraph, with its citation", paras.length === want.length + 1 && paras.slice(0, -1).every((t, i) => t === want[i].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) && paras.at(-1) === "Cite as: " + posi.citation, JSON.stringify(paras));
+            }
             check("Tool (G9, G10): no generated questions and no stars", (await page.locator(".p-row .q, .p-row .star").count()) === 0);
             check("Tool (G16): the scale is off by default for the principles: no levels, a reflection to write", !(await page.isChecked("#i-scale")) && (await page.locator(".p-row .levels").count()) === 0 && (await page.locator(".p-row .refl-chip").count()) === 23);
             check("Tool (G6): the research activities: the question as title, one row, no MaLDReTH headers", /Which research activities does your infrastructure support\?/.test(await page.locator(".land-head").innerText()) && !/MaLDReTH|SPII addition|Map it/i.test((await page.locator(".land-head").innerText()) + (await page.locator(".landscape").innerText())));
@@ -864,6 +869,20 @@ export default async function ({ check, ROOT }) {
             check("the short name is shown as text", (await panel.locator("section > details").nth(1).locator("summary").innerText()).includes("<img src=x"));
             check("a non-http source is not a link", (await panel.locator('a[href^="javascript"]').count()) === 0);
             check("no console or page errors (sanitizer)", errors.filter((e) => !/missing-review-image/.test(e)).length === 0, JSON.stringify(errors));
+            await ctx.close();
+        }
+        {
+            // every assessment shows its framework's own about: the interoperability step too (3B's spii-interop JSON)
+            const { page, errors, ctx } = await open("index.html", 1280, 900, { ready: "#view > *" });
+            await page.waitForSelector('.i-step[data-step="interop"]');
+            await page.click('.i-step[data-step="interop"]');
+            await page.waitForFunction(() => /\/interoperability$/.test(location.hash) && document.querySelector("#i-intro"), null, { timeout: 8000 }).catch(() => {});
+            const fw = JSON.parse(fs.readFileSync(path.join(SIBLINGS["spii-3b-toolbox-shared-tools"], "data", "frameworks", "spii-interop-v0.4.json"), "utf8"));
+            const first = (fw.about || "").split(/\n{2,}/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+            const paras = await page.locator("#i-intro p").allInnerTexts();
+            check("Tool: the Interoperability step's “About this self-assessment” is spii-interop-v0.4.json's about", !!fw.about && paras.length === fw.about.split(/\n{2,}/).length && paras[0] === first, JSON.stringify(paras.slice(0, 1)));
+            check("Tool: the interop intro's links come from the JSON", (await page.locator('#i-intro a[href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/"]').count()) >= 1);
+            check("no console or page errors (interop intro)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
         {
