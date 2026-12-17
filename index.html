@@ -497,7 +497,7 @@
 <script id="alignment-app">
 (function () {
   "use strict";
-  // One code, two jackets. This page is 1B, the Principles Alignment Assessment Tool. SPII 3B, the Interoperability
+  // One code, two jackets. This page is 1B, the Principles Alignment Self-Assessment Tool. SPII 3B, the Interoperability
   // Assessment Tool, runs the same app (its index.html takes the style, the markup and this script from here) with
   // window.ALIGNMENT_TOOL = "3b": its name and pictogram, and an infrastructure opens on the Interoperability step.
   // Both keep their infrastructures in the same store (KEY below), each framework's answers apart.
@@ -2105,7 +2105,7 @@
     if (FW.id === builtin.id) FW = builtin;
     loadDraft(builtin.id); render(); toast("Back to the original " + builtin.title + ".");
   };
-  $("#fw-download").onclick = () => { const f = clone(draft); delete f._dirty; download(today() + "-" + f.id + "-framework.json", Object.assign({ _readme: "Alignment framework “" + f.title + "”, from the SPII Principles Alignment Assessment Tool. Edit it and import it again under Framework and scale > Import framework." }, f)); };
+  $("#fw-download").onclick = () => { const f = clone(draft); delete f._dirty; download(today() + "-" + f.id + "-framework.json", Object.assign({ _readme: "Alignment framework “" + f.title + "”, from the SPII Principles Alignment Self-Assessment Tool. Edit it and import it again under Framework and scale > Import framework." }, f)); };
   $("#fw-import").onclick = () => $("#file-framework").click();
   $("#file-framework").onchange = async (e) => {
     const file = e.target.files[0]; e.target.value = ""; if (!file) return;
@@ -2144,7 +2144,7 @@
   function scopeName(list) { return list.length === 1 ? slug(list[0].name) : "all"; }
   function exportObject(list) {
     const own = {}; Object.values(db.frameworks).forEach((f) => (own[f.id] = f));
-    return { _readme: "Infrastructures and their alignment, from the SPII Principles Alignment Assessment Tool. Import it there again (Import).", format: "spii-alignment-poc.v2", framework: FW.id, frameworks: own, infras: list };
+    return { _readme: "Infrastructures and their alignment, from the SPII Principles Alignment Self-Assessment Tool. Import it there again (Import).", format: "spii-alignment-poc.v2", framework: FW.id, frameworks: own, infras: list };
   }
   function exportJson(list) { download(today() + "-alignment-" + scopeName(list) + ".json", exportObject(list)); }
 
@@ -2451,7 +2451,7 @@
   function openEmbed(e) {
     embedNow = e;
     const url = embedUrl(e) + ($("#em-info").checked ? "" : ""), h = { kpis: 220, results: 220, table: 420, circle: 900, radar: 760 }[e.key] || 620;
-    const code = `<iframe src="${url}" title="${e.title} – SPII Principles Alignment Assessment Tool" width="100%" height="${h}" style="border:0" loading="lazy"></iframe>`;
+    const code = `<iframe src="${url}" title="${e.title} – SPII Principles Alignment Self-Assessment Tool" width="100%" height="${h}" style="border:0" loading="lazy"></iframe>`;
     $("#em-title").textContent = "Embed: " + e.title;
     $("#em-info").onchange = () => openEmbed(e);
     $("#em-code").value = code; $("#em-open").href = url;
@@ -2473,10 +2473,10 @@
         document.body.insertBefore(head, document.body.firstChild);
       }
       const d = document.createElement("div"); d.id = "embed-details"; d.className = "embed-path"; d.hidden = true;
-      d.innerHTML = `<div class="muted small" style="margin-bottom:.3rem">${esc(FW.title)} · snapshot from the SPII Principles Alignment Assessment Tool</div>` + list.map(det).join("");
+      d.innerHTML = `<div class="muted small" style="margin-bottom:.3rem">${esc(FW.title)} · snapshot from the SPII Principles Alignment Self-Assessment Tool</div>` + list.map(det).join("");
       document.body.appendChild(d);
     }
-    if (!$("#embed-credit")) { const a = document.createElement("a"); a.id = "embed-credit"; a.className = "embed-path"; a.href = location.origin + location.pathname; a.target = "_blank"; a.rel = "noopener"; a.textContent = "SPII Principles Alignment Assessment Tool · " + FW.title + (EMBED_DATA.infras && EMBED_DATA.infras.length === 1 ? " · " + (EMBED_DATA.infras[0].name || "") : "");
+    if (!$("#embed-credit")) { const a = document.createElement("a"); a.id = "embed-credit"; a.className = "embed-path"; a.href = location.origin + location.pathname; a.target = "_blank"; a.rel = "noopener"; a.textContent = "SPII Principles Alignment Self-Assessment Tool · " + FW.title + (EMBED_DATA.infras && EMBED_DATA.infras.length === 1 ? " · " + (EMBED_DATA.infras[0].name || "") : "");
       const row = document.createElement("div"); row.className = "embed-path embed-foot";
       const info = document.createElement("button"); info.type = "button"; info.id = "embed-info"; info.textContent = "i"; info.setAttribute("aria-label", "About the infrastructure"); info.setAttribute("aria-expanded", "false");
       info.title = (EMBED_DATA.infras || []).map((i) => (i.name || "Unnamed") + (i.description ? ": " + i.description : "")).join("\n");
