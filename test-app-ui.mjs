@@ -282,7 +282,7 @@ export default async function ({ check, ROOT }) {
             check("Tool (G4): the introduction to POSI comes first, with the link to the adopters' reports", (await page.locator("#i-intro[open]").count()) === 1 && /community-maintained framework for running and sustaining open scholarly infrastructure/.test(await page.locator("#i-intro").innerText()) && (await page.locator('#i-intro a[href="https://openscholarlyinfrastructure.org/adopters/"]').innerText()) === "POSI Adopters - The Principles of Open Scholarly Infrastructure");
             {
                 const posi = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "frameworks", "posi-v2.0.json"), "utf8")), want = posi.about.split(/\n{2,}/);
-                const paras = await page.locator("#i-intro p").allInnerTexts();
+                const paras = await page.locator("#i-intro p:not(:has(button))").allInnerTexts();
                 check("Tool: “About this self-assessment” is the framework's own about (posi-v2.0.json), paragraph for paragraph, with its citation", paras.length === want.length + 1 && paras.slice(0, -1).every((t, i) => t === want[i].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")) && paras.at(-1) === "Cite as: " + posi.citation, JSON.stringify(paras));
             }
             check("Tool (G9, G10): no generated questions and no stars", (await page.locator(".p-row .q, .p-row .star").count()) === 0);
@@ -335,10 +335,20 @@ export default async function ({ check, ROOT }) {
             check("Tool (G6): the (i) of the research activities credits MaLDReTH", /MaLDReTH/.test(await page.locator("#info-pop").innerText()));
             await page.keyboard.press("Escape");
             {
-                const old = await ctx.newPage();
-                await old.goto(base + "index.html?tour=1&present=1"); await old.waitForSelector("#i-principles .p-row");
-                check("Tool (G13): the old tour link opens the tool without the old tour", await old.locator("#tour-card").isHidden());
-                await old.close();
+                // G21.7: the new tour, on the infrastructure in view; nothing loaded, back where it started
+                const t = await ctx.newPage(); const terr = []; t.on("pageerror", (e) => terr.push(e.message));
+                await t.goto(base + "index.html?tour=1"); await t.waitForSelector("#tour-card:not([hidden])");
+                const before = await t.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1") || "{}").infras || []);
+                const seen = [];
+                for (let i = 0; i < 12 && await t.locator("#tour-card").isVisible(); i++) {
+                    seen.push([await t.locator("#tour-title").innerText(), await t.locator("#tour-ring").isVisible()]);
+                    await t.click("#tour-next"); await t.waitForTimeout(250);
+                }
+                const after = await t.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1") || "{}").infras || []);
+                check("Tool (G21.7): ?tour=1 starts the new tour, every step points at something on the page", seen.length === 9 && seen.every((x) => x[1]) && seen[0][0] === "Your infrastructures" && seen.some((x) => x[0] === "Interoperability"), JSON.stringify(seen));
+                check("Tool (G21.7): the tour loads nothing (no examples) and ends back in the step it started from", after.length === before.length && /\/principles$/.test(new URL(t.url()).hash) && terr.length === 0, t.url() + " " + terr.join(" | "));
+                check("Tool (G21.7): the tour is offered in About this self-assessment and in Settings, not in the bar", (await t.locator("#i-intro #i-tour").count()) === 1 && (await t.locator("#st-tour").count()) === 1 && !(await t.locator("#btn-tour").isVisible()));
+                await t.close();
             }
             // embed a chart: a snapshot in the link, only that chart, nothing saved
             await page.locator("#i-fold-radar .embed-btn").click();
@@ -879,7 +889,7 @@ export default async function ({ check, ROOT }) {
             await page.waitForFunction(() => /\/interoperability$/.test(location.hash) && document.querySelector("#i-intro"), null, { timeout: 8000 }).catch(() => {});
             const fw = JSON.parse(fs.readFileSync(path.join(SIBLINGS["spii-3b-toolbox-shared-tools"], "data", "frameworks", "spii-interop-v0.4.json"), "utf8"));
             const first = (fw.about || "").split(/\n{2,}/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-            const paras = await page.locator("#i-intro p").allInnerTexts();
+            const paras = await page.locator("#i-intro p:not(:has(button))").allInnerTexts();
             check("Tool: the Interoperability step's “About this self-assessment” is spii-interop-v0.4.json's about", !!fw.about && paras.length === fw.about.split(/\n{2,}/).length && paras[0] === first, JSON.stringify(paras.slice(0, 1)));
             check("Tool: the interop intro's links come from the JSON", (await page.locator('#i-intro a[href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/"]').count()) >= 1);
             // H1: the two kinds of interoperability above their sections, named by what they are about
