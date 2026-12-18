@@ -303,7 +303,8 @@
   .menu { margin: 0; inset: auto; border: 1px solid var(--border, #d9d4c3); border-radius: .6rem; background: var(--card, #fff); color: inherit; padding: .35rem; width: min(24rem, calc(100vw - 1rem)); box-shadow: 0 .75rem 2rem rgba(0,0,0,.18); }
   .menu-scope { margin: .25rem .6rem .4rem; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-foreground, #4d5850); }
   .menu button { display: flex; gap: .7rem; align-items: flex-start; justify-content: flex-start; width: 100%; text-align: left; padding: .55rem .6rem; border: 0; border-radius: .45rem; background: transparent; color: inherit; cursor: pointer; }
-  .menu button span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+  .menu button span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; flex: 1 1 auto; }
+  .menu { overflow-x: hidden; } .menu button, .menu button span, .menu b, .menu small { white-space: normal; overflow-wrap: anywhere; } /* the buttons' nowrap made the menu scroll sideways */
   .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--spii-green, #1f5c43) 12%, transparent); }
   .menu button svg { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; margin-top: .15rem; max-width: none; color: var(--spii-green, #1f5c43); }
   .menu b { display: block; font-size: .9rem; }
