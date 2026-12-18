@@ -38,17 +38,17 @@
           "text": "Research transcends disciplines, geography, institutions, and stakeholders. Organisations and the infrastructure they run need to reflect this.",
           "guidance": {
             "levels": {
-              "low-adoption": "The infrastructure covers only a few communities, and there is limited evidence of who uses or contributes to the service and which research communities or research outputs are underserved.",
-              "making-progress": "There are early signs of wider use or participation, and evidence to support this. Steps are being taken to broaden coverage by continuing to identify gaps and ideas on how to meet them.",
-              "high-adoption": "There is broad reach and demonstrable evidence to support this. Coverage is reviewed regularly, with clear identification of actions that have helped close gaps."
+              "low-adoption": "The coverage of infrastructure is to a few communities and there is limited evidence of who uses or contributes to the service and which research communities or research outputs are underserved.",
+              "making-progress": "There are early signs of wider use or participation and evidence to support this. Steps are being taken to broaden coverage by continuing identification of gaps and ideas on how to meet them.",
+              "high-adoption": "There is broad reach and demonstratable evidence to support this. There are regular reviews of coverage and clear identification of actions that have helped close gaps."
             },
             "improve": [
               "Do you want to understand your reach? Try mapping users or contributors by discipline, region or institution type. Look for a baseline showing who is represented and where coverage is thinner.",
-              "How can you reach an underserved community? Consider partnering with a network in that community and pilot a service or activity with them, then look for new users or repeat participation from that community."
+              "How can you reach an underserved community? Consider partnering with a network in that community and pilot a service or activity with them and then look for new users or repeat participation from that community."
             ],
             "examples": [
-              "World Data System: look at their community tapestry, the Members Map of the World Data System.",
-              "ROR: engaged underrepresented regions and communities by broadening the linguistic and geographic scope of communication and activities, through translations, captions, and meetings and events in alternative time zones."
+              "World Data System (2026): look at their community tapestry: [Members Map - World Data System](https://worlddatasystem.org/members/members-map/)",
+              "ROR (2026): engaged underrepresented regions and communities by broadening linguistic and geographic scope of communication and activities through translations, captions, organising meetings/events in alternative time zones etc."
             ]
           }
         },
@@ -59,44 +59,121 @@
           "guidance": {
             "levels": {
               "low-adoption": "Main decisions are made by the founders, host institution or a small leadership group. Stakeholders have few formal ways to influence priorities and decisions.",
-              "making-progress": "There is a formal way for stakeholders to contribute, such as advisory groups or committees, and there are clear examples of how their input shapes decisions. Some stakeholder groups are still underrepresented, and the community's overall decision-making role is limited.",
-              "high-adoption": "The governing body represents a range of relevant stakeholder interests. Stakeholders have a clear role in selecting representatives, decisions on key areas such as budget, strategy and priorities are clear, and there is evidence to support this."
+              "making-progress": "There is a formal way for stakeholders to contribute such as being part of advisory groups or committees and there are clear examples of how their input shapes decisions. Some stakeholder groups are still underrepresented and overall decision-making role from the community is limited.",
+              "high-adoption": "The governing body represents a range of relevant stakeholder interests. There is a clear role in selecting representatives and clear decision making on key areas such as budget, strategy, and priorities and there is evidence to support this."
             },
             "improve": [
-              "Do you want to understand who has a say in your organisation? Map stakeholder groups against the people on your board or steering committee. Who can nominate representatives, and who can vote on or approve decisions?",
-              "How can you give your stakeholders more influence? Take an action that matters to the community, such as setting annual service priorities. Give stakeholder representatives a defined role, such as proposing, reviewing or approving these priorities, and keep a record of the process and the rationale for decisions."
+              "Do you want to understand who has a say in your organisation? Map stakeholder groups against the people on your board/steering committee. Who can nominate representatives, who can vote and/or approve decisions?",
+              "How can you give your stakeholders more influence? Take an action that matters to the community such as setting up annual service priorities. Give stakeholder representatives a defined role such as proposing, reviewing or approving these priorities. Ensure you maintain the record of the process and rationale for decisions."
             ],
             "examples": [
-              "DataCite: gives member organisations a formal say in strategic and financial decisions. Members elect the board. DataCite also engages beyond its membership through public engagement activities and open discussions.",
-              "COUNTER: its members appoint the board that sets the strategic direction, and it has an advisory committee that is open to all members.",
-              "World Data System: shows how roles can be defined across two bodies. Its Scientific Committee includes directors of member organisations and non-voting observers. Its Members Forum gives members a vote on items brought forward by the committee."
+              "DataCite (2026): Gives member organisations a formal say in strategic and financial decisions. Members elect the board. DataCite also engages beyond its membership through public engagement activities and open discussions.",
+              "COUNTER (2026): Its members appoint the board that sets strategic direction and has an advisory committee that is open to all members.",
+              "World Data System (2026): shows how roles can be defined across two bodies. Its Scientific Committee includes directors of member organisations and non-voting observers. Its Members Forum gives members a vote on items brought forward by the committee."
             ]
           }
         },
         {
           "id": "non-discriminatory",
           "title": "Non-discriminatory participation or membership",
-          "text": "We see the best option to be an “opt-in” approach with principles of non-discrimination and inclusivity, where any relevant group may express an interest and should be welcome. Representation in governance must reflect the character of the community or membership."
+          "text": "We see the best option to be an “opt-in” approach with principles of non-discrimination and inclusivity, where any relevant group may express an interest and should be welcome. Representation in governance must reflect the character of the community or membership.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "There are few clear ways for relevant stakeholder groups to join or take part. Eligibility criteria or participation processes are unclear or inconsistently applied. The infrastructure has limited evidence of who faces barriers to participation.",
+              "making-progress": "The eligibility criterion is published and offers clear ways to join, contribute or give feedback. Some barriers to non-discriminatory participation have been identified and are being addressed though some stakeholder groups are still underrepresented in governance.",
+              "high-adoption": "Relevant stakeholder groups can join or take part through accessible routes and clear, consistently applied criteria. The infrastructure regularly reviews who participates and whose perspectives are represented in governance."
+            },
+            "improve": [
+              "How can you make it easy for relevant stakeholders to join or contribute? Consider publishing a ‘get involved’ page explaining who can join, how decisions are made, and how people can contribute without membership e.g. working groups. Consultations, short term contributor roles.",
+              "Do you want to identify some barriers to participation? Review who applies, joins and stays involved. Ask underrepresented groups what makes participant difficult for them. Look at other barriers such as fees, language, accessibility, time zones etc. Try to pilot some services that will reduce barriers and evaluate if this changes participation."
+            ],
+            "examples": [
+              "DOAJ (2025): open access journals of all languages, disciplines and geographies. Wide representation of stakeholders on the Board and an Advisory Group that brings in community perspectives into work.",
+              "OpenAlex (2026): Offers several ways for community participation via advisory working groups, community curation pathways and community groups.",
+              "COUNTER (2024): Offered free membership options that facilitated greater participation from regions previously under-represented."
+            ]
+          }
         },
         {
           "id": "transparent-governance",
           "title": "Transparent governance",
-          "text": "To foster trust, the processes and policies for governing the organisation and selecting representatives to governance groups should be transparent (within the constraints of privacy laws)."
+          "text": "To foster trust, the processes and policies for governing the organisation and selecting representatives to governance groups should be transparent (within the constraints of privacy laws).",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Stakeholders have limited access to information about who governs the infrastructure, what authority each group has, or how representatives are selected. Decisions and their reasons are rarely communicated.",
+              "making-progress": "The infrastructure publishes its governance structure and some key documents, such as terms of reference or board membership. It has started to explain how representatives are selected or to share decision summaries, but the information is incomplete, outdated or published inconsistently.",
+              "high-adoption": "Stakeholders can easily find current information about who makes decisions, how representatives are nominated and selected, and how decisions are made. The infrastructure routinely publishes significant decisions and their reasons, with clear rules for what is kept confidential and why."
+            },
+            "improve": [
+              "What can we do to be more transparent? Consider publishing the governing bodies, members and their clearly defined roles on a public facing page as well as how appointments are made. Governance documentation should be maintained and properly archived.",
+              "How can we be more transparent about our appointments? Explain the process of shortlisting and selection, what criterion is used and how long each term is appointed for.",
+              "What if somethings are confidential? Still explain what is confidential and share the parts of the outcome that can give some insights without revealing sensitive details."
+            ],
+            "examples": [
+              "JOSS (2026): Publishes decisions and explanations even if discussions are internal.",
+              "COUNTER (2026): public call for board nominations and having up-to-date terms of reference for every committee, including clear terms of service."
+            ]
+          }
         },
         {
           "id": "cannot-lobby",
           "title": "Cannot lobby",
-          "text": "Infrastructure organisations should not lobby for regulatory change to cement their own positions or narrow self-interest. However, an infrastructure organisation’s role is to support its community, and this can include advocating for policy changes."
+          "text": "Infrastructure organisations should not lobby for regulatory change to cement their own positions or narrow self-interest. However, an infrastructure organisation’s role is to support its community, and this can include advocating for policy changes.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The infrastructure organisation has no clear position on policy engagement, or it seeks regulatory changes that would protect its own position or give it a privileged role. There is little evidence that it considers who benefits from the changes it supports.",
+              "making-progress": "The infrastructure organisation has stated that it will avoid lobbying for its own advantage. It can explain the community benefit of some policy positions, but how those positions are reviewed, agreed, or documented is still inconsistent.",
+              "high-adoption": "The infrastructure organisation has a clear, documented position and applies it consistently. It avoids seeking regulatory advantages for itself. When it advocates for change, it can show whose needs the change addresses, what evidence or community input informed its position, and how any direct organisational interest was handled."
+            },
+            "improve": [
+              "How to check if your advocacy services a wider community? Ask yourself: Would we still support this change if another provider delivered this service.",
+              "How to ensure your advocacy action are documented? If you take a policy position, note down the community informed input, analyse who will gain from the proposed changes and consider if your own infrastructure organisation stands to gain a privilege."
+            ],
+            "examples": [
+              "Peer Community In (2024): campaigned for a change in practices and policies for the promotion of a system of diamond publications/journals.",
+              "OAPEN and DOAB (2025):  They distinguish between lobbying (seeking legal and financial changes that directly benefit them)) and advocacy (professional influence in support of their mission). They co-coordinated a EU-funded policy project that produced a set of recommendations to all relevant stakeholders engaged in open access and scholarly books based on extensive research and community consultations across 39 countries."
+            ]
+          }
         },
         {
           "id": "living-will",
           "title": "Living will",
-          "text": "To build trust, organisations should establish and communicate clear commitments regarding their long-term stewardship responsibilities, including the principles by which assets, data, resources, services, and staff would be responsibly transferred to a successor or the organisation or service wound down. The commitments should address future governance, with defined criteria for acceptable successor organisations. This should include continued alignment with POSI and any legal or structural constraints."
+          "text": "To build trust, organisations should establish and communicate clear commitments regarding their long-term stewardship responsibilities, including the principles by which assets, data, resources, services, and staff would be responsibly transferred to a successor or the organisation or service wound down. The commitments should address future governance, with defined criteria for acceptable successor organisations. This should include continued alignment with POSI and any legal or structural constraints.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "There is no agreed plan for transferring or winding down the service. It is unclear who would make decisions, which resources need to be protected, and what would happen to users who depend on the service.",
+              "making-progress": "The infrastructure organisation has drafted a plan or put some arrangements in place, such as third-party archiving or an agreement covering selected assets. Key details remain unresolved, such as who can activate the plan, what makes a successor suitable, or how users would be supported during a handover or closure.",
+              "high-adoption": "The governing body has approved a living will and made its main commitments public. It explains when the plan would be used, who decides, what would be transferred, preserved or closed, and how users would be informed and supported. It sets criteria for a successor, including continued alignment with POSI, and is reviewed regularly."
+            },
+            "improve": [
+              "Have you considered developing a succession plan? To start this, walk through a set of scenarios with your team, such as losing core funding, changing hosting partners, or closing a core service. Identify how users would be affected and what could be archived for continued access or reuse. Record who owns each asset, what can be transferred, and who makes the decisions.",
+              "Have you thought about a potential successor and their role? Who can take over your product/service and what would they need to do, what will the cost of a handover be and how will users be notified. These are all key questions to consider."
+            ],
+            "examples": [
+              "CLOCKSS (2024): Has a succession plan that describes how it would wind down its archive and transfer assets for continued preservation to a successor. It also has a timeline for a review of this plan with its Board.",
+              "OAPEN (2025): Has an MOU with the Dutch National Library (KB) on the role of the KB in the living will of OAPEN. It is a document of mutual understanding between both parties regarding contingency arrangements for the transfer, preservation and continued open access to publications in the OAPEN Library."
+            ]
+          }
         },
         {
           "id": "regular-review",
           "title": "Regular review of purpose and community value",
-          "text": "Organisations and services should regularly review their relevance, effectiveness, and the level of community support to determine whether their continued operation is necessary. If no longer needed, they should take responsible steps to transition or wind down operations in consultation with the community and in alignment with their living will."
+          "text": "Organisations and services should regularly review their relevance, effectiveness, and the level of community support to determine whether their continued operation is necessary. If no longer needed, they should take responsible steps to transition or wind down operations in consultation with the community and in alignment with their living will.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The infrastructure organisation rarely reviews whether its purpose and services still meet community needs. There is limited evidence of how well the services work for the people who rely on them or whether the community still supports their continuation.",
+              "making-progress": "The infrastructure organisation has started reviewing community needs and service effectiveness, for example through a strategy review, user survey or analysis of usage. Reviews may be occasional, reach only some stakeholder groups, or have limited follow-through on findings.",
+              "high-adoption": "The infrastructure reviews its purpose and services and analyses feedback from relevant stakeholder groups with evidence of how well services work. Its governing body records and communicates decisions to continue, improve, transition or wind down services, and follows up on agreed actions."
+            },
+            "improve": [
+              "How can you embed this review process? Consider putting this on the governance calendar and assign an owner to the process",
+              "How can you review usage? This can be done via questionnaires to users, contributors or partners which services are relied on, and which stakeholder service needs remain unmet. Try to distinguish between usage and dependency – this means that even if a service is not being widely used, it may still be essential to a specialist community."
+            ],
+            "examples": [
+              "Journal of Open Source Software (2026) acknowledges that its purpose was a temporary solution to provide a means for software developers and maintainers to receive credit for their work. If research software were directly recognised and cited, and open software peer review became more widespread, the community might no longer need a journal as the route to recognition. That gives the organisation a concrete question to revisit as research practices change.",
+              "DataCite (2026): reviews its mission, relevance and effectiveness through its annual General Assembly and strategic planning processes. These mechanisms support ongoing assessment of community needs and ensure that DataCite’s activities continue to serve the global research community. If changes are required to its services, it gives advance notice to its stakeholders."
+            ]
+          }
         }
       ]
     },
@@ -107,42 +184,161 @@
         {
           "id": "transparent-operations",
           "title": "Transparent operations",
-          "text": "To enable organisational accountability and openness, the operating policies and procedures, detailed financials, sustainability models, fees, strategic and product roadmaps, organisational charts, and other appropriate operational information should be made openly available (within the constraints of privacy laws). Information should be available for investigation and reuse by the community."
+          "text": "To enable organisational accountability and openness, the operating policies and procedures, detailed financials, sustainability models, fees, strategic and product roadmaps, organisational charts, and other appropriate operational information should be made openly available (within the constraints of privacy laws). Information should be available for investigation and reuse by the community.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Little operational information is publicly available. Stakeholders have to ask for basic details about fees, funding, operating policies or planned changes",
+              "making-progress": "Key information is published, such as a fee schedule, annual report or strategic plan. Important details are still hard to find, incomplete or out of date.",
+              "high-adoption": "Operating policies and financial information, funding model, fees and organisation structure and strategic roadmaps are published and regularly updated. Stakeholders can find information with privacy and confidentiality limits explained where relevant."
+            },
+            "improve": [
+              "Have you thought about how to present this information? All operational information could be put in once place on the website and each document should be dated and an owner of the document listed.",
+              "Do users know what they are paying for? As an organisation you could consider showing your main sources of income, what service is supported via membership fees."
+            ],
+            "examples": [
+              "OpenAlex (2026): publishes pricing information, member information and public information about grant funding. This helps community to be able to see what they value but also how they are trying to sustain their work."
+            ]
+          }
         },
         {
           "id": "time-limited-funds",
           "title": "Time-limited funds are used only for time-limited activities",
-          "text": "Operations should be supported by sustainable revenue sources, whereas time-limited funds are used only for time-limited activities. Depending on grants to fund ongoing and/or long-term operations fully makes organisations fragile and distracts from maintaining core infrastructure."
+          "text": "Operations should be supported by sustainable revenue sources, whereas time-limited funds are used only for time-limited activities. Depending on grants to fund ongoing and/or long-term operations fully makes organisations fragile and distracts from maintaining core infrastructure.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Core operations depend substantially on funding with an end date. The infrastructure organisation has limited visibility into which recurring costs will be exposed when funding ends and how it will cover them",
+              "making-progress": "The infrastructure organisation distinguishes project spending from recurring operating costs and has identified where core services still depend on temporary funding. It is taking steps to secure sustainable funding or adjust the scope of those services.",
+              "high-adoption": "Sustainable revenue covers ongoing operations. Time-limited funding supports work with a defined scope and end date. Before accepting funding, the infrastructure identifies any ongoing costs the work will create and agrees how to fund, transfer or retire the resulting service."
+            },
+            "improve": [
+              "Have you considered how innovative projects will affect cost structures after the project ends? When project/grant funding is secured, consider how a service will be expanded or renewed or an additional feature will be added and how this will be paid for once the temporary funding comes to an end.",
+              "Have you mapped costs to funding sources? This mapping exercise can help record and analyse where all costs are paid from and if some funding ends, where there will be gaps."
+            ],
+            "examples": [
+              "Peer Community In (2024) reported funding regular operations through small contributions from research institutions and libraries. It uses temporary funding for specific needs or feature development.",
+              "OAPEN and DOAB (2025) day-to-day operations are supported by revenues from supporting libraries, service fees (publishers and research funders), private donations, and sponsorships. Project funds are used to support project work and pay the salaries of those who perform the project related tasks."
+            ]
+          }
         },
         {
           "id": "generate-surplus",
           "title": "Goal to generate surplus",
-          "text": "It is not enough to merely survive; organisations and services have to be able to adapt and change. Organisations and services that define long-term sustainability based only on recovering costs risk becoming brittle and stagnant. To weather economic, social and technological volatility, organisations and services need financial resources beyond immediate operating costs."
+          "text": "It is not enough to merely survive; organisations and services have to be able to adapt and change. Organisations and services that define long-term sustainability based only on recovering costs risk becoming brittle and stagnant. To weather economic, social and technological volatility, organisations and services need financial resources beyond immediate operating costs.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The budget focuses on covering immediate operating costs. There is little or no planned surplus, leaving limited room to absorb unexpected costs or invest in improvements",
+              "making-progress": "The infrastructure organisation has set a surplus goal and started to reflect it in its budget. Actual results vary, and it is developing a plan to generate a surplus more consistently and decide how to use it.",
+              "high-adoption": "The infrastructure organisation budgets for a surplus appropriate to its costs and risks, compares actual results with the target, and acts when it falls short. It has a clear process for allocating surplus to priorities such as building reserves, maintaining infrastructure or investing in service improvements."
+            },
+            "improve": [
+              "Hove you considered how to start? Start with a full cost of running the service including staff time, hosting, support, maintenance, periodic upgrading and then use this as a baseline to set a realistic surplus target.",
+              "Try to do a modelling exercise to gain further insight: what happens if a major supporter left or if one of your fixed costs rose? Use the results to review your target and analyse the impact on your surplus planning.",
+              "Have you analysed your figures? If you made plans you can compare actual figures with your planned figures, compare and assess what happened."
+            ],
+            "examples": [
+              "Rogue Scholar (2025) reported difficulty generating a surplus while offering its service free to authors and readers. It kept operating costs down through open-source software and automation, with donations helping to cover costs. This illustrates why reducing costs can be a first step towards building financial headroom.",
+              "Counter (2024) aims to end each year with a small surplus and use this to contribute towards their reserve policy and fund investments into meeting strategic objectives."
+            ]
+          }
         },
         {
           "id": "financial-reserves",
           "title": "Establish and maintain financial reserves guided by policy",
-          "text": "Organisations and services should have a clear policy on maintaining financial reserves, including the purpose, minimum and maximum level, and governance of these funds. The actual level of reserves should be determined and periodically reviewed by the governing body, ensuring that resources are available to support Living Will implementation, including an orderly wind-down, transition to a successor, or response to major unforeseen events. A financial reserve policy might include how funds will be held, under what circumstances they will be used, and how much would be necessary for an adequate wind-down or transfer of assets, given the complexity of the organisation’s infrastructure."
+          "text": "Organisations and services should have a clear policy on maintaining financial reserves, including the purpose, minimum and maximum level, and governance of these funds. The actual level of reserves should be determined and periodically reviewed by the governing body, ensuring that resources are available to support Living Will implementation, including an orderly wind-down, transition to a successor, or response to major unforeseen events. A financial reserve policy might include how funds will be held, under what circumstances they will be used, and how much would be necessary for an adequate wind-down or transfer of assets, given the complexity of the organisation’s infrastructure.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Reserves are limited or their purpose is unclear. There is little documented guidance on how much to hold, when funds can be used or who approves their use.",
+              "making-progress": "There is a strategy to build reserves and/or a policy has been adapted. The infrastructure organisation is working towards its target, clarifying permitted uses or establishing a regular review.",
+              "high-adoption": "Reserves are maintained and guided by an approved policy that defines their purpose, target range and conditions for use. The governing body regularly checks the balance against operating risks and the cost of carrying out the living will."
+            },
+            "improve": [
+              "What can a policy or funding plan look like? Review costs of operation as well as costs associated with a service transfer or an orderly wind -down. Consider hosting, archiving, handover etc. then based on these costs set a target, identify which funds are available for reservice and specify their use and how they will be replenished.",
+              "How can you build in a periodic review of reserves? This can be done during annual budgeting where the balance of reserves is compared with the original target and the assumptions of costs, funding and service responsibilities are reviewed."
+            ],
+            "examples": [
+              "Crossref (2024): met their goal of maintaining a contingency fund of 12 months of operating costs and topped up this fund in 2024 to keep pace with growing operating expenses.",
+              "COUNTER (2026): reported targeting 18 months of operating costs and reviewing both the amount and permitted uses of its reserves during annual budgeting."
+            ]
+          }
         },
         {
           "id": "mission-consistent-revenue",
           "title": "Mission-consistent revenue generation",
-          "text": "Revenue sources should be evaluated against the infrastructure’s mission and not run counter to the aims of the organisation or service."
+          "text": "Revenue sources should be evaluated against the infrastructure’s mission and not run counter to the aims of the organisation or service.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Revenue decisions focus on meeting funding needs. There is little evidence that the infrastructure considers how fees, sponsorship terms or funding conditions could affect its mission, priorities or the communities it serves.",
+              "making-progress": "There is some assessment of revenue sources against the organisations mission. It can explain how major sources support its work and has identified potential conflicts, but it does not yet apply consistent criteria when accepting new funding or renewing existing arrangements.",
+              "high-adoption": "The infrastructure organisation uses clear criteria to assess new and existing revenue sources, including their terms and effects on the service and its community. The governing body oversees this process and can show how it has accepted, amended or declined arrangements based on their fit with the mission."
+            },
+            "improve": [
+              "What makes income mission-consistent? Does it support a community need, keeps the service accessible to its intended users, and preserves the infrastructure’s ability to set priorities?",
+              "Have you considered a mission-fit assessment? All existing decisions around pricing, grant approvals, contract renewals, projects could be checked against a mission-fit assessment. Record decision making and what were the conditions for granting approvals."
+            ],
+            "examples": [
+              "CLOCKSS (2024); its board of librarians and publishers sets its strategy, policies and prices and their accounts are publicly accessible.",
+              "DataCite (2026) reported using membership fees, infrastructure service fees and mission-aligned project funding to support its core services. All revenue generating activities are designed to support and strengthen their mission and their governance bodies oversee financial operations and align with the organisation’s mission."
+            ]
+          }
         },
         {
           "id": "revenue-not-data",
           "title": "Revenue generated from services, not data",
-          "text": "Data related to the running of the scholarly infrastructure should be community property. Appropriate revenue sources might include value-added services, consulting, API Service Level Agreements, or membership fees."
+          "text": "Data related to the running of the scholarly infrastructure should be community property. Appropriate revenue sources might include value-added services, consulting, API Service Level Agreements, or membership fees.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The infrastructure organisation treats data generated or maintained through its work as an exclusive asset. Community access and reuse are limited, and income depends in part on charging for the data itself or for permission to reuse it.",
+              "making-progress": "The infrastructure organisation has identified which data it holds for the community and has begun making it available under clear reuse terms. It is developing income from services or membership, while some data still lacks a practical route for community access and reuse.",
+              "high-adoption": "The infrastructure stewards data on behalf of the community and makes it available for reuse under clear terms, within applicable privacy and legal constraints. Income comes from offerings such as value-added services, consulting, API service-level agreements or membership fees. People can obtain and reuse the community data without purchasing those offerings."
+            },
+            "improve": [
+              "What data do you hold on behalf of your community? Identify what your infrastructure collects, creates or maintains such as metadata records or identifiers. Record how each dataset can be accessed and reused and if any limits apply.",
+              "Have you done tests? Test if the community can actually reuse data by asking someone from outside your organisation to find a data set, understand its licence and reuse without purchasing a service membership."
+            ],
+            "examples": [
+              "DataCite (2026): metadata and identifier information is treated as a public good. Revenue is generated through a membership model and the provision of services ensuring financial sustainability while fully preserving openness and community access.",
+              "OpenAlex (2026): data remains open and will always be open. What we charge for are services around that infrastructure: support, enhanced access, memberships, and other value-added offerings."
+            ]
+          }
         },
         {
           "id": "volunteer-labour",
           "title": "Volunteer labour",
-          "text": "Organisations that rely on volunteers and their labour should recognise this as a valuable resource for the organisation’s long-term viability, and factor it into sustainability planning and risk management."
+          "text": "Organisations that rely on volunteers and their labour should recognise this as a valuable resource for the organisation’s long-term viability, and factor it into sustainability planning and risk management.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The infrastructure relies on volunteers but has limited insight into their workload or which activities would be disrupted if they were unavailable.",
+              "making-progress": "The infrastructure identifies volunteer roles and risks and is starting to improve support and share workloads. Some critical activities still have limited backup.",
+              "high-adoption": "The infrastructure supports volunteers, regularly reviews their workload and availability, and includes volunteer capacity and backup plans in its budget and risk planning."
+            },
+            "improve": [
+              "Have you done a mapping exercise on reliance on volunteers? List the tasks your volunteers carry out, the time they take and which services would be affected if fewer people are available.",
+              "Have you planned for reduced capacity? Ask what would happen if several volunteers stepped back at once. Decide which work must continue, what can pause and where you need backup or paid capacity."
+            ],
+            "examples": [
+              "COUNTER (2026) documents what volunteers are asked to do, includes volunteer dependence in its risk assessment and is expanding the pool of people involved across activities."
+            ]
+          }
         },
         {
           "id": "transition-planning",
           "title": "Transition planning",
-          "text": "Organisations that are heavily dependent on a limited number of individuals should take steps to reduce their dependence on these individuals, including via transition and succession planning, so that the organisation is not at risk of collapse in the event of their departure."
+          "text": "Organisations that are heavily dependent on a limited number of individuals should take steps to reduce their dependence on these individuals, including via transition and succession planning, so that the organisation is not at risk of collapse in the event of their departure.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Critical work depends on a few individuals, with little documentation or backup if they leave.",
+              "making-progress": "The infrastructure organisation has identified key dependencies and started documenting tasks or training backups. Some critical roles still lack a workable handover plan.",
+              "high-adoption": "Critical roles have trained backups and up-to-date handover plans. The infrastructure organisation regularly checks that others can take over, including at short notice."
+            },
+            "improve": [
+              "Have you identified which people are essential? Look at who can deploy software, renew contracts, authorise payments or make urgent decisions.",
+              "You have a back-up – have you tested it? Have the back up carry out the critical task using the documentation that has been provided. Are there any gaps?"
+            ],
+            "examples": [
+              "JOSS (2026): identified how a transition that is changing the way a role is defined could lead to future transition and succession planning challenges.",
+              "DataCite (2026) recognises how transition planning is a core element of sustainability and risk management. Institutional knowledge is supported by internal documentation and shared code repositories so that knowledge and code remain accessible and not reliant on individuals."
+            ]
+          }
         }
       ]
     },
@@ -153,27 +349,99 @@
         {
           "id": "open-source",
           "title": "Open source",
-          "text": "All software and non-physical assets required to run the infrastructure should be available under an open-source licence. This does not include other software that may be involved with running the organisation."
+          "text": "All software and non-physical assets required to run the infrastructure should be available under an open-source licence. This does not include other software that may be involved with running the organisation.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The service relies on closed-source components, or the licences for essential software and assets are unclear.",
+              "making-progress": "The infrastructure has released some essential components under open-source licences and is working to open or replace the remaining ones.",
+              "high-adoption": "All software and non-physical assets required to run the service are available under open-source licences. Their locations, licences and dependencies are documented so others can find and use them."
+            },
+            "improve": [
+              "Analyse open and closed components: where you have the rights, publish them under an open-source licence. Where you depend on proprietary components, plan how to replace them."
+            ],
+            "examples": [
+              "Thoth Open Metadata (2026) reported publishing its codebase on GitHub under the Apache 2.0 licence, alongside public API documentation and technical resources."
+            ]
+          }
         },
         {
           "id": "open-secure-data",
           "title": "Ensure open and secure data accessibility within legal and ethical constraints",
-          "text": "To support potential forking or replication, infrastructure should aim to make all relevant data openly available, following best practices such as applying a CC0 waiver where appropriate. This must be balanced with compliance with privacy, data protection, and security requirements. Organisations should have a clear policy outlining how private or sensitive data will be handled—particularly in the event of a transfer to another organisation—to ensure continuity, legal compliance, and responsible stewardship."
+          "text": "To support potential forking or replication, infrastructure should aim to make all relevant data openly available, following best practices such as applying a CC0 waiver where appropriate. This must be balanced with compliance with privacy, data protection, and security requirements. Organisations should have a clear policy outlining how private or sensitive data will be handled—particularly in the event of a transfer to another organisation—to ensure continuity, legal compliance, and responsible stewardship.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Data needed to replicate the service is hard to obtain or reuse. There is little guidance on how to protect sensitive data or handle it during a transfer.",
+              "making-progress": "The infrastructure organisation makes some relevant data openly reusable and has begun documenting safeguards for sensitive data. Gaps remain in data coverage, reuse terms or transfer procedures.",
+              "high-adoption": "Data needed to replicate the service is openly available in reusable formats wherever possible, with clear terms such as CC0 where appropriate. A documented policy sets out how sensitive data is protected and how any transfer will be assessed, authorised and carried out securely."
+            },
+            "improve": [
+              "List the data needed to replicate the service. Record what can be released openly, what requires safeguards and why. Check whether aggregation or redaction would allow more data to be shared safely.",
+              "Have you tested if your open data is usable? Ask someone outside the team to find the download, check the reuse terms and import the data. Use the test to identify missing fields, unclear documentation or incomplete exports."
+            ],
+            "examples": [
+              "DataCite (2026) reported releasing its DOI metadata file under CC0 and applying safeguards to non-public or sensitive information."
+            ]
+          }
         },
         {
           "id": "available-preserved",
           "title": "Available and preserved",
-          "text": "It is not enough that content, data, and software be “open” if there is no practical way to obtain them. These resources should be made easily available with clear public documentation about where they are and how to access them, as well as an open licence where possible. It is not enough that “open” resources are available. In line with the Living Will, it is essential to deposit content, data, and software with at least one trusted third-party digital archive."
+          "text": "It is not enough that content, data, and software be “open” if there is no practical way to obtain them. These resources should be made easily available with clear public documentation about where they are and how to access them, as well as an open licence where possible. It is not enough that “open” resources are available. In line with the Living Will, it is essential to deposit content, data, and software with at least one trusted third-party digital archive.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Resources are hard to find or obtain and depend on the infrastructure’s own systems for continued access.",
+              "making-progress": "The infrastructure organisation offers documented access to some resources and has deposited selected assets with a third-party archive. Gaps remain in what users can retrieve or what the archive preserves.",
+              "high-adoption": "Users can easily find and obtain relevant content, data and software, with clear access instructions and open licences where possible. At least one trusted third-party digital archive preserves these resources, and the living will describes how access would continue."
+            },
+            "improve": [
+              "Publish a “Where to get our resources” page. Link to downloads, data snapshots and software releases. For each, explain what is included, how to obtain it and what licence applies.",
+              "Check what the archive actually holds. Compare its holdings with your inventory. Agree which versions to deposit, how often to update them and how someone could retrieve them if the service closed. Record those arrangements in the living will.",
+              "Test retrieval without your own systems. Ask someone to find and retrieve a representative dataset or software release from the archive without relying on your website, API or staff. Fix any gaps the test reveals."
+            ],
+            "examples": [
+              "Journal of Open Source Software (2026) reported making its papers and DOI metadata available on GitHub and preserving papers and peer reviews with Portico."
+            ]
+          }
         },
         {
           "id": "patent-non-assertion",
           "title": "Patent non-assertion",
-          "text": "The organisation should commit to a patent non-assertion policy or covenant. The organisation may obtain patents to protect its own operations, but not use them to prevent the community from replicating the infrastructure."
+          "text": "The organisation should commit to a patent non-assertion policy or covenant. The organisation may obtain patents to protect its own operations, but not use them to prevent the community from replicating the infrastructure.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "The organisation has no documented commitment on how it would use patents that could affect community replication.",
+              "making-progress": "The organisation has stated its intent or drafted a commitment. The policy still needs formal approval, clearer scope or publication.",
+              "high-adoption": "The organisation has formally adopted and published a policy or covenant committing to refrain from using patents to block community replication. The policy explains what it covers and how it applies if the organisation acquires patents in future."
+            },
+            "improve": [
+              "What can you include in a policy or commitment? What assurance would someone would need before replicating your infrastructure. Use that to define the scope of your policy.",
+              "Build it into future decisions. Revisit the commitment if the organisation acquires patents or changes ownership so that the community’s ability to replicate the infrastructure remains protected."
+            ],
+            "examples": [
+              "Thoth Open Metadata (2026) already has a open data practices but it has identified from its self assessment, that drafting a public non-assertion statement would be a concrete next step.",
+              "OPERAS (2024) commits to a patent non-assertion covenant. Generally speaking, the organisation promotes open source services."
+            ]
+          }
         },
         {
           "id": "interoperability-standards",
           "title": "Prioritise interoperability and open standards to ensure continuity and resilience",
-          "text": "Infrastructures should adopt and support widely accepted open standards—both formal and de facto—to ensure that systems, data, and services can be replicated, migrated, or integrated with minimal disruption without the use of proprietary extensions or software. Where relevant, organisations should document dependencies on standards."
+          "text": "Infrastructures should adopt and support widely accepted open standards—both formal and de facto—to ensure that systems, data, and services can be replicated, migrated, or integrated with minimal disruption without the use of proprietary extensions or software. Where relevant, organisations should document dependencies on standards.",
+          "guidance": {
+            "levels": {
+              "low-adoption": "Key data formats or interfaces depend on proprietary software or extensions. The dependencies are poorly documented, making integration or migration difficult.",
+              "making-progress": "The infrastructure uses open standards for some key formats or interfaces and has begun documenting them. Some workflows still require proprietary components or custom workarounds.",
+              "high-adoption": "Key data formats and interfaces use widely accepted open standards, with versions and dependencies documented. The infrastructure has demonstrated that critical data or workflows can be integrated, migrated or replicated without requiring proprietary software or extensions."
+            },
+            "improve": [
+              "Have you considered mapping workflows? Select a critical workflow and map how data enters and leaves the service. Identify where a proprietary format, extension or tool would complicate a move to another system.",
+              "Document how you use each standard. Include the version, any extensions, and a working sample export or API response. Show how identifiers and relationships are represented so others can preserve them during migration."
+            ],
+            "examples": [
+              "COUNTER (2026) uses shared standards to exchange usage reports across different systems. This gives implementers shared specifications for exchanging usage information.",
+              "Thoth Open Metadata (2026) reported offering book metadata in a wide range of formats through its interface and open protocols and APIs. It actively collaborates with open infrastructure platforms. Practicing this principle ensures continuity and resilience beyond the Thoth itself."
+            ]
+          }
         }
       ]
     },
