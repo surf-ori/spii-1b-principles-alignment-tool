@@ -103,7 +103,8 @@
   .i-steps li { display: inline-flex; align-items: center; }
   .i-step-x { border: 0; background: none; color: var(--muted-foreground, #4d5850); cursor: pointer; font-size: 1rem; padding: 0 .3rem; margin-left: -.15rem; }
   .i-step-add { border-style: dashed; padding-left: .8rem; font-weight: 600; }
-  .i-next { display: flex; justify-content: flex-end; margin: 1.5rem 0 .5rem; }
+  .i-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin: 1.5rem 0 .5rem; padding: .9rem 1rem; border: 1px solid var(--border, #d9d4c3); border-radius: .75rem; background: var(--card, #fff); }
+  .i-next .grow { flex: 1 1 auto; } .i-next-label { font-weight: 700; }
   .fw-static { display: flex; align-items: center; min-height: 2.4rem; padding: .3rem .7rem; border: 1px solid var(--border, #d9d4c3); border-radius: .5rem; background: var(--muted, #eeebdf); font-weight: 600; }
   .tips.todo p { margin: .2rem 0 0; }
   /* simple and expert mode */
@@ -125,7 +126,7 @@
   details.intro > summary h2 { font-size: 1.15rem; margin: 0; } details.fold > summary h3 { font-size: 1rem; margin: 0; }
   details.intro p { max-width: 75ch; }
   .fields .scale-switch, .scale-switch { display: flex; align-items: center; gap: .45rem; margin-top: .5rem; font-size: .85rem; text-transform: none; letter-spacing: normal; font-weight: 500; color: var(--foreground); }
-  .fields .scale-switch input[type="checkbox"] { width: 2.3rem; min-width: 2.3rem; height: 1.25rem; flex: none; margin: 0; padding: 0; } .small-btn { font-size: .8rem; padding: .15rem .5rem; }
+  .fields .scale-switch input[type="checkbox"] { -webkit-appearance: checkbox; appearance: auto; width: 1.1rem; min-width: 1.1rem; height: 1.1rem; flex: none; margin: 0; padding: 0; accent-color: var(--spii-green, #1f5c43); cursor: pointer; } .small-btn { font-size: .8rem; padding: .15rem .5rem; }
   .refl-label { display: block; font-weight: 700; margin: .8rem 0 .3rem; } .refl-label .req { font-weight: 600; font-size: .75rem; color: var(--warning, #9a5b00); margin-left: .3rem; }
   .p-more textarea.note { width: 100%; min-height: 140px; resize: vertical; }
   .refl-chip { border: 1px dashed var(--border, #d9d4c3); background: transparent; color: var(--foreground); border-radius: 999px; padding: .3rem .8rem; cursor: pointer; font: inherit; font-size: .85rem; white-space: nowrap; }
@@ -730,9 +731,9 @@
     if (fids.some((fid) => isInterop(fid) && answered(fid))) JOURNEY.mark("check");
   }
   // a step is done: described (in the catalogue, in this browser or published), principles or interoperability answered
-  // The scale (levels) of an assessment can be switched off: a reflective exercise. Off by default for the principles,
-  // on for interoperability (the checks fill it in). Done: the reflection written, and a level chosen when the scale is on.
-  function scaleOn(inf, fid) { if (EMBED) return true; /* an embedded chart is a chart of the levels */ const v = inf && inf.scale && inf.scale[fid]; return typeof v === "boolean" ? v : isInterop(fid); }
+  // The scale (levels) of an assessment can be switched off: a reflective exercise. Off by default, for the principles and (since 18 December)
+  // for the interoperability guidelines too; what the checks fill in is kept. Done: the reflection written, and a level chosen when the scale is on.
+  function scaleOn(inf, fid) { if (EMBED) return true; /* an embedded chart is a chart of the levels */ const v = inf && inf.scale && inf.scale[fid]; return typeof v === "boolean" ? v : false; } // off by default, also for the interoperability guidelines (18 Dec)
   function principleDone(inf, fid, p, sc) {
     const a = ((inf.alignments || {})[fid] || {})[p.id] || {};
     return !!String(a.note || "").trim() && (!sc || !!a.level);
@@ -1178,6 +1179,7 @@
           named: (name) => { const inf = db.infras.find((i) => i.id === catFor); if (!inf || view.id !== inf.id) return; inf.name = String(name || "").slice(0, 200); save(); renderTabs(); setHash(); const w = $("#i-stepbar .who"); if (w) w.textContent = inf.name || "Your infrastructure"; },
           status: (id) => { const inf = db.infras.find((i) => i.serviceId === id); return inf ? { described: true, assessments: assessmentStatus(inf) } : null; },
           basic: true, // this app shows the basic description in its own first card (the same in every step)
+          bar: true, // and its own bar (Save, What's next) between the form and what the form makes
           changed: basicFromCatalogue, // the form changed the basic description (a page read, a service picked): the card follows
           fair: () => fairChoices(db.infras.find((i) => i.id === catFor)), // what the interoperability step's Part B questions say
         },
@@ -1406,11 +1408,12 @@
   // ---------- one infrastructure ----------
   function stepBar(inf) {
     const bar = $("#i-stepbar"); if (!bar) return;
-    const sf = view.step !== "describe" ? stepFwOf(view.step) : null, pr = progressOf(inf, sf);
+    const sf = view.step !== "describe" ? stepFwOf(view.step) : null, pr = progressOf(inf, sf), dr = view.step === "describe" && DESC_REQ && DESC_REQ.total ? DESC_REQ : null;
     bar.innerHTML = `<span class="who">${esc(inf.name || "Your infrastructure")}</span>
       <ol class="i-steps" aria-label="The steps for this infrastructure">${stepsOf(inf).map(([st, label, d], i) => `<li><button type="button" class="i-step${stepDone(inf, st) ? " done" : ""}" data-step="${esc(st)}" data-deliverable="${d}"${view.step === st ? ' aria-current="step"' : ""} title="${stepDone(inf, st) ? "Done" : "Not done yet"}"><span class="n">${stepDone(inf, st) ? "✓" : i + 1}</span>${esc(label)}</button>${/^fw:/.test(st) ? `<button type="button" class="i-step-x" data-drop="${esc(st.slice(3))}" title="Remove this assessment (its answers stay in this browser)" aria-label="Remove the assessment ${esc(label)}">×</button>` : ""}</li>`).join("")}
         <li class="expert-only"><button type="button" class="i-step i-step-add" id="i-add-assessment" title="Add an assessment with another framework (FAIR, GORC, CARE, …)">+ Add assessment</button></li></ol>
-      ${sf ? `<div class="i-progress" role="status" title="What is required: a reflection for every principle${scaleOn(inf, sf.id) ? ", and a level" : ""}"><span class="pr-text"><b>${pr.done}</b> of ${pr.total} done <span class="muted">(${scaleOn(inf, sf.id) ? "a level and a reflection each" : "a reflection each"})</span></span><span class="pr-bar"><span style="width:${pr.total ? (100 * pr.done) / pr.total : 0}%"></span></span><span class="saved muted small">✓ Saved in this browser</span></div>` : ""}`;
+      ${sf ? `<div class="i-progress" role="status" title="What is required: a reflection for every principle${scaleOn(inf, sf.id) ? ", and a level" : ""}"><span class="pr-text"><b>${pr.done}</b> of ${pr.total} done <span class="muted">(${scaleOn(inf, sf.id) ? "a level and a reflection each" : "a reflection each"})</span></span><span class="pr-bar"><span style="width:${pr.total ? (100 * pr.done) / pr.total : 0}%"></span></span><span class="saved muted small">✓ Saved in this browser</span></div>` : ""}
+      ${dr ? `<div class="i-progress" role="status" title="${dr.missing.length ? "Still to fill in: " + esc(dr.missing.join(", ")) : "All required fields are filled in"}"><span class="pr-text"><strong>${dr.done}</strong> of ${dr.total} required fields filled in</span><span class="pr-bar"><span style="width:${(100 * dr.done) / dr.total}%"></span></span><span class="saved muted small">${inf.serviceId ? "✓ In the catalogue, in this browser" : "✓ Draft kept in this browser"}</span></div>` : ""}`;
     bar.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => go("infra", inf.id, b.dataset.step)));
     bar.querySelectorAll("[data-drop]").forEach((b) => (b.onclick = () => {
       const f = fwById(b.dataset.drop);
@@ -1431,23 +1434,31 @@
   }
   $("#btn-export").addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); openExport($("#btn-export")); }, true);
   // the button at the bottom of each step: on to the next one
+  // The same bar at the bottom of every step: Save (Word, or send to share) and What's next: the other steps that are
+  // not complete yet, the one after this first; Finish when they all are. What the step makes (the files of
+  // Describe, the summaries and the radar) comes after the bar.
+  function stepComplete(inf, st) {
+    if (st === "describe") return !!inf.serviceId;
+    const a = assessmentStatus(inf).find((x) => x.step === st); return !!(a && a.complete);
+  }
   function nextStepHtml(inf) {
-    const all = stepsOf(inf), at = all.findIndex((x) => x[0] === view.step), next = all[at + 1];
-    const label = view.step === "describe" ? "Save and go to the next step" : "Next step";
-    return `<div class="i-next"><button type="button" class="btn" id="i-save" title="Save your work as a file, or send it to share">Save</button>${next ? `<button type="button" class="btn primary" id="i-next" data-to="${esc(next[0])}">${label}: ${esc(next[1])} ›</button>` : `<button type="button" class="btn primary" id="i-next" data-to="" title="Back to it in the catalogue, with your summary to save and propose for review">Finish ›</button>`}</div>`;
+    const all = stepsOf(inf), at = Math.max(0, all.findIndex((x) => x[0] === view.step));
+    const todo = all.slice(at + 1).concat(all.slice(0, at)).filter(([st]) => !stepComplete(inf, st));
+    const num = (st) => all.findIndex((x) => x[0] === st) + 1;
+    const btns = todo.map(([st, label], i) => `<button type="button" class="btn${i ? "" : " primary"}"${i ? "" : ' id="i-next"'} data-to="${esc(st)}">${num(st)}. ${esc(label)} ›</button>`).join("");
+    return `<div class="i-next"><button type="button" class="btn" id="i-save" title="Save your work as a Word report, or send it to share">Save</button><span class="grow"></span>${todo.length ? `<span class="i-next-label">What's next:</span>${btns}` : `<button type="button" class="btn primary" id="i-next">Finish ›</button>`}</div>`;
   }
   function bindNext(inf) {
     const sv = $("#i-save"); if (sv) sv.onclick = () => openExport(sv);
-    const b = $("#i-next"); if (!b) return;
-    b.onclick = () => {
-      const to = b.dataset.to;
+    const go1 = (to) => {
       if (view.step === "describe") { // the description is saved first (the catalogue's Save), when it has a name
-        const name = $("#a-name"), sv = $("#a-save");
-        if (name && sv && name.value.trim()) sv.click();
-        else if (name && !name.value.trim() && !inf.serviceId) { name.reportValidity(); return; }
+        const name = $("#a-name"), save = $("#a-save");
+        if (name && save && name.value.trim()) save.click();
+        else if (name && !name.value.trim() && !inf.serviceId) { const n = $("#i-name"); if (n) { n.focus(); n.reportValidity && n.setCustomValidity("Give the infrastructure a name first."); n.reportValidity(); n.setCustomValidity(""); } return; }
       }
       if (to) go("infra", inf.id, to); else finish(inf);
     };
+    document.querySelectorAll(".i-next [data-to], .i-next #i-next").forEach((b) => (b.onclick = () => go1(b.dataset.to)));
   }
   function summaryService(inf) { return { id: inf.serviceId, name: inf.name, description: inf.description, webpage: inf.url, address: checkAddressOf(inf), landscape: Array.isArray(inf.landscape) ? inf.landscape : [] }; }
   function finish(inf) {
@@ -1599,9 +1610,14 @@
     if (useTaxonomy() && TAX && LAND().get(inf).length) p["catalogue.landscape"] = landscapeOf(inf);
     CATAPI.set(p);
   }
+  let DESC_REQ = null; // the required fields of the description: { done, total, missing }, from the catalogue's form
   function basicFromCatalogue(v) {
     const inf = db.infras.find((i) => i.id === catFor);
     if (!inf || !v || view.name !== "infra" || view.id !== inf.id || view.step !== "describe") return;
+    if (v.required && typeof v.required.total === "number") {
+      const r = { done: +v.required.done || 0, total: +v.required.total || 0, missing: (v.required.missing || []).map(String) };
+      if (JSON.stringify(r) !== JSON.stringify(DESC_REQ)) { DESC_REQ = r; stepBar(inf); }
+    }
     const map = { name: ["name", "#i-name"], description: ["description", "#i-desc"], webpage: ["url", "#i-url"], filledInBy: ["assessors", "#i-who"], filledInOn: ["date", "#i-date"] };
     let changed = false;
     Object.keys(map).forEach((k) => {
@@ -1624,18 +1640,21 @@
     return out;
   }
   function renderDescribe(main, inf) {
+    DESC_REQ = null;
     main.innerHTML = `
       <button class="back" id="i-back">‹ Overview</button>
       <div class="i-stepbar" id="i-stepbar"></div>
       ${basicCard(inf, "Date", "")}
       <p class="muted small">The description is the infrastructure's record in the SURF EOSC Node service catalogue: saved in this browser, and proposed to the catalogue (a GitHub issue a curator reviews) when you are ready.</p>
-      <div id="cat-slot"></div>
-      ${nextStepHtml(inf)}`;
+      <div id="cat-slot"></div>`;
     $("#i-back").onclick = () => go("overview");
-    stepBar(inf); bindNext(inf); bindBasic(inf, () => pushBasic(inf));
+    stepBar(inf); bindBasic(inf, () => pushBasic(inf));
     placeCatalogue($("#cat-slot"));
+    const hostBar = () => { const slot = document.getElementById("a-host-bar"); if (slot) { slot.innerHTML = nextStepHtml(inf); bindNext(inf); } };
+    hostBar();
     loadCatalogue().then((api) => {
       if (view.name !== "infra" || view.id !== inf.id || view.step !== "describe") return;
+      hostBar();
       if (catFor === inf.id) { api.show("add"); pushBasic(inf); return; }
       catFor = inf.id;
       let draft = null; try { draft = JSON.parse(localStorage.getItem("eosc-catalogue.add.v1")); } catch (e) {}
@@ -1646,6 +1665,7 @@
     });
   }
   function renderInfra(main, inf) {
+    { const slot = document.getElementById("a-host-bar"); if (slot) slot.innerHTML = ""; }
     if (view.step === "describe") return renderDescribe(main, inf);
     const INTEROP = view.step === "interop" || !!(stepFw() && isInterop(stepFw().id));
     const SC = scaleOn(inf, FW.id);
@@ -1655,7 +1675,7 @@
       ${introHtml(FW)}
       ${basicCard(inf, "Assessment date", `
           <div><span class="field-label">Assessment framework</span><div class="fw-static" id="i-fw" title="${esc(FW.title)}">${esc(fwShort(FW))}</div>
-            <label class="scale-switch"><input type="checkbox" role="switch" id="i-scale"${SC ? " checked" : ""}> Use a scale <span class="muted">(a level per principle)</span></label>${SC ? ' <button type="button" class="btn ghost small-btn" id="i-scale-edit">Customise the scale</button>' : ""}</div>`)}
+            <label class="scale-switch"><input type="checkbox" id="i-scale"${SC ? " checked" : ""}> Use a scale <span class="muted">(a level per principle)</span></label>${SC ? ' <button type="button" class="btn ghost small-btn" id="i-scale-edit">Customise the scale</button>' : ""}</div>`)}
       ${INTEROP ? checkCard(inf) : ""}
       <p class="hint">${iBtn("principles")} ${SC ? "Click a principle to read it, what each level looks like, and to write your reflection. Choose a level with the buttons, or with the keys 1, 2, 3 and 0 (not applicable) when a principle has focus." : "Click a principle to read it and to write your reflection: how it applies to your infrastructure, with evidence. Every principle needs one."}</p>
       <div id="i-principles"></div>
