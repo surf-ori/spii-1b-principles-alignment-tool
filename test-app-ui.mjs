@@ -233,7 +233,7 @@ export default async function ({ check, ROOT }) {
             check("descriptions hidden while off", (await first.locator(".status-guidance").first().isHidden()) && (await first.locator(".principle-guidance").isHidden()));
             await sw.check();
             const texts = await first.locator(".status-guidance").allInnerTexts();
-            check("switched on: a description on each level card", texts.length === 3 && /limited evidence/.test(texts[0]) && /broad reach and demonstratable evidence/.test(texts[2]), texts.join(" | "));
+            check("switched on: a description on each level card", texts.length === 3 && /limited evidence/.test(texts[0]) && /broad reach and demonstrable evidence/.test(texts[2]), texts.join(" | "));
             check("plus ideas to improve and examples", /Ideas on how to improve adoption/.test(await first.locator(".principle-guidance").innerText()) && /ROR/.test(await first.locator(".principle-guidance").innerText()));
             check("principles without descriptions stay as they were", (await page.locator("#principle-posi-autonomy .status-guidance, #principle-posi-autonomy .principle-guidance").count()) === 0);
             await page.reload();
@@ -336,7 +336,7 @@ export default async function ({ check, ROOT }) {
                 const cov = posi.sections[0].principles[0].guidance;
                 check("POSI guidance (Dec 2026): the levels, ideas and examples of the document; its link a link", /^The coverage of infrastructure is to a few communities/.test(cov.levels["low-adoption"]) && cov.examples[0].includes("[Members Map - World Data System](https://worlddatasystem.org/members/members-map/)") && posi.sections.slice(0, 3).every((s) => s.principles.every((p) => p.guidance && Object.keys(p.guidance.levels).length === 3 && p.guidance.improve.length && p.guidance.examples.length)));
             }
-            check("Tool: a principle unfolds its level descriptions", (await page.locator("#p-coverage .rubric > div").count()) === 3 && /broad reach and demonstratable evidence/.test(await page.locator("#p-coverage .rubric").innerText()));
+            check("Tool: a principle unfolds its level descriptions", (await page.locator("#p-coverage .rubric > div").count()) === 3 && /broad reach and demonstrable evidence/.test(await page.locator("#p-coverage .rubric").innerText()));
             await page.click('.info-i[data-info="landscape"]');
             check("Tool (G6): the (i) of the research activities credits MaLDReTH", /MaLDReTH/.test(await page.locator("#info-pop").innerText()));
             await page.keyboard.press("Escape");

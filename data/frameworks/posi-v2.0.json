@@ -40,7 +40,7 @@
             "levels": {
               "low-adoption": "The coverage of infrastructure is to a few communities and there is limited evidence of who uses or contributes to the service and which research communities or research outputs are underserved.",
               "making-progress": "There are early signs of wider use or participation and evidence to support this. Steps are being taken to broaden coverage by continuing identification of gaps and ideas on how to meet them.",
-              "high-adoption": "There is broad reach and demonstratable evidence to support this. There are regular reviews of coverage and clear identification of actions that have helped close gaps."
+              "high-adoption": "There is broad reach and demonstrable evidence to support this. There are regular reviews of coverage and clear identification of actions that have helped close gaps."
             },
             "improve": [
               "Do you want to understand your reach? Try mapping users or contributors by discipline, region or institution type. Look for a baseline showing who is represented and where coverage is thinner.",
@@ -126,12 +126,12 @@
               "high-adoption": "The infrastructure organisation has a clear, documented position and applies it consistently. It avoids seeking regulatory advantages for itself. When it advocates for change, it can show whose needs the change addresses, what evidence or community input informed its position, and how any direct organisational interest was handled."
             },
             "improve": [
-              "How to check if your advocacy services a wider community? Ask yourself: Would we still support this change if another provider delivered this service.",
+              "How to check if your advocacy serves a wider community? Ask yourself: Would we still support this change if another provider delivered this service.",
               "How to ensure your advocacy action are documented? If you take a policy position, note down the community informed input, analyse who will gain from the proposed changes and consider if your own infrastructure organisation stands to gain a privilege."
             ],
             "examples": [
               "Peer Community In (2024): campaigned for a change in practices and policies for the promotion of a system of diamond publications/journals.",
-              "OAPEN and DOAB (2025):  They distinguish between lobbying (seeking legal and financial changes that directly benefit them)) and advocacy (professional influence in support of their mission). They co-coordinated a EU-funded policy project that produced a set of recommendations to all relevant stakeholders engaged in open access and scholarly books based on extensive research and community consultations across 39 countries."
+              "OAPEN and DOAB (2025): They distinguish between lobbying (seeking legal and financial changes that directly benefit them) and advocacy (professional influence in support of their mission). They co-coordinated a EU-funded policy project that produced a set of recommendations to all relevant stakeholders engaged in open access and scholarly books based on extensive research and community consultations across 39 countries."
             ]
           }
         },
@@ -166,7 +166,7 @@
               "high-adoption": "The infrastructure reviews its purpose and services and analyses feedback from relevant stakeholder groups with evidence of how well services work. Its governing body records and communicates decisions to continue, improve, transition or wind down services, and follows up on agreed actions."
             },
             "improve": [
-              "How can you embed this review process? Consider putting this on the governance calendar and assign an owner to the process",
+              "How can you embed this review process? Consider putting this on the governance calendar and assign an owner to the process.",
               "How can you review usage? This can be done via questionnaires to users, contributors or partners which services are relied on, and which stakeholder service needs remain unmet. Try to distinguish between usage and dependency – this means that even if a service is not being widely used, it may still be essential to a specialist community."
             ],
             "examples": [
@@ -187,12 +187,12 @@
           "text": "To enable organisational accountability and openness, the operating policies and procedures, detailed financials, sustainability models, fees, strategic and product roadmaps, organisational charts, and other appropriate operational information should be made openly available (within the constraints of privacy laws). Information should be available for investigation and reuse by the community.",
           "guidance": {
             "levels": {
-              "low-adoption": "Little operational information is publicly available. Stakeholders have to ask for basic details about fees, funding, operating policies or planned changes",
+              "low-adoption": "Little operational information is publicly available. Stakeholders have to ask for basic details about fees, funding, operating policies or planned changes.",
               "making-progress": "Key information is published, such as a fee schedule, annual report or strategic plan. Important details are still hard to find, incomplete or out of date.",
               "high-adoption": "Operating policies and financial information, funding model, fees and organisation structure and strategic roadmaps are published and regularly updated. Stakeholders can find information with privacy and confidentiality limits explained where relevant."
             },
             "improve": [
-              "Have you thought about how to present this information? All operational information could be put in once place on the website and each document should be dated and an owner of the document listed.",
+              "Have you thought about how to present this information? All operational information could be put in one place on the website and each document should be dated and an owner of the document listed.",
               "Do users know what they are paying for? As an organisation you could consider showing your main sources of income, what service is supported via membership fees."
             ],
             "examples": [
@@ -206,7 +206,7 @@
           "text": "Operations should be supported by sustainable revenue sources, whereas time-limited funds are used only for time-limited activities. Depending on grants to fund ongoing and/or long-term operations fully makes organisations fragile and distracts from maintaining core infrastructure.",
           "guidance": {
             "levels": {
-              "low-adoption": "Core operations depend substantially on funding with an end date. The infrastructure organisation has limited visibility into which recurring costs will be exposed when funding ends and how it will cover them",
+              "low-adoption": "Core operations depend substantially on funding with an end date. The infrastructure organisation has limited visibility into which recurring costs will be exposed when funding ends and how it will cover them.",
               "making-progress": "The infrastructure organisation distinguishes project spending from recurring operating costs and has identified where core services still depend on temporary funding. It is taking steps to secure sustainable funding or adjust the scope of those services.",
               "high-adoption": "Sustainable revenue covers ongoing operations. Time-limited funding supports work with a defined scope and end date. Before accepting funding, the infrastructure identifies any ongoing costs the work will create and agrees how to fund, transfer or retire the resulting service."
             },
@@ -226,12 +226,12 @@
           "text": "It is not enough to merely survive; organisations and services have to be able to adapt and change. Organisations and services that define long-term sustainability based only on recovering costs risk becoming brittle and stagnant. To weather economic, social and technological volatility, organisations and services need financial resources beyond immediate operating costs.",
           "guidance": {
             "levels": {
-              "low-adoption": "The budget focuses on covering immediate operating costs. There is little or no planned surplus, leaving limited room to absorb unexpected costs or invest in improvements",
+              "low-adoption": "The budget focuses on covering immediate operating costs. There is little or no planned surplus, leaving limited room to absorb unexpected costs or invest in improvements.",
               "making-progress": "The infrastructure organisation has set a surplus goal and started to reflect it in its budget. Actual results vary, and it is developing a plan to generate a surplus more consistently and decide how to use it.",
               "high-adoption": "The infrastructure organisation budgets for a surplus appropriate to its costs and risks, compares actual results with the target, and acts when it falls short. It has a clear process for allocating surplus to priorities such as building reserves, maintaining infrastructure or investing in service improvements."
             },
             "improve": [
-              "Hove you considered how to start? Start with a full cost of running the service including staff time, hosting, support, maintenance, periodic upgrading and then use this as a baseline to set a realistic surplus target.",
+              "Have you considered how to start? Start with a full cost of running the service including staff time, hosting, support, maintenance, periodic upgrading and then use this as a baseline to set a realistic surplus target.",
               "Try to do a modelling exercise to gain further insight: what happens if a major supporter left or if one of your fixed costs rose? Use the results to review your target and analyse the impact on your surplus planning.",
               "Have you analysed your figures? If you made plans you can compare actual figures with your planned figures, compare and assess what happened."
             ],
@@ -248,7 +248,7 @@
           "guidance": {
             "levels": {
               "low-adoption": "Reserves are limited or their purpose is unclear. There is little documented guidance on how much to hold, when funds can be used or who approves their use.",
-              "making-progress": "There is a strategy to build reserves and/or a policy has been adapted. The infrastructure organisation is working towards its target, clarifying permitted uses or establishing a regular review.",
+              "making-progress": "There is a strategy to build reserves and/or a policy has been adopted. The infrastructure organisation is working towards its target, clarifying permitted uses or establishing a regular review.",
               "high-adoption": "Reserves are maintained and guided by an approved policy that defines their purpose, target range and conditions for use. The governing body regularly checks the balance against operating risks and the cost of carrying out the living will."
             },
             "improve": [
@@ -268,7 +268,7 @@
           "guidance": {
             "levels": {
               "low-adoption": "Revenue decisions focus on meeting funding needs. There is little evidence that the infrastructure considers how fees, sponsorship terms or funding conditions could affect its mission, priorities or the communities it serves.",
-              "making-progress": "There is some assessment of revenue sources against the organisations mission. It can explain how major sources support its work and has identified potential conflicts, but it does not yet apply consistent criteria when accepting new funding or renewing existing arrangements.",
+              "making-progress": "There is some assessment of revenue sources against the organisation’s mission. It can explain how major sources support its work and has identified potential conflicts, but it does not yet apply consistent criteria when accepting new funding or renewing existing arrangements.",
               "high-adoption": "The infrastructure organisation uses clear criteria to assess new and existing revenue sources, including their terms and effects on the service and its community. The governing body oversees this process and can show how it has accepted, amended or declined arrangements based on their fit with the mission."
             },
             "improve": [
@@ -414,11 +414,11 @@
               "high-adoption": "The organisation has formally adopted and published a policy or covenant committing to refrain from using patents to block community replication. The policy explains what it covers and how it applies if the organisation acquires patents in future."
             },
             "improve": [
-              "What can you include in a policy or commitment? What assurance would someone would need before replicating your infrastructure. Use that to define the scope of your policy.",
+              "What can you include in a policy or commitment? What assurance would someone need before replicating your infrastructure. Use that to define the scope of your policy.",
               "Build it into future decisions. Revisit the commitment if the organisation acquires patents or changes ownership so that the community’s ability to replicate the infrastructure remains protected."
             ],
             "examples": [
-              "Thoth Open Metadata (2026) already has a open data practices but it has identified from its self assessment, that drafting a public non-assertion statement would be a concrete next step.",
+              "Thoth Open Metadata (2026) already has open data practices, but it has identified from its self-assessment that drafting a public non-assertion statement would be a concrete next step.",
               "OPERAS (2024) commits to a patent non-assertion covenant. Generally speaking, the organisation promotes open source services."
             ]
           }
