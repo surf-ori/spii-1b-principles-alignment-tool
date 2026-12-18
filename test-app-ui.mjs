@@ -1037,6 +1037,9 @@ export default async function ({ check, ROOT }) {
             const mine = await page.evaluate((id) => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).find((b) => b.id === id), svc.serviceId);
             check("UX: a change in the assessment goes to the service's description", mine && mine.service.description === "Changed in the assessment");
             check("UX: one bar at the bottom: Save, and What's next with the steps not yet complete, the next one first", /What's next/.test(await page.locator(".i-next").innerText()) && /^3\. Interoperability/.test(await page.locator("#i-next").innerText()) && (await page.locator(".i-next #i-save").count()) === 1);
+            await page.click("#i-save"); await page.waitForTimeout(200);
+            check("UX: the Save menu does not scroll sideways (its texts wrap)", await page.evaluate(() => { const m = document.getElementById("export-menu"); return m.matches(":popover-open") && m.scrollWidth <= m.clientWidth; }));
+            await page.keyboard.press("Escape");
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
             check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && (await page.inputValue("#i-desc")) === "Changed in the assessment" && /^2\. Principles/.test(await page.locator("#i-next").innerText()) && (await page.locator(".i-next").count()) === 1);
             await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
