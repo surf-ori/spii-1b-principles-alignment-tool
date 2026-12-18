@@ -903,6 +903,7 @@ export default async function ({ check, ROOT }) {
             check("Interop (H1): the sections under “research objects in your service” and “the service”, without the guidelines' part letters", JSON.stringify(parts) === JSON.stringify(fw.sections.map((x) => x.part).filter((x, i, a) => a.indexOf(x) === i).map((k) => fw.parts[k].title)) && parts.length === 2 && /research objects/.test(parts[0]) && !(await page.locator(".section-band h2", { hasText: "Part B" }).count()), JSON.stringify(parts));
             // H2: a concrete question with choices; the ticks set the level they point to
             const f2 = fw.sections.flatMap((x) => x.principles).find((x) => x.guideline === "F2");
+            await page.check("#i-scale"); await page.waitForSelector("#p-spii-f2 .levels"); // the ticks set a level when the scale is on
             check("Interop (H2): F2 shows its question under the title", (await page.locator("#p-spii-f2 .p-q").innerText()) === f2.question);
             await page.click("#p-spii-f2 .p-title");
             const boxes = page.locator("#p-spii-f2 [data-choice]");
@@ -1004,12 +1005,14 @@ export default async function ({ check, ROOT }) {
             await page.fill("#i-name", "One App <b>Test</b>"); await page.fill("#i-desc", "A test of the one app"); await page.fill("#i-url", "https://one-app.example.org/");
             check("One app (H7): what is typed in the card goes into the description", (await page.inputValue("#a-name")) === "One App <b>Test</b>" && (await page.inputValue("#a-desc")) === "A test of the one app" && (await page.inputValue("#a-web")) === "https://one-app.example.org/");
             check("One app (H4): the files for the web server are help apart from the form, with the data contract", (await page.locator("#a-helpbox .wk-file b", { hasText: "metadata.odcs.yaml" }).count()) === 1 && (await page.locator("#add-form > fieldset #a-wellknown").count()) === 0);
-            await page.click("#a-save"); await page.waitForSelector('#a-next [data-next="principles"]');
+            check("One app (one bar): the form's own Save, Send and next steps give way to the app's bar, between the form and the files it makes", !(await page.locator("#a-save").isVisible()) && !(await page.locator("#a-next").isVisible()) && (await page.locator("#a-host-bar .i-next #i-save").count()) === 1 && (await page.locator(".i-next").count()) === 1 && await page.evaluate(() => { const b = document.querySelector("#a-host-bar"), h = document.querySelector("#a-helpbox"); return !!(b.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+            check("One app (progress): Describe shows how many required fields are filled in", /\d+ of \d+ required fields filled in/.test(await page.locator("#i-stepbar .i-progress").innerText()));
+            await page.evaluate(() => document.getElementById("a-save").click()); await page.waitForFunction(() => (JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras[0] || {}).serviceId);
             const st = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")));
             const inf = st.infras[0];
             check("One app: saving the description links the infrastructure to its service, with its name", st.infras.length === 1 && /^surf-node:servicebundle:/.test(inf.serviceId || "") && inf.name === "One App <b>Test</b>", JSON.stringify(inf).slice(0, 200));
             check("One app: the tab and the step bar show the name as text", (await page.locator(".tab b, .i-stepbar b").count()) === 0 && (await page.locator(".tab", { hasText: "One App <b>Test</b>" }).count()) === 1 && (await page.locator('.i-step[data-step="describe"].done').count()) === 1);
-            await page.click('#a-next [data-next="principles"]'); await page.waitForSelector("#i-principles .p-row");
+            await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
             check("One app: Next goes to the Principles step, on POSI", /\/principles$/.test(new URL(page.url()).hash) && /POSI/.test(await page.locator("#i-fw").innerText()), page.url());
             await page.locator("#i-principles .p-row").first().locator("button.lvl").last().click().catch(() => {});
             await page.click('.i-step[data-step="interop"]'); await page.waitForSelector("#i-check");
@@ -1033,9 +1036,9 @@ export default async function ({ check, ROOT }) {
             await page.fill("#i-desc", "Changed in the assessment"); await page.waitForTimeout(700);
             const mine = await page.evaluate((id) => (JSON.parse(localStorage.getItem("eosc-catalogue.mine.v1")) || []).find((b) => b.id === id), svc.serviceId);
             check("UX: a change in the assessment goes to the service's description", mine && mine.service.description === "Changed in the assessment");
-            check("UX: a next-step button at the bottom", /Next step: Interoperability/.test(await page.locator("#i-next").innerText()));
+            check("UX: one bar at the bottom: Save, and What's next with the steps not yet complete, the next one first", /What's next/.test(await page.locator(".i-next").innerText()) && /^3\. Interoperability/.test(await page.locator("#i-next").innerText()) && (await page.locator(".i-next #i-save").count()) === 1);
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
-            check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && (await page.inputValue("#i-desc")) === "Changed in the assessment" && /Save and go to the next step: Principles/.test(await page.locator("#i-next").innerText()));
+            check("UX: Describe shows it too, and its button saves and goes on", (await page.inputValue("#a-desc")) === "Changed in the assessment" && (await page.inputValue("#i-desc")) === "Changed in the assessment" && /^2\. Principles/.test(await page.locator("#i-next").innerText()) && (await page.locator(".i-next").count()) === 1);
             await page.click("#i-next"); await page.waitForSelector("#i-principles .p-row");
             // + Add assessment (expert mode): the frameworks dialog with all frameworks; the one chosen is a step of its own
             check("UX (G12): no + Add assessment in simple mode", !(await page.locator("#i-add-assessment").isVisible()));
@@ -1059,7 +1062,7 @@ export default async function ({ check, ROOT }) {
             await page.waitForFunction(() => /weekly check/.test(document.querySelector("#i-check-status").textContent), null, { timeout: 10000 });
             const da = (await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras)).find((i) => i.serviceId === "surf-node:servicebundle:data-archive");
             const filledW = Object.values(da.alignments["spii-interop"] || {}).filter((x) => x.level && /^Checked automatically by SPII 3B\. Weekly check of/.test(x.note)).length;
-            check("UX2: the Interoperability step starts from the weekly check's answers (marked as the check's), with its scale on", /\/interoperability$/.test(new URL(page.url()).hash) && filledW > 10 && (await page.isChecked("#i-scale")), filledW + " filled");
+            check("UX2: the Interoperability step starts from the weekly check's answers (marked as the check's), its scale off by default (a checkbox)", /\/interoperability$/.test(new URL(page.url()).hash) && filledW > 10 && !(await page.isChecked("#i-scale")) && (await page.locator("#i-scale[role=switch]").count()) === 0, filledW + " filled");
             await page.click("#btn-export"); await page.waitForSelector("#spii-export-menu [data-export]");
             check("UX2: Export (expert mode) in an infrastructure of the catalogue: the joint summary", (await page.locator("#spii-export-menu [data-export]").count()) === 4 && !(await page.evaluate(() => document.querySelector("#export-menu").matches(":popover-open"))));
             await page.keyboard.press("Escape");
@@ -1070,7 +1073,14 @@ export default async function ({ check, ROOT }) {
               rows.slice(1).forEach((pid) => { a[pid] = Object.assign({ level: "compliant" }, a[pid], { note: (a[pid] && a[pid].note) || "Seen in our documentation." }); if (!a[pid].level) a[pid].level = "compliant"; });
               delete a[rows[0]]; localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d));
             });
+            // the principles too, so that every step is complete at the end
+            const posiIds = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "frameworks", "posi-v2.0.json"), "utf8")).sections.flatMap((x) => x.principles.map((q) => q.id));
+            await page.evaluate((ids) => {
+              const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")), inf = d.infras.find((i) => i.serviceId === "surf-node:servicebundle:data-archive");
+              inf.alignments.posi = Object.fromEntries(ids.map((id) => [id, { note: "Our practice, with evidence." }])); localStorage.setItem("spii-alignment-poc.v1", JSON.stringify(d));
+            }, posiIds);
             await page.reload(); await page.waitForSelector("#i-principles .p-row");
+            if (!(await page.isChecked("#i-scale"))) { await page.check("#i-scale"); await page.waitForSelector("#i-principles .p-row .lvl"); } // levels, as the weekly check filled them in
             const first = page.locator("#i-principles .p-row").first();
             await first.locator(".lvl").first().click();
             if (!(await first.locator(".p-more").count())) await first.locator(".p-title").click();
@@ -1079,9 +1089,9 @@ export default async function ({ check, ROOT }) {
             check("UX2: a completed step shows an achievement", ach);
             check("UX2: the last step's button is Finish", /Finish/.test(await page.locator("#i-next").innerText()));
             await page.click("#i-next"); await page.waitForSelector("#dlg-finish[open]");
-            check("UX2: Finish goes back to the service's detail, with a dialog to save the summary and propose it for review", (await page.locator("#detail[open]").count()) === 1 && (await page.locator("#fin-export").count()) === 1 && (await page.locator("#fin-propose").count()) === 1 && /Your work so far/.test(await page.locator("#fin-title").innerText()));
+            check("UX2: Finish goes back to the service's detail, with a dialog to save the summary and propose it for review", (await page.locator("#detail[open]").count()) === 1 && (await page.locator("#fin-export").count()) === 1 && (await page.locator("#fin-propose").count()) === 1 && /Well done: every step is complete/.test(await page.locator("#fin-title").innerText()));
             await page.locator("#dlg-finish [data-close]").last().click();
-            check("UX2: the card shows the achievements as badges", (await page.locator('#cards article[data-id="data-archive"] .badges img').count()) === 2, String(await page.locator('#cards article[data-id="data-archive"] .badges img').count()));
+            check("UX2: the card shows the achievements as badges (all three steps complete)", (await page.locator('#cards article[data-id="data-archive"] .badges img').count()) === 3, String(await page.locator('#cards article[data-id="data-archive"] .badges img').count()));
             check("no console or page errors (one app)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
