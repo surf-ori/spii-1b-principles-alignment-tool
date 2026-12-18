@@ -372,6 +372,17 @@ export default async function ({ check, ROOT }) {
             await page.click('#export-menu [data-export="word"]');
             const docx = fs.readFileSync(await (await dl).path());
             check("Tool: Word export is a zip with a document", docx[0] === 0x50 && docx[1] === 0x4b && docx.includes(Buffer.from("word/document.xml")));
+            {
+                // no percentages: with the scale on (as here), how many principles have which level; without it, the progress as a bar
+                const t = docx.toString("utf8");
+                check("Report (18 Dec): with the scale on, the levels as bars (overall and per section) with a legend; no percentages", /Levels: /.test(t) && (t.match(/w:trHeight w:val="170"/g) || []).length >= 1 + 4 && /\(a level and a reflection each\)/.test(t) && !/Alignment: |% aligned|\d%</.test(t));
+                await page.keyboard.press("Escape").catch(() => {});
+                await page.uncheck("#i-scale"); await page.waitForTimeout(300);
+                await page.click("#btn-export"); const dl2 = page.waitForEvent("download"); await page.click('#export-menu [data-export="word"]');
+                const t2 = fs.readFileSync(await (await dl2).path()).toString("utf8");
+                check("Report (18 Dec): without a scale, the progress as text and a bar, and the reflections; no levels, no percentages", /\d+ of \d+ principles done/.test(t2) && /\(a reflection each\)/.test(t2) && t2.includes('w:trHeight w:val="170"') && !/Levels: /.test(t2) && !/\d%</.test(t2) && t2.includes(">Reflection<"));
+                await page.check("#i-scale"); await page.waitForSelector(".p-row .levels"); // as it was
+            }
             await page.click("#btn-export");
             dl = page.waitForEvent("download");
             await page.click('#export-menu [data-export="json"]');

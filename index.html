@@ -674,6 +674,16 @@
   }
   function save() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} journeyMark(); dossierParts(); }
   // ---------- the joint summary (spii-export.js): 1B's part, per infrastructure of a service, for any SPII tool to export ----------
+  // One framework's alignment of an infrastructure, as the reports show it (spii-export.js, SPIIExport.principles):
+  // whether the scale is on, and per section its principles with their level and reflection. FW must be f.
+  function principlesOf(inf, f) {
+    const a = (inf.alignments || {})[f.id] || {}, sc = score(inf), withScale = scaleOn(inf, f.id), pr = progressOf(inf, f);
+    return { id: f.id, title: f.title, scale: withScale, score: withScale ? sc.pct : null, answered: pr.done, total: sc.total, sections: f.sections.map((s, si) => {
+      const v = sectionScore(inf, s);
+      return { section: s.section, score: withScale ? v.pct : null, rows: s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
+        return { code: secCode(si) + (j + 1), title: p.title, answer: withScale && x.level ? levelLabel(x.level) : "", color: withScale && x.level ? (lv ? hex6(lv.color) : "7B847C") : "", note: x.note || "", star: !!x.star }; }) };
+    }) };
+  }
   function principlesPart(inf) {
     const keepFW = FW, frameworks = [], report = { serviceId: inf.serviceId, name: inf.name || "", description: inf.description || "", url: inf.url || "", assessedOn: inf.date || today(),
       landscape: Array.isArray(inf.landscape) ? inf.landscape : [], frameworks: {}, customFrameworks: [] };
@@ -688,11 +698,7 @@
         if (!f || !Object.values(a).some((x) => x && (x.level || x.note))) return;
         FW = f;
         const sc = score(inf), withScale = scaleOn(inf, f.id), pr = progressOf(inf, f); // without a scale: no score, what is answered is the reflections
-        frameworks.push({ id: f.id, title: f.title, score: withScale ? sc.pct : null, answered: withScale ? sc.answered : pr.done, total: sc.total, sections: f.sections.map((s, si) => {
-          const v = sectionScore(inf, s);
-          return { section: s.section, score: v.pct, rows: s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
-            return { code: secCode(si) + (j + 1), title: p.title, answer: x.level ? levelLabel(x.level) : "", color: x.level ? (lv ? hex6(lv.color) : "7B847C") : "", note: x.note || "", star: !!x.star }; }) };
-        }) });
+        frameworks.push(principlesOf(inf, f));
         report.frameworks[fid] = {};
         Object.entries(a).forEach(([pid, x]) => { if (x && (x.level || x.note || x.star)) report.frameworks[fid][pid] = { status: x.level || undefined, notes: x.note || undefined, priority: x.star || undefined }; });
         if (db.frameworks[fid]) report.customFrameworks.push(db.frameworks[fid]);
@@ -2202,7 +2208,7 @@
     if (kind === "github") {
       exportJson(list);
       const title = "Alignment report: " + list.map((i) => i.name || "Unnamed").join(", ") + " (" + (FW.shortName || FW.title) + ")";
-      const body = list.map((i) => { const s = score(i); return "**Infrastructure:** " + (i.name || "Unnamed") + "\n**Framework:** " + FW.title + "\n**Date:** " + (i.date || "") + "\n**Alignment:** " + (s.pct == null ? "–" : s.pct + "%") + " (" + s.answered + "/" + s.total + " aligned)\n"; }).join("\n") + "\nDrag the downloaded JSON file into this box to attach it.\n";
+      const body = list.map((i) => { const s = score(i); return "**Infrastructure:** " + (i.name || "Unnamed") + "\n**Framework:** " + FW.title + "\n**Date:** " + (i.date || "") + "\n**Progress:** " + progressOf(i, FW).done + " of " + s.total + " principles done" + (scaleOn(i, FW.id) ? " (a level and a reflection each)" : " (a reflection each)") + "\n"; }).join("\n") + "\nDrag the downloaded JSON file into this box to attach it.\n";
       window.open("https://github.com/surf-ori/" + (IS3B ? "spii-3b-toolbox-shared-tools" : "spii-1b-principles-alignment-tool") + "/issues/new?" + new URLSearchParams({ title, body, labels: "assessment-report" }), "_blank", "noopener");
     }
   }));
@@ -2213,19 +2219,12 @@
   function reportDoc(list) {
     const doc = [];
     list.forEach((inf, k) => {
-      const sc = score(inf), a = A(inf);
       if (k) doc.push({ pagebreak: true });
       doc.push({ title: inf.name || "Your infrastructure" });
       doc.push({ meta: FW.title + (inf.date ? " · " + inf.date : "") + (inf.url ? " · " + inf.url : "") });
       if (inf.description) doc.push({ p: inf.description });
       if (LAND().get(inf).length) doc.push({ p: [{ text: "Research activities: ", b: true }, LAND().get(inf).map(LAND().label).join(", ")] });
-      doc.push({ p: [{ text: "Alignment: " + (sc.pct == null ? "–" : sc.pct + "%"), b: true }, " (" + sc.answered + "/" + sc.total + " aligned)"] });
-      doc.push({ table: { widths: [5600, 2000, 2000], head: ["Section", "Alignment", "Aligned"], rows: FW.sections.map((s) => { const v = sectionScore(inf, s); return [s.section, [{ text: v.pct == null ? "–" : v.pct + "%", b: true }], v.answered + "/" + v.total]; }) } });
-      FW.sections.forEach((s, si) => {
-        doc.push({ h3: s.section });
-        doc.push({ table: { widths: [3500, 2300, 3800], head: ["Principle", "Answer", "Notes"], rows: s.principles.map((p, j) => { const x = a[p.id] || {}; const lv = levels().find((l) => l.id === x.level);
-          return [[x.star ? { text: "★ ", color: "B07D00" } : "", secCode(si) + (j + 1) + " " + p.title], x.level ? [{ text: levelLabel(x.level), b: true, color: lv ? hex6(lv.color) : "7B847C" }] : [{ text: "Not answered", color: "7B847C" }], x.note || ""]; }) } });
-      });
+      SPIIExport.principles(principlesOf(inf, FW)).forEach((b) => doc.push(b)); // progress, or how many principles have which level; no percentages
     });
     return doc;
   }
