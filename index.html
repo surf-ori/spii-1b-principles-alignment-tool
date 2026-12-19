@@ -233,6 +233,7 @@
   fieldset.choices input[type=checkbox] { width: 1.1rem; min-width: 1.1rem; height: 1.1rem; flex: none; margin: 0; padding: 0; align-self: center; }
   fieldset.choices label.own { align-items: center; }
   fieldset.choices label.own input[type=text] { width: 100%; margin: 0; padding: .3rem .5rem; font-size: .95rem; }
+  fieldset.choices .reuse { display: block; font-size: .8rem; color: var(--muted-foreground, #4d5850); margin-top: .1rem; }
   fieldset.choices .lvl-tag { font-size: .75rem; color: var(--muted-foreground, #4d5850); border: 1px solid currentColor; border-radius: 1rem; padding: 0 .45rem; white-space: nowrap; }
   .section-band { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; border-radius: .6rem .6rem 0 0; color: #fff; margin-top: 1.25rem; }
   .section-band h2 { margin: 0; font-size: 1.05rem; flex: 1; }
@@ -627,7 +628,7 @@
   function secColour(i) { return SECTION_PALETTE[i % SECTION_PALETTE.length]; }
   // The frameworks of the current tool, in its catalogue order (approved first in the picker).
   const FRAMEWORK_FILES = ["posi-v2.0", "gorc-v1.1", "fair-v1.0", "bd-v1.0", "osr-v0.1", "7gpri-v1.0", "care-v1.0", "forest-v2.0", "cris-tender-v0.1"].map((f) => APP_BASE + "data/frameworks/" + f + ".json")
-    .concat([window.ALIGNMENT_FRAMEWORK || TOOL3B + "data/frameworks/spii-interop-v0.4.json"]); // the interoperability guidelines, from 3B
+    .concat([window.ALIGNMENT_FRAMEWORK || TOOL3B + "data/frameworks/spii-interop-v0.5.json"]); // the interoperability guidelines, from 3B
   // Frameworks without their own scale use the tool's original one (worst first here).
   // The interoperability guidelines are assessed in 3B (this app in its 3B jacket), the principles in 1B: each jacket
   // offers only its own frameworks. 1B's default is POSI+SPII: POSI v2.0 with the three complementary SPII principles.
@@ -1816,6 +1817,18 @@
     const { req } = choiceTop(p), n = req.filter((c) => chosen.includes(c.id)).length;
     return !req.length ? null : n === req.length ? "compliant" : n ? "progress" : "non-compliant";
   }
+  // a choice that reuses earlier work (G3.2, data contracts): what it reuses, and the answers already given at the
+  // guidelines it names (its "from"), so that the contract can be filled from them
+  function reuseHtml(inf, c) {
+    if (!c.reuses && !(c.from || []).length) return "";
+    const given = (c.from || []).map((g) => {
+      const q = (FW.sections || []).flatMap((s) => s.principles || []).find((x) => x.guideline === g);
+      const x = q && A(inf)[q.id], ids = (x && x.choices) || [];
+      const labels = ((q && q.choices) || []).filter((ch) => ids.includes(ch.id)).map((ch) => ch.label);
+      return labels.length ? `${esc(g)}: ${labels.slice(0, 4).map(esc).join("; ")}${labels.length > 4 ? ` and ${labels.length - 4} more` : ""}` : "";
+    }).filter(Boolean);
+    return `<small class="reuse">${c.reuses ? "Reuses " + esc(c.reuses) + "." : ""}${given.length ? ` Your answers: ${given.join(" · ")}.` : ""}</small>`;
+  }
   function choiceHint(p, chosen, sc) {
     const { top, req } = choiceTop(p); if (!req.length) return "These depend on what your service offers: choose the level yourself.";
     const n = req.filter((c) => chosen.includes(c.id)).length, lv = choiceLevel(p, chosen);
@@ -1843,7 +1856,7 @@
         ${SC && !isOpen && a.level && db.settings.chosen !== false && rubricText(a.level) ? `<div class="chosen" style="--c:${levelColour(a.level)}"><b>${esc(levelLabel(a.level))}:</b> ${esc(rubricText(a.level))}</div>` : ""}
         ${isOpen ? `<div class="p-more">
           <p class="text">${linked(p.text)}</p>
-          ${p.question && (p.choices || []).length ? `<fieldset class="choices"><legend>${esc(p.question)}</legend>${p.choices.map((c) => `<label><input type="checkbox" data-choice="${esc(c.id)}"${(a.choices || []).includes(c.id) ? " checked" : ""}> <span class="grow">${esc(c.label)}</span> <span class="lvl-tag">${esc(c.level)}${c.ifApplicable ? ", if applicable" : ""}</span></label>`).join("")}<label class="own"><input type="checkbox" data-own-on${a.otherOn ? " checked" : ""} aria-label="Something else"> <span class="grow"><input type="text" data-own maxlength="300" placeholder="Something else: your own answer" aria-label="Something else: your own answer" value="${esc(a.other || "")}"></span></label><p class="muted small choice-hint">${esc(choiceHint(p, a.choices || [], SC))}</p></fieldset>` : ""}
+          ${p.question && (p.choices || []).length ? `<fieldset class="choices"><legend>${esc(p.question)}</legend>${p.choices.map((c) => `<label><input type="checkbox" data-choice="${esc(c.id)}"${(a.choices || []).includes(c.id) ? " checked" : ""}> <span class="grow">${esc(c.label)}${reuseHtml(inf, c)}</span> <span class="lvl-tag">${esc(c.level)}${c.ifApplicable ? ", if applicable" : ""}</span></label>`).join("")}<label class="own"><input type="checkbox" data-own-on${a.otherOn ? " checked" : ""} aria-label="Something else"> <span class="grow"><input type="text" data-own maxlength="300" placeholder="Something else: your own answer" aria-label="Something else: your own answer" value="${esc(a.other || "")}"></span></label><p class="muted small choice-hint">${esc(choiceHint(p, a.choices || [], SC))}</p></fieldset>` : ""}
           ${SC ? `<div class="rubric">${levels().map((l) => `<div class="${a.level === l.id ? "on" : ""}" style="--c:${levelColour(l.id)}"><b class="lvl-h">${levelIconSvg(l, 15)} ${esc(l.label)}</b><span>${rubricText(l.id) ? esc(rubricText(l.id)) : '<span class="muted">Description to follow.</span>'}</span></div>`).join("")}</div>` : ""}
           <label class="refl-label" for="note-${esc(p.id)}">Your reflection <span class="req">required</span></label>
           <textarea class="note" id="note-${esc(p.id)}" rows="6" required placeholder="${esc(REFLECT)}">${esc(a.note || "")}</textarea>
@@ -2302,6 +2315,24 @@
     if (!(Array.isArray(inf.landscape) && inf.landscape.length) && landscapeIds(o.landscape).length) inf.landscape = landscapeIds(o.landscape);
     return n;
   }
+  // SPII 3A draft 0.5 cut G3 to four (data contracts by the sections of ODCS): carry the answers over once. The old
+  // G3.4 (testable) and G3.7 (mappings) are the new G3.3, G3.6 (notifications) is G3.4; the notes of G3.3 (consumer
+  // first) and G3.5 (community standards) go to G3.2. Their ticks do not carry over: the choices are new.
+  function migrateG3(i) {
+    Object.keys(i.alignments || {}).filter(isInterop).forEach((fid) => {
+      const a = i.alignments[fid]; if (!a || typeof a !== "object") return;
+      const old = {}; ["spii-g3-2", "spii-g3-3", "spii-g3-4", "spii-g3-5", "spii-g3-6", "spii-g3-7"].forEach((k) => { if (a[k] && typeof a[k] === "object") old[k] = a[k]; delete a[k]; });
+      const said = (x) => [x.note, x.otherOn && x.other ? "Something else: " + x.other : ""].filter((t) => t && String(t).trim()).join(" ");
+      const note = (keys, to) => keys.filter((k) => old[k] && said(old[k])).map((k) => (k === to ? "" : "(" + k.slice(5).toUpperCase().replace("-", ".") + " before draft 0.5) ") + said(old[k])).join("\n").slice(0, 2000);
+      const set = (to, levelFrom, noteFrom) => {
+        const l = levelFrom.map((k) => old[k] && old[k].level).find(Boolean), n = note(noteFrom, to);
+        if (l || n) a[to] = Object.assign({}, l ? { level: l } : {}, n ? { note: n } : {});
+      };
+      set("spii-g3-2", ["spii-g3-2"], ["spii-g3-2", "spii-g3-3", "spii-g3-5"]);
+      set("spii-g3-3", ["spii-g3-4", "spii-g3-7"], ["spii-g3-4", "spii-g3-7"]);
+      set("spii-g3-4", ["spii-g3-6"], ["spii-g3-6"]);
+    });
+  }
   function migrateInfra(i) {
     if (i.answers && !i.alignments) { i.alignments = { posi: i.answers }; delete i.answers; }
     i.alignments = i.alignments && typeof i.alignments === "object" ? i.alignments : {};
@@ -2605,6 +2636,7 @@
     // frameworks from this browser's storage or an embed link (?embed=…#d=…) pass the same check as an import
     Object.keys(db.frameworks).forEach((k) => { if (validateFramework(db.frameworks[k]) || db.frameworks[k].id !== k) delete db.frameworks[k]; });
     db.infras.forEach(migrateInfra);
+    if (!db.g3v05) { db.infras.forEach(migrateG3); db.g3v05 = true; }
     if (db.levels) { const posi = BUILTIN.find((b) => b.id === "posi"); if (posi) db.frameworks.posi = Object.assign(clone(posi), { levels: db.levels }); delete db.levels; }
     if (!EMBED) takeOverAnswers();
     useKind();

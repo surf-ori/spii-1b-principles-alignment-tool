@@ -904,10 +904,10 @@ export default async function ({ check, ROOT }) {
             await page.waitForSelector('.i-step[data-step="interop"]');
             await page.click('.i-step[data-step="interop"]');
             await page.waitForFunction(() => /\/interoperability$/.test(location.hash) && document.querySelector("#i-intro"), null, { timeout: 8000 }).catch(() => {});
-            const fw = JSON.parse(fs.readFileSync(path.join(SIBLINGS["spii-3b-toolbox-shared-tools"], "data", "frameworks", "spii-interop-v0.4.json"), "utf8"));
+            const fw = JSON.parse(fs.readFileSync(path.join(SIBLINGS["spii-3b-toolbox-shared-tools"], "data", "frameworks", "spii-interop-v0.5.json"), "utf8"));
             const first = (fw.about || "").split(/\n{2,}/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
             const paras = await page.locator("#i-intro p:not(:has(button))").allInnerTexts();
-            check("Tool: the Interoperability step's “About this self-assessment” is spii-interop-v0.4.json's about", !!fw.about && paras.length === fw.about.split(/\n{2,}/).length && paras[0] === first, JSON.stringify(paras.slice(0, 1)));
+            check("Tool: the Interoperability step's “About this self-assessment” is spii-interop-v0.5.json's about", !!fw.about && paras.length === fw.about.split(/\n{2,}/).length && paras[0] === first, JSON.stringify(paras.slice(0, 1)));
             check("Tool: the interop intro's links come from the JSON", (await page.locator('#i-intro a[href="https://surf-ori.github.io/spii-3a-capabilities-interoperability/guidelines/"]').count()) >= 1);
             // H1: the two kinds of interoperability above their sections, named by what they are about
             const parts = await page.locator(".part-head h2").allInnerTexts();
@@ -939,12 +939,38 @@ export default async function ({ check, ROOT }) {
             // H3: What to do says where this tool does it
             await page.click("#p-spii-g2-1 .p-title");
             check("Interop (H3): G2.1's What to do points to the Describe step's files", /In this tool: .*Describe step.*eosc-service\.json.*Files for your web server/.test(await page.locator("#p-spii-g2-1 .tips.todo").innerText()));
+            // G3.2 (SPII 3A draft 0.5): a choice per section of ODCS; a choice says what it reuses, with the answers already given
+            await page.click("#p-spii-a1 .p-title");
+            await page.check('#p-spii-a1 [data-choice="oai-pmh-to-harvest-a-collection"]');
+            await page.click("#p-spii-g3-2 .p-title");
+            const g32 = await page.locator("#p-spii-g3-2 fieldset.choices").innerText();
+            check("Interop (G3.2): a choice per section of ODCS, each saying what it reuses; Servers shows the answer at A1", (await page.locator("#p-spii-g3-2 [data-choice]").count()) === 12 && /Fundamentals/.test(g32) && /AI context/.test(g32) && /Reuses the machine interfaces of your description\. Your answers: A1: OAI-PMH, to harvest a collection\./.test(g32), g32.slice(0, 600));
             // H5: the data contract of the Describe step follows the answers: version not ticked, so not required
             await page.click('.i-step[data-step="describe"]'); await page.waitForSelector("#view #catalogue-app #view-add:not([hidden])");
             await page.fill("#i-url", "https://repo.example.org/"); await page.waitForTimeout(300);
             const odcs = await page.locator("#a-helpbox .wk-file", { hasText: "metadata.odcs.yaml" }).locator("pre").textContent();
             check("Describe (H5): the data contract follows the interoperability answers (version not in the records: not required)", /^apiVersion: v3\.2\.0$/m.test(odcs) && /- name: version\n\s+logicalType: string\n\s+required: false/.test(odcs) && /- name: title\n\s+logicalType: string\n\s+required: true/.test(odcs), odcs.slice(0, 400));
             check("no console or page errors (interop intro)", errors.length === 0, JSON.stringify(errors));
+            await ctx.close();
+        }
+        {
+            // SPII 3A draft 0.5 renumbered G3: answers saved before it are carried over once (G3.4 and G3.7 to G3.3, G3.6 to G3.4, notes of G3.3 and G3.5 to G3.2)
+            const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await routeDS(ctx, true);
+            await ctx.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("spii-alignment-poc.v1", JSON.stringify({ infras: [{ id: "old1", name: "Old repository", alignments: { "spii-interop": {
+              "spii-g3-2": { level: "progress", note: "contract has the FAIR elements", choices: ["at-least-the-fair-elements-of-part-b-for"] },
+              "spii-g3-3": { level: "compliant", note: "made with the harvester" }, "spii-g3-4": { level: "progress", note: "CLI planned", choices: ["automatically-for-example-with-the-data-"] },
+              "spii-g3-5": { otherOn: true, other: "OpenAPI" }, "spii-g3-6": { level: "compliant", note: "COAR Notify inbox" }, "spii-g3-7": { note: "SSSOM to DataCite" } } } }], lastOpen: "old1" })); } });
+            const page = await ctx.newPage(); const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+            await page.goto(base + "index.html#overview"); await page.waitForSelector("#view > *"); await page.waitForTimeout(300);
+            const m = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("spii-alignment-poc.v1")); return { flag: d.g3v05, a: d.infras.find((i) => i.id === "old1").alignments["spii-interop"] }; });
+            check("G3 draft 0.5: old answers carried over once (levels and notes; old ticks dropped)", m.flag === true &&
+              m.a["spii-g3-2"].level === "progress" && !m.a["spii-g3-2"].choices && /^contract has the FAIR elements\n\(G3\.3 before draft 0\.5\) made with the harvester\n\(G3\.5 before draft 0\.5\) Something else: OpenAPI$/.test(m.a["spii-g3-2"].note) &&
+              m.a["spii-g3-3"].level === "progress" && /^\(G3\.4 before draft 0\.5\) CLI planned\n\(G3\.7 before draft 0\.5\) SSSOM to DataCite$/.test(m.a["spii-g3-3"].note) && !m.a["spii-g3-3"].choices &&
+              m.a["spii-g3-4"].level === "compliant" && /COAR Notify inbox/.test(m.a["spii-g3-4"].note) && !m.a["spii-g3-5"] && !m.a["spii-g3-6"] && !m.a["spii-g3-7"], JSON.stringify(m));
+            await page.reload(); await page.waitForSelector("#view > *");
+            const again = await page.evaluate(() => JSON.parse(localStorage.getItem("spii-alignment-poc.v1")).infras.find((i) => i.id === "old1").alignments["spii-interop"]["spii-g3-3"]);
+            check("G3 draft 0.5: the carry-over runs only once", again.level === "progress" && /CLI planned/.test(again.note), JSON.stringify(again));
+            check("no page errors (G3 carry-over)", errors.length === 0, JSON.stringify(errors));
             await ctx.close();
         }
         {
