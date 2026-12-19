@@ -2648,7 +2648,7 @@
     const fromHash = infraFromHash(location.hash.slice(1));
     if (fromHash) view = { name: "infra", id: fromHash.id, step: stepFromHash(location.hash.slice(1)) };
     else if (location.hash === "#add") view = { name: "add", id: null, step: HOME };
-    else if (location.hash !== "#overview") view = { name: "infra", id: landingInfra().id, step: HOME }; // the assessment itself, not the Overview
+    else if (location.hash !== "#overview") view = { name: "infra", id: landingInfra().id, step: stepFromHash(location.hash.slice(1)) }; // the assessment itself (on the step the address names: #infrastructure/describe), not the Overview
     render(); setHash();
   }).catch(() => { $("#view").innerHTML = '<div class="card">Could not load the frameworks. Open this page over http(s), not as a file.</div>'; });
 })();
