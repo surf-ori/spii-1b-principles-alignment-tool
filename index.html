@@ -880,8 +880,12 @@
     return { pct: n ? Math.round((sum / n) * 100) : null, answered, total };
   }
   function sectionScore(infra, s) { return score(infra, (p) => p.section === s.section); }
+  // The comparison shows positions between the levels, not percentages (December 2026): ticks at the levels, and an
+  // average read as the level nearest to it.
+  function levelTicks() { const c = counting(); return c.map((l, i) => ({ v: c.length > 1 ? Math.round((100 * i) / (c.length - 1)) : 100, label: l.label })); }
+  function nearLevel(v) { if (v == null) return "not answered"; const t = levelTicks(); let best = t[0]; t.forEach((x) => { if (Math.abs(x.v - v) < Math.abs(best.v - v)) best = x; }); return (t.some((x) => x.v === v) ? "" : "about ") + best.label; }
+  function doneOf(inf) { const pr = progressOf(inf, FW); return { done: pr.done, total: pr.total }; }
   function pctColour(p) { return p == null ? "var(--lvl-na)" : p >= 75 ? "var(--lvl-high)" : p >= 40 ? "var(--lvl-progress)" : "var(--lvl-low)"; }
-  function pctBadge(p) { return `<span class="pct" style="background:color-mix(in srgb, ${pctColour(p)} 16%, transparent);color:${pctColour(p)}">${p == null ? "–" : p + "%"}</span>`; }
   function infraColour(infra) { return INFRA_COLOURS[db.infras.indexOf(infra) % INFRA_COLOURS.length]; }
 
   // ---------- tabs ----------
@@ -1249,20 +1253,19 @@
     loadCatalogue().then((api) => { if (view.name === "overview") api.list(); });
   }
   function renderCompare(main) {
-    const scores = db.infras.map((i) => score(i));
-    const complete = scores.filter((s) => s.answered === s.total).length;
-    const rated = scores.filter((s) => s.pct != null);
-    const avg = rated.length ? Math.round(rated.reduce((a, s) => a + s.pct, 0) / rated.length) : null;
+    const dones = db.infras.map((i) => doneOf(i));
+    const complete = dones.filter((d) => d.total && d.done === d.total).length;
+    const sumDone = dones.reduce((a, d) => a + d.done, 0), sumAll = dones.reduce((a, d) => a + d.total, 0);
     const counts = {}; levels().concat([NA]).forEach((l) => (counts[l.id] = 0)); let unanswered = 0;
     db.infras.forEach((inf) => principles().forEach((p) => { const a = A(inf)[p.id]; if (a && a.level && counts[a.level] != null) counts[a.level]++; else unanswered++; }));
     const totalCells = db.infras.length * principles().length;
     const stack = levels().concat([NA]).map((l) => `<span style="width:${(counts[l.id] / totalCells) * 100}%;background:${levelColour(l.id)}" title="${esc(l.label)}: ${counts[l.id]}"></span>`).join("");
     main.innerHTML = `
-      <div class="page-head" style="margin-top:2rem"><div class="grow"><h2>Your infrastructures, compared</h2><div class="muted small">${db.infras.length} infrastructure${db.infras.length === 1 ? "" : "s"} · ${complete} fully aligned · <span title="${esc(FW.title)}">${esc(fwShort(FW))}</span></div></div>
+      <div class="page-head" style="margin-top:2rem"><div class="grow"><h2>Your infrastructures, compared</h2><div class="muted small">${db.infras.length} infrastructure${db.infras.length === 1 ? "" : "s"} · ${complete} complete · <span title="${esc(FW.title)}">${esc(fwShort(FW))}</span></div></div>
         <button class="btn" id="o-import">Import</button><button class="btn primary" id="o-add">+ Add infrastructure</button></div>
       <div class="kpis">
-        <div class="card kpi"><div class="label">Fully aligned</div><div class="value">${complete}<small> / ${db.infras.length}</small></div><div class="bar" style="margin-top:.5rem"><span style="width:${(complete / db.infras.length) * 100}%"></span></div></div>
-        <div class="card kpi"><div class="label">Average alignment</div><div class="value" style="color:${pctColour(avg)}">${avg == null ? "–" : avg + "%"}</div><div class="muted small">Low alignment 0%, high alignment 100%; N/A left out</div></div>
+        <div class="card kpi"><div class="label">Complete</div><div class="value">${complete}<small> / ${db.infras.length}</small></div><div class="bar" style="margin-top:.5rem"><span style="width:${(complete / db.infras.length) * 100}%"></span></div></div>
+        <div class="card kpi"><div class="label">Principles done, all infrastructures</div><div class="value">${sumDone}<small> / ${sumAll}</small></div><div class="bar" style="margin-top:.5rem"><span style="width:${sumAll ? (sumDone / sumAll) * 100 : 0}%"></span></div></div>
         <div class="card kpi"><div class="label">All answers, all infrastructures</div><div class="stack">${stack}<span style="flex:1;background:transparent"></span></div>
           <div class="legend">${levels().concat([NA]).map((l) => `<span><i style="background:${levelColour(l.id)}"></i>${esc(l.label)} ${counts[l.id]}</span>`).join("")}<span><i style="background:var(--muted, #eeebdf)"></i>Not answered ${unanswered}</span></div></div>
       </div>
@@ -1347,7 +1350,7 @@
       s += `<g transform="translate(${lx - 11} ${ly - 30 - (lines.length - 1) * 7})">${L.icon(a, 22, colour).replace("<svg ", '<svg x="0" y="0" ')}</g>`;
       s += `<text x="${lx}" y="${ly + 4 - (lines.length - 1) * 7}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${colour}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 15 : 0}">${esc(l)}</tspan>`).join("")}</text></g>`;
     });
-    [25, 50, 75, 100].forEach((p) => { const r = R0 + ((R1 - R0) * p) / 100; s += `<circle r="${r}" fill="none" stroke="var(--border, #d9d4c3)" stroke-dasharray="${p === 100 ? "0" : "3 4"}"/><text x="4" y="${-r + 13}" font-size="11" fill="var(--muted-foreground, #4d5850)">${p}%</text>`; });
+    levelTicks().filter((t) => t.v > 0).forEach((t) => { const r = R0 + ((R1 - R0) * t.v) / 100; s += `<circle r="${r}" fill="none" stroke="var(--border, #d9d4c3)" stroke-dasharray="${t.v === 100 ? "0" : "3 4"}"/><text x="4" y="${-r + 13}" font-size="11" fill="var(--muted-foreground, #4d5850)">${esc(t.label)}</text>`; });
     s += `<circle r="${R0}" fill="var(--card, #fff)" stroke="var(--border, #d9d4c3)"/><text text-anchor="middle" y="-4" font-size="13" font-weight="700" fill="currentColor">${centre[0]}</text><text text-anchor="middle" y="13" font-size="13" font-weight="700" fill="currentColor">${centre[1]}</text>`;
     const placed = [];
     db.infras.forEach((inf, k) => {
@@ -1358,11 +1361,11 @@
         // spread infrastructures in one slice a little, so equal scores do not hide each other
         const spread = ((k % 5) - 2) * (n > 7 ? 0.13 : 0.1);
         const [x, y] = polar(r, (i + 0.5 + spread) / n);
-        placed.push(`<circle class="dot" data-id="${inf.id}" cx="${x}" cy="${y}" r="11" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")} · ${esc(L.label(a))} · ${v}%</title></circle><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`);
+        placed.push(`<circle class="dot" data-id="${inf.id}" cx="${x}" cy="${y}" r="11" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")} · ${esc(L.label(a))} · ${esc(nearLevel(v))}</title></circle><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`);
       });
     });
     s += placed.join("") + "</svg>";
-    s += `<div class="legend" style="margin-top:.25rem"><span>● centre: 0% (low alignment)</span><span>● edge: 100% (high alignment)</span><span class="muted">${esc(label(m))}</span></div>`;
+    s += `<div class="legend" style="margin-top:.25rem"><span>● centre: ${esc(levelTicks()[0].label)}</span><span>● edge: ${esc(levelTicks().slice(-1)[0].label)}</span><span class="muted">${esc(label(m))}</span></div>`;
     if (L.tax) s += `<div class="legend" style="margin-top:.25rem"><span class="land-key"><i style="background:var(--land-m)"></i>MaLDReTH stage</span><span class="land-key"><i style="background:var(--land-cycle)"></i>Repeating cycle (collect, process, analyse, store)</span><span class="land-key"><i style="background:var(--land-spii)"></i>${esc(TAX.labels[1])}</span>${TAX.persp ? Object.keys(TAX.persp).map((lab) => TAX.persp[lab].svg ? `<span class="land-key"><svg viewBox="${TAX.persp[lab].viewBox}" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.15rem;margin-right:.25rem">${TAX.persp[lab].svg}</svg>${esc(lab)}</span>` : "").join("") : ""}<a href="${TAXONOMY_PAGE}" target="_blank" rel="noopener">Taxonomy (2A)</a></div>`;
     const noActs = db.infras.filter((i) => !L.get(i).some((a) => acts.includes(a)));
     s += `<div class="legend" style="margin-top:.5rem">${db.infras.map((i) => `<span><i style="background:${infraColour(i)};border-radius:50%"></i>${esc(i.name || "Unnamed")}</span>`).join("")}</div>`;
@@ -1379,11 +1382,11 @@
     let s = `<svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot of two measures">`;
     s += `<rect x="${px(50)}" y="${py(100)}" width="${px(100) - px(50)}" height="${py(50) - py(100)}" fill="var(--lvl-high)" fill-opacity=".08"/>`;
     s += `<rect x="${px(0)}" y="${py(50)}" width="${px(50) - px(0)}" height="${py(0) - py(50)}" fill="var(--lvl-low)" fill-opacity=".07"/>`;
-    [0, 25, 50, 75, 100].forEach((v) => { s += `<line x1="${px(v)}" x2="${px(v)}" y1="${py(0)}" y2="${py(100)}" stroke="var(--border, #d9d4c3)"/><line x1="${px(0)}" x2="${px(100)}" y1="${py(v)}" y2="${py(v)}" stroke="var(--border, #d9d4c3)"/><text x="${px(v)}" y="${H - B + 16}" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #4d5850)">${v}%</text><text x="${L - 6}" y="${py(v) + 3}" text-anchor="end" font-size="10" fill="var(--muted-foreground, #4d5850)">${v}%</text>`; });
+    levelTicks().forEach(({ v, label: lt }) => { s += `<line x1="${px(v)}" x2="${px(v)}" y1="${py(0)}" y2="${py(100)}" stroke="var(--border, #d9d4c3)"/><line x1="${px(0)}" x2="${px(100)}" y1="${py(v)}" y2="${py(v)}" stroke="var(--border, #d9d4c3)"/><text x="${px(v)}" y="${H - B + 16}" text-anchor="middle" font-size="10" fill="var(--muted-foreground, #4d5850)">${esc(lt)}</text><text x="${L - 6}" y="${py(v) + 3}" text-anchor="end" font-size="10" fill="var(--muted-foreground, #4d5850)">${esc(lt)}</text>`; });
     db.infras.forEach((inf, k) => {
       const x = measure(inf, mx), y = measure(inf, my); if (x == null || y == null) return;
       const jx = ((k % 3) - 1) * 4, jy = ((Math.floor(k / 3) % 3) - 1) * 4;
-      s += `<circle class="dot" data-id="${inf.id}" cx="${px(x) + jx}" cy="${py(y) + jy}" r="12" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")}: ${x}% × ${y}%</title></circle><text x="${px(x) + jx}" y="${py(y) + jy + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`;
+      s += `<circle class="dot" data-id="${inf.id}" cx="${px(x) + jx}" cy="${py(y) + jy}" r="12" fill="${infraColour(inf)}" stroke="var(--card, #fff)" stroke-width="2"><title>${esc(inf.name || "Unnamed")}: ${esc(nearLevel(x))} × ${esc(nearLevel(y))}</title></circle><text x="${px(x) + jx}" y="${py(y) + jy + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" pointer-events="none">${esc(initials(inf.name))}</text>`;
     });
     s += `<text x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${esc(label(mx))} →</text>`;
     s += `<text transform="translate(12 ${(H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${esc(label(my))} →</text></svg>`;
@@ -1393,19 +1396,19 @@
   function label(m) { if (m === "all") return "Overall alignment"; if (m.startsWith("s:")) return m.slice(2); const p = principles().find((x) => x.id === m.slice(2)); return code(p) + " " + p.title; }
 
   function drawTable() {
-    const sort = db.settings.sort || { key: "name", dir: 1 };
+    const sort = db.settings.sort && db.settings.sort.key !== "pct" ? db.settings.sort : { key: "name", dir: 1 };
     const rows = db.infras.map((inf) => {
-      const sc = score(inf);
-      return { inf, name: (inf.name || "").toLowerCase(), progress: sc.answered / sc.total, pct: sc.pct == null ? -1 : sc.pct, stars: principles().filter((p) => A(inf)[p.id] && A(inf)[p.id].star).length, sc, secs: FW.sections.map((s) => sectionScore(inf, s).pct) };
+      const d = doneOf(inf), sc = scaleOn(inf, FW.id);
+      return { inf, name: (inf.name || "").toLowerCase(), progress: d.total ? d.done / d.total : 0, d, stars: principles().filter((p) => A(inf)[p.id] && A(inf)[p.id].star).length, secs: FW.sections.map((s) => [s.principles.filter((p) => principleDone(inf, FW.id, p, sc)).length, s.principles.length]) };
     });
     rows.sort((a, b) => (a[sort.key] > b[sort.key] ? 1 : a[sort.key] < b[sort.key] ? -1 : 0) * sort.dir);
     const th = (k, t) => `<th data-k="${k}">${t}${sort.key === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
-    let h = `<thead><tr>${th("name", "Infrastructure")}<th>Research activities</th>${th("progress", "Progress")}${th("pct", "Alignment")}${FW.sections.map((s, si) => `<th title="${esc(s.section)}">${secCode(si)}</th>`).join("")}${th("stars", "★")}</tr></thead><tbody>`;
+    let h = `<thead><tr>${th("name", "Infrastructure")}<th>Research activities</th>${th("progress", "Progress")}${FW.sections.map((s, si) => `<th title="${esc(s.section)}: principles done">${secCode(si)}</th>`).join("")}${th("stars", "★")}</tr></thead><tbody>`;
     rows.forEach((r) => {
       h += `<tr><td><a href="#${r.inf.id}" data-id="${r.inf.id}" style="font-weight:700;color:inherit"><span class="dot" style="display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:${infraColour(r.inf)};margin-right:.4rem"></span>${esc(r.inf.name || "Unnamed")}</a><div class="muted small">${esc(r.inf.url || "")}${r.inf.date ? " · " + esc(r.inf.date) : ""}</div></td>
         <td class="small"><span class="act-icons">${LAND().get(r.inf).length ? LAND().get(r.inf).map((a) => `<span${tipAttr(a) || ` title="${esc(LAND().label(a))}"`} role="img" aria-label="${esc(LAND().label(a))}" style="color:${LAND().colour(a)}">${LAND().icon(a, 18)}</span>`).join("") : '<span class="muted">–</span>'}</span></td>
-        <td><div class="row" style="flex-wrap:nowrap"><div class="bar grow"><span style="width:${r.progress * 100}%"></span></div><span class="small">${r.sc.answered}/${r.sc.total}</span></div></td>
-        <td>${pctBadge(r.sc.pct)}</td>${r.secs.map((v) => `<td>${pctBadge(v)}</td>`).join("")}<td>${r.stars || ""}</td></tr>`;
+        <td><div class="row" style="flex-wrap:nowrap"><div class="bar grow"><span style="width:${r.progress * 100}%"></span></div><span class="small">${r.d.done}/${r.d.total}</span></div></td>
+        ${r.secs.map(([n, t]) => `<td class="small">${n}/${t}</td>`).join("")}<td>${r.stars || ""}</td></tr>`;
     });
     $("#o-table").innerHTML = h + "</tbody>";
     $("#o-table").querySelectorAll("th[data-k]").forEach((t) => t.addEventListener("click", () => { const k = t.dataset.k; db.settings.sort = { key: k, dir: sort.key === k ? -sort.dir : 1 }; save(); drawTable(); }));
@@ -1479,7 +1482,7 @@
     dlg.innerHTML = `<div class="d-head"><h2 id="fin-title">${done ? "Well done: every step is complete" : "Your work so far"}</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
       <div class="d-body">
         <p><b>${esc(inf.name || "Your infrastructure")}</b></p>
-        <ul class="fin-steps"><li class="${inf.serviceId ? "ok" : ""}">${inf.serviceId ? "✓" : "○"} Described in the catalogue</li>${all.map((a) => `<li class="${a.complete ? "ok" : ""}">${a.complete ? "✓" : "○"} ${esc(a.title)}: ${a.answered} of ${a.total} answered${a.pct == null ? "" : ", " + a.pct + "%"}</li>`).join("")}</ul>
+        <ul class="fin-steps"><li class="${inf.serviceId ? "ok" : ""}">${inf.serviceId ? "✓" : "○"} Described in the catalogue</li>${all.map((a) => `<li class="${a.complete ? "ok" : ""}">${a.complete ? "✓" : "○"} ${esc(a.title)}: ${a.answered} of ${a.total} done</li>`).join("")}</ul>
         <p>${done ? "Save your summary, and propose the description with its principles alignment for review in the catalogue: a curator checks it before everyone sees it." : "You can come back to the open steps at any time; your work stays in this browser. Save your summary now, and propose it for review in the catalogue once you are ready."}</p>
       </div>
       <div class="d-foot">${window.SPIIExport && inf.serviceId ? '<button class="btn" id="fin-export">Save the summary (Word, PDF, …)</button>' : ""}${inf.serviceId ? '<button class="btn primary" id="fin-propose">Propose for review in the catalogue</button>' : '<button class="btn primary" id="fin-describe">Describe it first</button>'}<button class="btn ghost" data-close>Close</button></div>`;
@@ -1891,7 +1894,7 @@
     if (quiet) return;
     updateResults(inf); refreshSectionBands(inf);
     const after = score(inf);
-    if (after.answered === after.total && before < after.total) toast("All principles aligned: " + (after.pct == null ? "see the result below." : after.pct + "% aligned. See the result at the bottom."));
+    if (after.answered === after.total && before < after.total) toast("All principles answered: see the summary below.");
   }
 
   // ---------- contents drawer ----------
@@ -2349,9 +2352,9 @@
     radar: ["Alignment per principle", "Each spoke is one principle; the coloured ring shows its section. The further out, the more aligned. Principles without an answer, or not applicable, stay at the centre."],
     improve: ["Improve next", "Suggestions for what to work on next: the principles you starred first, then those at the lowest level, each with a first idea to improve from the guidance. Suggestions, not advice."],
     principles: ["The principles", `The principles of the framework, grouped in sections: for POSI v2.0 Governance, Sustainability and Insurance, plus the complementary principles. For each principle, choose a level: low alignment, making progress, high alignment, or not applicable (keys 1, 2, 3 and 0).<br><br>Click a principle to unfold it: what it means, what each level looks like (drawn by the SPII working group from earlier POSI self-assessments), ideas to improve and examples of infrastructures doing it well. Star a principle to highlight it in your report.<br><br><a href="https://openscholarlyinfrastructure.org/" target="_blank" rel="noopener">The Principles of Open Scholarly Infrastructure</a>`],
-    circle: ["Research-landscape circle", () => `Each slice is a research activity from ${L2A}. An infrastructure appears in every activity it supports; the further out, the more aligned. Choose the measure (overall, a section or one principle) and which group of activities to show. Click a dot to open that infrastructure.${TAXINFO()}`],
-    scatter: ["Map on two principles", "Choose a measure for each axis: the overall alignment, a section (the average of its principles) or a single principle. Each dot is an infrastructure."],
-    table: ["All infrastructures", "Every infrastructure with its progress, overall alignment and the summary per section. Click a column to sort, a name to open."],
+    circle: ["Research-landscape circle", () => `Each slice is a research activity from ${L2A}. An infrastructure appears in every activity it supports; the further out, the higher its level (the rings are the levels). Choose the measure (overall, a section or one principle) and which group of activities to show. Click a dot to open that infrastructure.${TAXINFO()}`],
+    scatter: ["Map on two principles", "Choose a measure for each axis: all principles, a section (the average of its principles) or a single principle. The lines are the levels; each dot is an infrastructure."],
+    table: ["All infrastructures", "Every infrastructure with its progress, and per section how many principles are done. Click a column to sort, a name to open."],
   };
   function iBtn(key) { return `<button type="button" class="info-i" data-info="${key}" aria-label="About: ${esc(INFO[key][0])}" title="More information">i</button>`; }
   document.addEventListener("click", (e) => {
